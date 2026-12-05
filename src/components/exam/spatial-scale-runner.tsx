@@ -237,16 +237,16 @@ export function SpatialScaleRunner({
   if (!hasStarted) {
     return (
       <div className="max-w-3xl mx-auto text-right">
-        <Card className="border-2 border-asu-gold/40 shadow-xl bg-white overflow-hidden rounded-3xl">
-          <CardHeader className="bg-gradient-to-l from-asu-navy-dark via-asu-navy to-[#1b2c6e] text-white p-6 sm:p-8 space-y-2">
+        <Card className="p-0 border-2 border-asu-gold/40 shadow-xl bg-white overflow-hidden rounded-3xl">
+          <CardHeader className="bg-gradient-to-l from-asu-navy-dark via-asu-navy to-[#1b2c6e] text-white p-6 sm:p-8 space-y-2.5">
             <Badge className="bg-asu-gold/20 text-asu-gold-light border border-asu-gold/40 w-fit text-xs font-bold">
               <Sparkles className="w-3.5 h-3.5 ml-1.5 inline" />
               جامعة طنطا • كلية التربية النوعية
             </Badge>
-            <CardTitle className="text-xl sm:text-2xl md:text-3xl font-black">
+            <CardTitle className="text-xl sm:text-2xl md:text-3xl font-black text-white leading-snug drop-shadow-xs">
               {scaleTitle}
             </CardTitle>
-            <p className="text-xs sm:text-sm text-slate-200">
+            <p className="text-xs sm:text-sm text-slate-200 font-medium">
               {SPATIAL_SCALE_INSTRUCTIONS.title} • 45 مفردة عبر 6 مكونات بصرية ومكانية
             </p>
           </CardHeader>
