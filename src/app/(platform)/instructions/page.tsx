@@ -16,43 +16,43 @@ import {
 } from 'lucide-react';
 
 export const metadata = {
-  title: 'التعليمات | منصة الوعي بقضايا البيئة للمرحلة الثانوية • جامعة عين شمس',
-  description: 'تعليمات وإرشادات بيئة التعلم التفاعلية - كلية الدراسات العليا والبحوث البيئية جامعة عين شمس',
+  title: 'التعليمات | منصة تنمية مهارات إنتاج المتاحف الافتراضية • جامعة طنطا',
+  description: 'تعليمات وإرشادات بيئة التعلم التفاعلية - كلية التربية النوعية جامعة طنطا',
 };
 
 export default function InstructionsPage() {
   const environmentComponents = [
     {
       step: '١',
-      title: 'تطبيق اختبار الوعي بقضايا البيئة قبليًا',
+      title: 'تطبيق اختبار مهارات إنتاج المتاحف الافتراضية قبليًا.',
       category: 'تقويم تشخيصي قبلي',
       icon: ClipboardCheck,
       badgeColor: 'bg-sky-50 text-sky-700 border-sky-200',
     },
     {
       step: '٢',
-      title: 'تطبيق اختبار التفكير المكاني قبليًا',
+      title: 'تطبيق مقياس الذكاء البصري المكاني قبليًا.',
       category: 'تقويم تشخيصي قبلي',
       icon: Compass,
       badgeColor: 'bg-indigo-50 text-indigo-700 border-indigo-200',
     },
     {
       step: '٣',
-      title: 'دراسة المحتوى التعليمي، وهو مكوّن من أربعة موديولات تعليمية',
+      title: 'دراسة المحتوى التعليمي، وهو مكوّن من أربعة موديولات تعليمية.',
       category: 'المسار التعليمي الأساسي',
       icon: BookOpen,
       badgeColor: 'bg-amber-50 text-amber-800 border-amber-200',
     },
     {
       step: '٤',
-      title: 'تطبيق اختبار الوعي بقضايا البيئة بعديًا',
+      title: 'تطبيق اختبار مهارات إنتاج المتاحف الافتراضية بعديًا.',
       category: 'تقويم ختامي وقياس أثر',
       icon: Award,
       badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     },
     {
       step: '٥',
-      title: 'تطبيق اختبار التفكير المكاني بعديًا',
+      title: 'تطبيق مقياس الذكاء البصري المكاني بعديًا.',
       category: 'تقويم ختامي وقياس أثر',
       icon: TrendingUp,
       badgeColor: 'bg-teal-50 text-teal-700 border-teal-200',
@@ -66,9 +66,8 @@ export default function InstructionsPage() {
         <div className="flex flex-wrap items-center gap-2 mb-2">
           <Badge variant="gold" className="text-xs px-3 py-1 font-bold">
             <Sparkles className="w-3.5 h-3.5 ml-1.5 inline text-asu-gold-dark" />
-            جامعة عين شمس • كلية الدراسات العليا والبحوث البيئية
+            جامعة طنطا • كلية التربية النوعية
           </Badge>
-          <span className="text-xs text-slate-500 font-medium">قسم المناهج وطرق التدريس</span>
         </div>
 
         <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-asu-navy flex items-center gap-3">
@@ -95,7 +94,7 @@ export default function InstructionsPage() {
               عزيزي الطالب / الطالبة
             </h2>
             <p className="text-xs sm:text-sm md:text-base text-slate-100 font-normal leading-relaxed">
-              إن الهدف من هذه البيئة هو تنمية الوعي بقضايا البيئة والتفكير المكاني لديك، ولتحقيق ذلك تم إعداد هذه البيئة، وهي مكوّنة من:
+              إن الهدف من هذه البيئة هو تنمية مهارات إنتاج المتاحف الافتراضية والذكاء البصري المكاني لديك، ولتحقيق ذلك تم إعداد هذه البيئة، وهي مكوّنة من:
             </p>
           </div>
         </div>
@@ -149,7 +148,7 @@ export default function InstructionsPage() {
               ضوابط الترتيب والتتابع الأكاديمي الإلزامي:
             </h3>
             <p className="text-xs sm:text-sm text-amber-900 leading-relaxed font-medium">
-              ويجب مراعاة الترتيب في تناول عناصر البيئة؛ فتبدأ بتطبيق اختبار الوعي بقضايا البيئة واختبار التفكير المكاني قبليًا، ثم دراسة الموديولات التعليمية بالترتيب وأداء الأنشطة والتقويمات الخاصة بها، وتطبيق اختبار الوعي بقضايا البيئة واختبار التفكير المكاني بعديًا.
+              ويجب مراعاة الترتيب في تناول عناصر البيئة؛ فتبدأ بتطبيق اختبار مهارات إنتاج المتاحف الافتراضية ومقياس الذكاء البصري المكاني قبليًا، ثم دراسة الموديولات التعليمية الأربعة بالترتيب، وأداء الأنشطة والتقويمات الخاصة بكل موديول قبل الانتقال إلى الموديول التالي، وبعد الانتهاء من دراسة جميع الموديولات يتم تطبيق اختبار مهارات إنتاج المتاحف الافتراضية ومقياس الذكاء البصري المكاني بعديًا.
             </p>
           </div>
         </div>

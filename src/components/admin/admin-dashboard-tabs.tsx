@@ -1,17 +1,19 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import type { StudentAccount, ModuleData, QuestionWithAnswer } from '@/lib/types/database';
 import type { LibraryVideo } from '@/lib/actions/library.actions';
 import { StudentManager } from '@/components/admin/student-manager';
 import { ModuleAdminManager } from '@/components/admin/module-admin-manager';
 import { QuestionBankManager } from '@/components/admin/question-bank-manager';
 import { LibraryManager } from '@/components/admin/library-manager';
+import { ActivitiesLeaderboardManager } from '@/components/admin/activities-leaderboard-manager';
 import {
   Users,
   BookOpen,
   FileQuestion,
   Film,
+  Trophy,
 } from 'lucide-react';
 
 interface AdminDashboardTabsProps {
@@ -21,7 +23,7 @@ interface AdminDashboardTabsProps {
   videos: LibraryVideo[];
 }
 
-type TabType = 'students' | 'modules' | 'questions' | 'library';
+type TabType = 'students' | 'activities' | 'modules' | 'questions' | 'library';
 
 export function AdminDashboardTabs({
   students,
@@ -30,16 +32,29 @@ export function AdminDashboardTabs({
   videos,
 }: AdminDashboardTabsProps) {
   const [activeTab, setActiveTab] = useState<TabType>('students');
+  const [studentsState, setStudentsState] = useState<StudentAccount[]>(students);
+
+  const pendingActivitiesCount = useMemo(() => {
+    let count = 0;
+    for (const s of studentsState) {
+      for (const sub of Object.values(s.activitySubmissions || {})) {
+        if (sub && (sub.score === null || sub.score === undefined)) {
+          count++;
+        }
+      }
+    }
+    return count;
+  }, [studentsState]);
 
   return (
     <div className="space-y-6 text-right">
-      {/* شريط التبويبات المتجاوب - Grid منظم 2x2 على الموبايل و 4x1 على الكمبيوتر */}
-      <div className="bg-white p-2 rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-sm grid grid-cols-2 lg:grid-cols-4 gap-2">
+      {/* شريط التبويبات المتجاوب */}
+      <div className="bg-white p-2 rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-sm grid grid-cols-2 lg:grid-cols-5 gap-2">
         {/* تبويب الطلاب */}
         <button
           type="button"
           onClick={() => setActiveTab('students')}
-          className={`py-3 px-3 sm:px-4 rounded-xl sm:rounded-2xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5 sm:gap-2.5 cursor-pointer touch-manipulation select-none active:scale-95 ${
+          className={`py-3 px-3 sm:px-4 rounded-xl sm:rounded-2xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer touch-manipulation select-none active:scale-95 ${
             activeTab === 'students'
               ? 'bg-asu-navy text-white shadow-md'
               : 'text-slate-600 hover:bg-slate-100'
@@ -52,7 +67,32 @@ export function AdminDashboardTabs({
               activeTab === 'students' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700'
             }`}
           >
-            {students.length}
+            {studentsState.length}
+          </span>
+        </button>
+
+        {/* تبويب تقييم الأنشطة ولوحات الصدارة */}
+        <button
+          type="button"
+          onClick={() => setActiveTab('activities')}
+          className={`py-3 px-3 sm:px-4 rounded-xl sm:rounded-2xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer touch-manipulation select-none active:scale-95 ${
+            activeTab === 'activities'
+              ? 'bg-asu-navy text-white shadow-md'
+              : 'text-slate-600 hover:bg-slate-100'
+          }`}
+        >
+          <Trophy className="w-4 h-4 shrink-0 text-asu-gold-light" />
+          <span className="truncate">الأنشطة والصدارة</span>
+          <span
+            className={`px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-mono font-bold shrink-0 ${
+              activeTab === 'activities'
+                ? 'bg-white/20 text-white'
+                : pendingActivitiesCount > 0
+                ? 'bg-amber-100 text-amber-800'
+                : 'bg-slate-100 text-slate-700'
+            }`}
+          >
+            {pendingActivitiesCount}
           </span>
         </button>
 
@@ -124,9 +164,23 @@ export function AdminDashboardTabs({
       <div>
         {activeTab === 'students' && (
           <StudentManager
-            initialStudents={students}
+            initialStudents={studentsState}
+            students={studentsState}
+            onStudentsChange={setStudentsState}
             allQuestions={questions}
             modules={modules}
+          />
+        )}
+
+        {activeTab === 'activities' && (
+          <ActivitiesLeaderboardManager
+            students={studentsState}
+            modules={modules}
+            onStudentUpdated={(updated) => {
+              setStudentsState((prev) =>
+                prev.map((s) => (s.id === updated.id ? updated : s))
+              );
+            }}
           />
         )}
 

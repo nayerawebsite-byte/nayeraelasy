@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import type { Question } from '@/lib/types/database';
+import type { Question, SelfAssessmentQuestion } from '@/lib/types/database';
 import { ExamRunner } from '@/components/exam/exam-runner';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -20,6 +20,7 @@ interface ModuleQuizBoxProps {
   moduleOrder: number;
   moduleTitle: string;
   questions: Question[];
+  selfAssessmentQuestions?: SelfAssessmentQuestion[];
   existingScore?: number | null;
   totalQuestions?: number;
   isCompleted?: boolean;
@@ -34,6 +35,7 @@ export function ModuleQuizBox({
   moduleOrder,
   moduleTitle,
   questions,
+  selfAssessmentQuestions = [],
   existingScore = null,
   totalQuestions = questions.length,
   nextModuleUrl,
@@ -45,9 +47,9 @@ export function ModuleQuizBox({
   const [retrying, setRetrying] = useState(false);
 
   const hasScore = existingScore !== null && existingScore !== undefined;
-  const isPassing = hasScore && existingScore >= 7;
+  const selfCount = selfAssessmentQuestions?.length || 0;
 
-  if (questions.length === 0) {
+  if (questions.length === 0 && selfCount === 0) {
     return null; // لا توجد أسئلة مضافة بعد من لوحة التحكم لهذا الموديول
   }
 
@@ -65,15 +67,17 @@ export function ModuleQuizBox({
                   التقويم البنائي للوحدة {moduleOrder}
                 </Badge>
                 {hasScore ? (
-                  <Badge variant={isPassing ? 'success' : 'danger'} className="gap-1 text-[10px] sm:text-xs">
+                  <Badge variant="success" className="gap-1 text-[10px] sm:text-xs">
                     <CheckCircle2 className="w-3 h-3" />
                     <span>
-                      {isPassing ? `ناجح: ${existingScore} / ${totalQuestions}` : `لم يجتز (المطلوب 7): ${existingScore} / ${totalQuestions}`}
+                      {`تم التسليم: ${existingScore} / ${totalQuestions}`}
                     </span>
                   </Badge>
                 ) : (
                   <Badge variant="outline" className="text-[10px] sm:text-xs text-slate-500">
-                    {questions.length} أسئلة تقويمية (النجاح من 7)
+                    {selfCount > 0
+                      ? `${questions.length} اختيار من متعدد + ${selfCount} تقويم ذاتي`
+                      : `${questions.length} أسئلة تقويمية`}
                   </Badge>
                 )}
               </div>
@@ -121,17 +125,17 @@ export function ModuleQuizBox({
             <div className="space-y-1 text-right">
               <p className="text-xs sm:text-sm font-bold text-slate-800">
                 {hasScore
-                  ? isPassing
-                    ? `لقد اجتزت هذا الاختبار بنتيجة ${existingScore} من ${totalQuestions}. يمكنك المتابعة أو إعادة الاختبار لتحسين تحصيلك.`
-                    : `حصلت على ${existingScore} من ${totalQuestions}، ولم تبلغ درجة الاجتياز المطلوبة (7 درجات). يجب إعادة الاختبار أو مراجعة الموديول أولاً.`
-                  : 'لقد أتممت دراسة محتوى وسلايدات الوحدة، أجب عن أسئلة هذا الاختبار للتأكد من فهمك واستيعابك للهدف التعليمي (يلزم 7 درجات للاجتياز).'}
+                  ? `لقد أتممت تسليم التقويم بنتيجة ${existingScore} من ${totalQuestions}. يمكنك المتابعة للمرحلة التالية أو مراجعة وإعادة الإجابة.`
+                  : 'لقد أتممت دراسة محتوى وسلايدات الوحدة، أجب عن جميع أسئلة التقويم للمتابعة والانتقال للمرحلة التالية.'}
               </p>
               <p className="text-xs text-slate-500">
-                يحتوي الاختبار على {questions.length} أسئلة متنوعة (اختيار من متعدد وصواب أو خطأ).
+                {selfCount > 0
+                  ? `يحتوي التقويم على ${questions.length} أسئلة اختيار من متعدد بالإضافة إلى ${selfCount} أسئلة مقالية للتقويم الذاتي.`
+                  : `يحتوي الاختبار على ${questions.length} أسئلة متنوعة (اختيار من متعدد وصواب أو خطأ).`}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto shrink-0">
-              {hasScore && isPassing && nextModuleUrl && (
+              {hasScore && nextModuleUrl && (
                 <Button
                   type="button"
                   onClick={() => {
@@ -147,16 +151,12 @@ export function ModuleQuizBox({
               <Button
                 type="button"
                 onClick={() => setIsOpen(true)}
-                variant={hasScore ? (isPassing ? 'outline' : 'gold') : 'gold'}
+                variant={hasScore ? 'outline' : 'gold'}
                 className="w-full sm:w-auto shrink-0 font-black text-xs gap-1.5 shadow-md cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>
-                  {hasScore
-                    ? isPassing
-                      ? 'مراجعة أو تحسين النتيجة'
-                      : 'إعادة الاختبار الآن'
-                    : 'بدء أداء الاختبار الآن'}
+                  {hasScore ? 'مراجعة أو إعادة المحاولة' : 'بدء أداء الاختبار الآن'}
                 </span>
               </Button>
             </div>
@@ -167,6 +167,7 @@ export function ModuleQuizBox({
               examType={`module_${moduleId}`}
               examTitle={`اختبار نهاية ${moduleTitle}`}
               questions={questions}
+              writtenQuestions={selfAssessmentQuestions}
               onCompleteRedirectUrl={nextModuleUrl}
               passingScorePercent={70}
               onReviewSlides={onBackToSlides}

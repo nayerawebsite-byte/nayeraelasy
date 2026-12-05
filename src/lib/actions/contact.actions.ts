@@ -1,5 +1,7 @@
 'use server';
 
+import crypto from 'crypto';
+
 export interface SubmitContactInquiryParams {
   category: string;
   fullName: string;
@@ -13,51 +15,59 @@ export async function submitContactInquiryAction(
   params: SubmitContactInquiryParams
 ): Promise<{ success: boolean; ticketId?: string; error?: string }> {
   try {
-    const { category, fullName, studentCode, contactInfo, subject, message } = params;
+    const cleanName = (params.fullName || '').trim();
+    const cleanMessage = (params.message || '').trim();
+    const cleanCategory = (params.category || 'استفسار عام').trim().slice(0, 60);
+    const cleanCode = (params.studentCode || '').trim().slice(0, 40);
+    const cleanContact = (params.contactInfo || '').trim().slice(0, 120);
+    const cleanSubject = (params.subject || 'استفسار من المنصة').trim().slice(0, 200);
 
-    if (!fullName || !fullName.trim()) {
+    if (!cleanName || cleanName.length < 2) {
       return { success: false, error: 'يرجى إدخال الاسم الكامل' };
     }
-
-    if (!message || !message.trim()) {
-      return { success: false, error: 'يرجى كتابة نص الرسالة أو الاستفسار' };
+    if (cleanName.length > 120) {
+      return { success: false, error: 'الاسم الكامل أطول من الحد المسموح' };
+    }
+    if (!cleanMessage || cleanMessage.length < 5) {
+      return { success: false, error: 'يرجى كتابة نص الرسالة أو الاستفسار (5 أحرف على الأقل)' };
+    }
+    if (cleanMessage.length > 3000) {
+      return { success: false, error: 'نص الرسالة طويل جداً (الحد الأقصى 3000 حرف)' };
     }
 
-    const randomTicketId = `ASU-${(category || 'GEN').toUpperCase().slice(0, 3)}-${Math.floor(
-      100000 + Math.random() * 900000
-    )}`;
-
+    const randomNum = crypto.randomInt(100000, 999999);
+    const randomTicketId = `TNT-${cleanCategory.slice(0, 3).toUpperCase().replace(/[^A-Z0-9]/g, '') || 'INQ'}-${randomNum}`;
     const timestamp = new Date().toLocaleString('ar-EG', { timeZone: 'Africa/Cairo' });
 
-    const webhookUrl =
-      process.env.GOOGLE_SHEETS_CONTACT_WEBHOOK_URL ||
-      'https://script.google.com/macros/s/AKfycbxmNa18xkhTK4LyoX0vDek7bEb80ywd4Hwcvra81gn7c4lM0U-3XSUSXjuOM6yFfOze/exec';
+    const webhookUrl = process.env.GOOGLE_SHEETS_CONTACT_WEBHOOK_URL?.trim();
 
-    const payload = {
-      ticketId: randomTicketId,
-      timestamp,
-      category: category || 'استفسار عام',
-      fullName: fullName.trim(),
-      studentCode: studentCode?.trim() || '',
-      contactInfo: contactInfo?.trim() || '',
-      subject: subject?.trim() || 'استفسار من المنصة',
-      message: message.trim(),
-    };
+    if (webhookUrl) {
+      const payload = {
+        ticketId: randomTicketId,
+        timestamp,
+        category: cleanCategory,
+        fullName: cleanName,
+        studentCode: cleanCode,
+        contactInfo: cleanContact,
+        subject: cleanSubject,
+        message: cleanMessage,
+      };
 
-    // إرسال البيانات إلى Google Apps Script
-    // نستخدم form-urlencoded أو JSON مع redirection follow
-    try {
-      await fetch(webhookUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(payload),
-        redirect: 'follow',
-      });
-    } catch (networkErr) {
-      console.warn('Google Sheets webhook post notice:', networkErr);
-      // حتى لو استغرق رد جوجل وقتاً أطول، تكون التذكرة أُنشئت بنجاح للطالب
+      try {
+        await fetch(webhookUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(payload),
+          redirect: 'follow',
+          signal: AbortSignal.timeout(8000),
+        });
+      } catch (networkErr) {
+        console.warn('Contact webhook notice:', networkErr);
+      }
+    } else {
+      console.warn('GOOGLE_SHEETS_CONTACT_WEBHOOK_URL is not configured in environment variables.');
     }
 
     return {

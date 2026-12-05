@@ -1,8 +1,15 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import Link from 'next/link';
-import type { Module, Question, StudentActivitySubmission } from '@/lib/types/database';
+import { useRouter } from 'next/navigation';
+import type {
+  GamificationType,
+  Module,
+  Question,
+  StudentActivitySubmission,
+} from '@/lib/types/database';
+import { markModuleSlidesCompletedAction } from '@/lib/actions/student.actions';
 import { ModuleImageSlider } from '@/components/modules/module-image-slider';
 import { ModuleActivityBox } from '@/components/modules/module-activity-box';
 import { ModuleQuizBox } from '@/components/modules/module-quiz-box';
@@ -30,6 +37,8 @@ interface ModuleFlowManagerProps {
   nextModule: Module | null;
   nextTargetUrl: string;
   handleComplete?: () => Promise<void>;
+  gamificationType?: GamificationType | null;
+  hasCompletedSlides?: boolean;
 }
 
 export function ModuleFlowManager({
@@ -39,14 +48,43 @@ export function ModuleFlowManager({
   quizResult,
   isCompleted,
   nextTargetUrl,
+  gamificationType,
+  hasCompletedSlides = false,
 }: ModuleFlowManagerProps) {
+  const router = useRouter();
   const [currentStage, setCurrentStage] = useState<ModuleStage>('slides');
   const [slidesCompleted, setSlidesCompleted] = useState(
-    isCompleted || !!existingSubmission || false
+    isCompleted || !!existingSubmission || hasCompletedSlides || false
   );
   const [activityCompleted, setActivityCompleted] = useState(
     isCompleted || !!existingSubmission || false
   );
+  const slidesPersistedRef = useRef<boolean>(
+    isCompleted || !!existingSubmission || hasCompletedSlides
+  );
+
+  const totalSlides = moduleData.slides?.length || moduleData.images?.length || 1;
+  const [maxSlideViewed, setMaxSlideViewed] = useState<number>(
+    slidesCompleted ? totalSlides : 1
+  );
+
+  const handleSlideChange = useCallback(
+    (idx: number, total: number) => {
+      const viewedCount = Math.min(total, idx + 1);
+      setMaxSlideViewed((prev) => Math.max(prev, viewedCount));
+    },
+    []
+  );
+
+  const persistSlidesCompletion = useCallback(async () => {
+    setSlidesCompleted(true);
+    setMaxSlideViewed(totalSlides);
+    if (!slidesPersistedRef.current) {
+      slidesPersistedRef.current = true;
+      await markModuleSlidesCompletedAction(moduleData.id);
+      router.refresh();
+    }
+  }, [moduleData.id, router, totalSlides]);
 
   const goToStage = (stage: ModuleStage) => {
     setCurrentStage(stage);
@@ -65,12 +103,44 @@ export function ModuleFlowManager({
   // 2. التقويم البنائي: يفتح فقط بعد تسليم حل النشاط التطبيقي أو إذا كان مكتملاً سابقاً
   const isQuizUnlocked = isCompleted || hasQuizCompleted || hasActivitySubmitted;
 
+  // حساب شريط التقدم الفرعي داخل الموديول (يظهر فقط لمجموعتي أشرطة التقدم G1 / G2)
+  const totalSubUnits = totalSlides + 2; // شرائح المحتوى + النشاط التطبيقي + التقويم البنائي
+  const completedSubUnits =
+    (slidesCompleted ? totalSlides : Math.min(totalSlides, maxSlideViewed)) +
+    (hasActivitySubmitted ? 1 : 0) +
+    (isCompleted || hasQuizCompleted ? 1 : 0);
+  const subProgressPercent =
+    isCompleted || (slidesCompleted && hasActivitySubmitted && hasQuizCompleted)
+      ? 100
+      : Math.min(99, Math.round((completedSubUnits / totalSubUnits) * 100));
+
   return (
     <div className="w-full space-y-6 text-right select-none animate-in fade-in duration-300">
       {/* ========================================================================= */}
       {/* 1. شريط التنقل العلوي وتتبع خطوات الموديول الثلاث (Stepper) مع أقفال المراحل */}
       {/* ========================================================================= */}
       <div className="bg-white p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-2xs space-y-4">
+        {/* شريط التقدم الفرعي للموديول (خاص بمجموعتي أشرطة التقدم فقط) */}
+        {gamificationType === 'progress_bar' && (
+          <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-extrabold text-asu-navy">
+                شريط التقدم الفرعي داخل الموديول
+              </span>
+              <span className="font-mono font-black text-sky-700">
+                {subProgressPercent}%
+              </span>
+            </div>
+            <div className="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all duration-500 ${
+                  subProgressPercent >= 100 ? 'bg-emerald-500' : 'bg-sky-500'
+                }`}
+                style={{ width: `${subProgressPercent}%` }}
+              />
+            </div>
+          </div>
+        )}
         {/* سطر المسار السريع وحالة الإكمال */}
         <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
           <div className="flex items-center gap-2 text-xs font-bold text-slate-600">
@@ -225,7 +295,7 @@ export function ModuleFlowManager({
                   : currentStage === 'quiz'
                   ? 'bg-asu-gold text-slate-950 font-black'
                   : hasQuizCompleted
-                  ? (quizResult && quizResult.score >= 7 ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700 font-bold')
+                  ? 'bg-emerald-100 text-emerald-700'
                   : 'bg-slate-200 text-slate-600'
               }`}
             >
@@ -237,7 +307,7 @@ export function ModuleFlowManager({
               ) : currentStage === 'quiz' ? (
                 'الحالية'
               ) : hasQuizCompleted ? (
-                quizResult && quizResult.score >= 7 ? `${quizResult.score}/${quizResult.total} (ناجح)` : `${quizResult?.score}/${quizResult?.total} (إعادة)`
+                `${quizResult?.score}/${quizResult?.total} (مكتمل)`
               ) : (
                 'متاح'
               )}
@@ -256,12 +326,13 @@ export function ModuleFlowManager({
             slides={moduleData.slides}
             defaultScaffolding={moduleData.scaffolding}
             moduleTitle={moduleData.title}
+            onSlideChange={handleSlideChange}
             onProceedToActivity={() => {
-              setSlidesCompleted(true);
+              void persistSlidesCompletion();
               goToStage('activity');
             }}
             onSlidesCompleted={() => {
-              setSlidesCompleted(true);
+              void persistSlidesCompletion();
             }}
           />
         </section>
@@ -282,6 +353,7 @@ export function ModuleFlowManager({
             isQuizUnlocked={isQuizUnlocked}
             onActivityCompleted={() => {
               setActivityCompleted(true);
+              router.refresh();
             }}
             onProceedToQuiz={() => goToStage('quiz')}
             onBackToSlides={() => goToStage('slides')}
@@ -299,6 +371,7 @@ export function ModuleFlowManager({
             moduleOrder={moduleData.order}
             moduleTitle={moduleData.title}
             questions={safeModuleQuestions}
+            selfAssessmentQuestions={moduleData.selfAssessmentQuestions}
             existingScore={quizResult?.score}
             totalQuestions={quizResult?.total || safeModuleQuestions.length}
             isCompleted={isCompleted}

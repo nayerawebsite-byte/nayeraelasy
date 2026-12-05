@@ -1,7 +1,11 @@
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { getModulesListAction } from '@/lib/actions/module.actions';
-import { getStudentProgressAction } from '@/lib/actions/student.actions';
+import {
+  getStudentProgressAction,
+  getStudentGamificationStateAction,
+} from '@/lib/actions/student.actions';
+import { StudentLeaderboardCard } from '@/components/gamification/student-leaderboard-widget';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -21,9 +25,10 @@ const MODULE_LABELS = [
 ];
 
 export default async function ModulesListPage() {
-  const [progress, modules] = await Promise.all([
+  const [progress, modules, gamificationState] = await Promise.all([
     getStudentProgressAction(),
     getModulesListAction(),
+    getStudentGamificationStateAction(),
   ]);
 
   // 1. حماية الدخول: للمستخدمين المسجلين فقط
@@ -36,9 +41,12 @@ export default async function ModulesListPage() {
     redirect('/complete-profile');
   }
 
-  // 2. التحقق من أداء الاختبار القبلي
+  // 2. التحقق من أداء الاختبار القبلي والمقياس القبلي
   if (!progress.preTestCompleted && progress.role !== 'admin') {
     redirect('/pre-test');
+  }
+  if (!progress.preScaleCompleted && progress.role !== 'admin') {
+    redirect('/pre-scale');
   }
 
   const currentModuleIdx = progress.currentModuleIndex;
@@ -51,7 +59,7 @@ export default async function ModulesListPage() {
         <div>
           <Badge variant="gold" className="mb-2 font-bold gap-1 px-3 py-1">
             <Sparkles className="w-3.5 h-3.5 text-asu-gold-dark" />
-            <span>مسار التعلم التفاعلي • كلية الدراسات العليا والبحوث البيئية</span>
+            <span>مسار التعلم التفاعلي • كلية التربية النوعية - جامعة طنطا</span>
           </Badge>
           <h1 className="text-2xl sm:text-3xl font-black text-asu-navy">
             الموديولات التعليمية
@@ -75,7 +83,9 @@ export default async function ModulesListPage() {
             <div className="p-3 px-4 rounded-2xl bg-slate-50 text-slate-600 text-xs font-bold flex items-center gap-2 border border-slate-200/80">
               <Lock className="w-4 h-4 text-slate-400" />
               <span>
-                يُفتح الاختبار البعدي بعد إتمام الموديولات ({Math.min(currentModuleIdx, modules.length)} / {modules.length})
+                {progress.gamificationType === 'leaderboard'
+                  ? 'يُفتح الاختبار البعدي بعد إتمام الموديولات الأربعة'
+                  : `يُفتح الاختبار البعدي بعد إتمام الموديولات (${Math.min(currentModuleIdx, modules.length)} / ${modules.length})`}
               </span>
             </div>
           )}
@@ -208,6 +218,11 @@ export default async function ModulesListPage() {
               </div>
             );
           })}
+        </div>
+      )}
+      {gamificationState?.type === 'leaderboard' && (
+        <div className="pt-2">
+          <StudentLeaderboardCard data={gamificationState.leaderboard} />
         </div>
       )}
     </div>

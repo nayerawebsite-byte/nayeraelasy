@@ -1,9 +1,10 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { submitExamAction } from '@/lib/actions/exam.actions';
 import { Button } from '@/components/ui/button';
-import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import {
   CheckCircle2,
@@ -21,7 +22,7 @@ import {
   RotateCcw,
   Presentation,
 } from 'lucide-react';
-import type { Question, ExamType } from '@/lib/types/database';
+import type { Question, ExamType, SelfAssessmentQuestion } from '@/lib/types/database';
 
 export interface ExamInstructionsData {
   title?: string;
@@ -39,53 +40,51 @@ export interface ExamInstructionsData {
 }
 
 export const DEFAULT_PRE_TEST_INSTRUCTIONS: ExamInstructionsData = {
-  title: 'تعليمات الاختبار',
-  salutation: 'عزيزي الطالب / الطالبة',
-  intro: 'اقرأ التعليمات التالية بعناية قبل أن تبدأ في الإجابة عن الاختبار.',
-  purpose: 'وُضع هذا الاختبار لقياس مستوى الوعي بقضايا البيئة لديك، ومدى فهمك للمفاهيم والقضايا والمشكلات البيئية وطرق التعامل معها.',
+  title: 'تعليمات الاختبار التحصيلي للطلاب',
+  salutation: 'عزيزي الطالب / عزيزتي الطالبة:',
+  intro:
+    'بين يديك اختبار تحصيلي يهدف إلى قياس مستوى تحصيلك المعرفي للمفاهيم والمعلومات والمبادئ والإجراءات المرتبطة بمهارات إنتاج المتاحف الافتراضية، وذلك في إطار دراسة علمية تهدف إلى تنمية هذه المهارات لدى طلاب تكنولوجيا التعليم.',
+  purpose:
+    'يتكون الاختبار من (80) سؤالًا من نوع الاختيار من متعدد، ويتضمن كل سؤال أربعة بدائل للإجابة يرمز إليها بالحروف (أ، ب، ج، د)، ويُطلب منك اختيار بديل واحد فقط يمثل الإجابة الصحيحة.',
   rules: [
-    'يتكون الاختبار من (60) سؤالًا من نوع الاختيار من متعدد، ويتبع كل سؤال أربعة بدائل محتملة، أحدها فقط صحيح، ومشار إليها بالأحرف (أ، ب، ج، د) اقرأ السؤال جيدًا، ثم اختر إجابة واحدة فقط من بين البدائل المتاحة.',
-    'كما يتضمن الاختبار (40) عبارة من نوع الصواب والخطأ. اقرأ كل عبارة بعناية، ثم حدد ما إذا كانت صوابًا أم خطأ.',
+    'اقرأ تعليمات الاختبار جيدًا قبل البدء في الإجابة عن الأسئلة.',
+    'اقرأ كل سؤال قراءة متأنية، وحاول فهم المطلوب منه قبل اختيار الإجابة.',
+    'تأمل جميع البدائل المعروضة لكل سؤال قبل تحديد البديل الذي تراه صحيحًا.',
+    'أجب عن جميع أسئلة الاختبار، ولا تترك أي سؤال دون إجابة.',
+    'راجع إجاباتك جيدًا قبل الضغط على زر إنهاء الاختبار أو تسليم الإجابات.',
+    'تُستخدم نتائج الاختبار لأغراض البحث العلمي فقط، ولا تؤثر في درجاتك الدراسية أو تقييمك الأكاديمي في المقررات الجامعية.',
   ],
-  note: 'أجب عن جميع الأسئلة، ولا تترك أي سؤال دون إجابة.',
+  note: 'بعد تسليم الاختبار القبلي ستنتقل مباشرة إلى مقياس الذكاء البصري المكاني القبلي قبل فتح الموديولات.',
   sections: [
     {
       id: 'mc',
-      title: 'أولًا: أسئلة الاختيار من متعدد',
-      description: 'يتكون من (60) سؤالًا، لكل سؤال 4 بدائل محتملة يمثل أحدها الإجابة الصحيحة.',
-      count: 60,
-    },
-    {
-      id: 'tf',
-      title: 'ثانيًا: حدد الصواب والخطأ للأسئلة التالية',
-      description: 'يتضمن (40) عبارة لتحديد ما إذا كانت العبارة صوابًا أم خطأ.',
-      count: 40,
+      title: 'أسئلة الاختيار من متعدد (80 سؤالًا)',
+      description: 'لكل سؤال أربعة بدائل محتملة يمثل أحدها الإجابة الصحيحة، ويلزم الإجابة على جميع الأسئلة.',
+      count: 80,
     },
   ],
 };
 
 export const DEFAULT_POST_TEST_INSTRUCTIONS: ExamInstructionsData = {
-  title: 'تعليمات الاختبار البعدي',
-  salutation: 'عزيزي الطالب / الطالبة',
-  intro: 'اقرأ التعليمات التالية بعناية قبل أن تبدأ في الإجابة عن الاختبار البعدي النهائي.',
-  purpose: 'وُضع هذا الاختبار لقياس مدى نمو الوعي بقضايا البيئة والتفكير المكاني لديك بعد دراسة الموديولات التعليمية المقررة.',
+  title: 'تعليمات الاختبار التحصيلي البعدي للطلاب',
+  salutation: 'عزيزي الطالب / عزيزتي الطالبة:',
+  intro:
+    'بين يديك الاختبار التحصيلي البعدي لقياس مستوى نمو تحصيلك المعرفي للمفاهيم والمعلومات والمبادئ والإجراءات المرتبطة بمهارات إنتاج المتاحف الافتراضية بعد دراسة الموديولات الأربعة.',
+  purpose:
+    'يتكون الاختبار من (80) سؤالًا من نوع الاختيار من متعدد، ويتضمن كل سؤال أربعة بدائل للإجابة يرمز إليها بالحروف (أ، ب، ج، د)، ويُطلب منك اختيار بديل واحد فقط يمثل الإجابة الصحيحة.',
   rules: [
-    'يتكون الاختبار من (60) سؤالًا من نوع الاختيار من متعدد، ويتبع كل سؤال أربعة بدائل محتملة، أحدها فقط صحيح، ومشار إليها بالأحرف (أ، ب، ج، د) اقرأ السؤال جيدًا، ثم اختر إجابة واحدة فقط من بين البدائل المتاحة.',
-    'كما يتضمن الاختبار (40) عبارة من نوع الصواب والخطأ. اقرأ كل عبارة بعناية، ثم حدد ما إذا كانت صوابًا أم خطأ.',
+    'اقرأ تعليمات الاختبار جيدًا قبل البدء في الإجابة عن الأسئلة.',
+    'اقرأ كل سؤال قراءة متأنية، وتأمل جميع البدائل قبل اختيار الإجابة.',
+    'أجب عن جميع أسئلة الاختبار، ولا تترك أي سؤال دون إجابة.',
+    'راجع إجاباتك جيدًا قبل الضغط على زر إنهاء الاختبار أو تسليم الإجابات.',
   ],
-  note: 'أجب عن جميع الأسئلة، ولا تترك أي سؤال دون إجابة.',
+  note: 'بعد تسليم الاختبار البعدي ستنتقل مباشرة إلى مقياس الذكاء البصري المكاني البعدي لإتمام البرنامج.',
   sections: [
     {
       id: 'mc',
-      title: 'أولًا: أسئلة الاختيار من متعدد',
-      description: 'يتكون من (60) سؤالًا، لكل سؤال 4 بدائل محتملة يمثل أحدها الإجابة الصحيحة.',
-      count: 60,
-    },
-    {
-      id: 'tf',
-      title: 'ثانيًا: حدد الصواب والخطأ للأسئلة التالية',
-      description: 'يتضمن (40) عبارة لتحديد ما إذا كانت العبارة صوابًا أم خطأ.',
-      count: 40,
+      title: 'أسئلة الاختيار من متعدد (80 سؤالًا)',
+      description: 'لكل سؤال أربعة بدائل محتملة يمثل أحدها الإجابة الصحيحة، ويلزم الإجابة على جميع الأسئلة.',
+      count: 80,
     },
   ],
 };
@@ -98,6 +97,7 @@ interface ExamRunnerProps {
   passingScorePercent?: number;
   instructions?: ExamInstructionsData | boolean;
   questionsPerPage?: number;
+  writtenQuestions?: SelfAssessmentQuestion[];
   onReviewSlides?: () => void;
 }
 
@@ -111,6 +111,7 @@ export function ExamRunner({
   passingScorePercent = 50,
   instructions,
   questionsPerPage = 10,
+  writtenQuestions = [],
   onReviewSlides,
 }: ExamRunnerProps) {
   // التحقق من تفعيل شاشة التعليمات (تلقائياً للاختبار القبلي والبعدي أو عند تمرير instructions)
@@ -125,13 +126,92 @@ export function ExamRunner({
       ? DEFAULT_POST_TEST_INSTRUCTIONS
       : null;
 
+  const router = useRouter();
+  const draftStorageKey = `vm_draft_exam_${examType}`;
   const [hasStarted, setHasStarted] = useState<boolean>(!activeInstructions);
   const [showInstructionsModal, setShowInstructionsModal] = useState<boolean>(false);
   const [pageIndex, setPageIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [writtenAnswers, setWrittenAnswers] = useState<Record<string, string>>({});
+  const [draftRestored, setDraftRestored] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [result, setResult] = useState<{ score: number; total: number } | null>(null);
+  const hasHydratedDraftRef = useRef(false);
+
+  // استرجاع المسودة المحفوظة محلياً عند إعادة فتح الصفحة أو تحديث المتصفح
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      if (cancelled) return;
+      try {
+        const raw = window.localStorage.getItem(draftStorageKey);
+        if (raw) {
+          const parsed = JSON.parse(raw) as {
+            answers?: Record<string, number>;
+            writtenAnswers?: Record<string, string>;
+            pageIndex?: number;
+          };
+          const validIds = new Set(questions.map((q) => q.id));
+          const restoredAnswers: Record<string, number> = {};
+          if (parsed.answers && typeof parsed.answers === 'object') {
+            for (const [k, v] of Object.entries(parsed.answers)) {
+              if (validIds.has(k) && typeof v === 'number') {
+                restoredAnswers[k] = v;
+              }
+            }
+          }
+          const restoredWritten: Record<string, string> = {};
+          if (parsed.writtenAnswers && typeof parsed.writtenAnswers === 'object') {
+            for (const [k, v] of Object.entries(parsed.writtenAnswers)) {
+              if (typeof v === 'string' && v.trim()) {
+                restoredWritten[k] = v;
+              }
+            }
+          }
+          if (
+            Object.keys(restoredAnswers).length > 0 ||
+            Object.keys(restoredWritten).length > 0
+          ) {
+            setAnswers(restoredAnswers);
+            setWrittenAnswers(restoredWritten);
+            if (typeof parsed.pageIndex === 'number' && parsed.pageIndex >= 0) {
+              setPageIndex(parsed.pageIndex);
+            }
+            setHasStarted(true);
+            setDraftRestored(true);
+          }
+        }
+      } catch {
+        // ignore corrupted storage
+      } finally {
+        hasHydratedDraftRef.current = true;
+      }
+    }, 0);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [draftStorageKey, questions]);
+
+  // حفظ تلقائي محلي للإجابات دون أي طلبات شبكة إضافية
+  useEffect(() => {
+    if (typeof window === 'undefined' || !hasHydratedDraftRef.current || result) return;
+    try {
+      const hasAny =
+        Object.keys(answers).length > 0 ||
+        Object.values(writtenAnswers).some((v) => v.trim().length > 0);
+      if (hasAny) {
+        window.localStorage.setItem(
+          draftStorageKey,
+          JSON.stringify({ answers, writtenAnswers, pageIndex })
+        );
+      }
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [answers, writtenAnswers, pageIndex, draftStorageKey, result]);
 
   const pageSize = questionsPerPage || 10;
   const totalQ = questions?.length || 0;
@@ -153,7 +233,9 @@ export function ExamRunner({
     }
   }, [pageIndex]);
 
-  if (!questions || questions.length === 0) {
+  const totalWritten = writtenQuestions?.length || 0;
+
+  if ((!questions || questions.length === 0) && totalWritten === 0) {
     return (
       <Card className="max-w-2xl mx-auto text-center p-8">
         <AlertCircle className="w-12 h-12 text-amber-500 mx-auto mb-4" />
@@ -166,7 +248,12 @@ export function ExamRunner({
   }
 
   const answeredCount = Object.keys(answers).length;
-  const progressPercent = Math.round((answeredCount / totalQ) * 100);
+  const answeredWrittenCount = (writtenQuestions || []).filter(
+    (wq) => (writtenAnswers[wq.id] || '').trim().length > 0
+  ).length;
+  const totalAll = totalQ + totalWritten;
+  const answeredAll = answeredCount + answeredWrittenCount;
+  const progressPercent = totalAll > 0 ? Math.round((answeredAll / totalAll) * 100) : 0;
 
   // اختيار خيار السؤال
   const handleSelectOption = (questionId: string, optionIndex: number) => {
@@ -195,6 +282,26 @@ export function ExamRunner({
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }
       }, 150);
+      return;
+    }
+
+    if (totalWritten > 0) {
+      const missingWrittenIdx = (writtenQuestions || []).findIndex(
+        (wq) => !(writtenAnswers[wq.id] || '').trim()
+      );
+      if (missingWrittenIdx !== -1) {
+        const lastPage = totalPages - 1;
+        setPageIndex(lastPage);
+        setErrorMessage(
+          `تم نقلك إلى سؤال التقويم الذاتي رقم (${missingWrittenIdx + 1}) الذي لم تتم الإجابة عليه بعد.`
+        );
+        setTimeout(() => {
+          const el = document.getElementById(`written-q-${missingWrittenIdx + 1}`);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }, 150);
+      }
     }
   };
 
@@ -257,13 +364,45 @@ export function ExamRunner({
       return;
     }
 
+    if (totalWritten > 0) {
+      const missingWrittenIdx = (writtenQuestions || []).findIndex(
+        (wq) => !(writtenAnswers[wq.id] || '').trim()
+      );
+      if (missingWrittenIdx !== -1) {
+        const lastPage = totalPages - 1;
+        setPageIndex(lastPage);
+        setErrorMessage(
+          `تنبيه هام: يرجى الإجابة على جميع أسئلة التقويم الذاتي المقالية أولاً (متبقي ${
+            totalWritten - answeredWrittenCount
+          } سؤال، تم نقلك للسؤال رقم ${missingWrittenIdx + 1}).`
+        );
+        setTimeout(() => {
+          const el = document.getElementById(`written-q-${missingWrittenIdx + 1}`);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }, 150);
+        return;
+      }
+    }
+
     setIsSubmitting(true);
     setErrorMessage(null);
 
     try {
-      const res = await submitExamAction(examType, answers);
+      const res = await submitExamAction(
+        examType,
+        answers,
+        totalWritten > 0 ? writtenAnswers : undefined
+      );
       if (res.success && res.score !== undefined && res.total !== undefined) {
+        try {
+          window.localStorage.removeItem(draftStorageKey);
+        } catch {
+          // ignore
+        }
         setResult({ score: res.score, total: res.total });
+        router.refresh();
       } else {
         setErrorMessage(res.error || 'فشل تسليم الاختبار، يرجى المحاولة ثانية');
       }
@@ -277,67 +416,71 @@ export function ExamRunner({
   // شاشة ظهور النتيجة بعد التسليم
   if (result) {
     const isPreTest = examType === 'pre_test';
+    const isPostTest = examType === 'post_test';
     const isModuleExam = examType.startsWith('module_');
     const isPassing = isModuleExam
-      ? result.score >= 7
+      ? true
       : (result.score / (result.total || 1)) >= (passingScorePercent / 100);
+    const canProceed = isPreTest || isPostTest || isModuleExam || isPassing;
 
-    const defaultNextUrl = onCompleteRedirectUrl || (isPreTest ? '/modules' : '/');
+    const defaultNextUrl =
+      onCompleteRedirectUrl || (isPreTest ? '/pre-scale' : isPostTest ? '/post-scale' : '/');
 
     return (
       <Card className="max-w-xl mx-auto text-center p-6 sm:p-8 shadow-2xl border border-asu-gold/40 bg-white">
         <div className={`w-16 h-16 sm:w-20 sm:h-20 rounded-3xl flex items-center justify-center mx-auto mb-4 shadow-inner ${
-          isPreTest || isPassing ? 'bg-emerald-100 text-emerald-600' : 'bg-rose-100 text-rose-600'
+          canProceed ? 'bg-emerald-100 text-emerald-600' : 'bg-rose-100 text-rose-600'
         }`}>
-          {isPreTest || isPassing ? (
+          {canProceed ? (
             <CheckCircle2 className="w-10 h-10 sm:w-12 sm:h-12" />
           ) : (
             <AlertCircle className="w-10 h-10 sm:w-12 sm:h-12" />
           )}
         </div>
-        <Badge variant={isPreTest || isPassing ? 'success' : 'danger'} className="mb-2 text-xs px-3 py-1">
+        <Badge variant={canProceed ? 'success' : 'danger'} className="mb-2 text-xs px-3 py-1">
           {isPreTest
             ? 'تم تسليم الاختبار القبلي بنجاح'
+            : isPostTest
+            ? 'تم تسليم الاختبار البعدي بنجاح'
+            : isModuleExam
+            ? 'تم تسليم التقويم البنائي بنجاح'
             : isPassing
             ? 'تم اجتياز الاختبار بنجاح'
-            : 'لم يتم اجتياز الاختبار (المطلوب 7 من 10 على الأقل)'}
+            : 'لم يتم اجتياز الاختبار'}
         </Badge>
         <CardTitle className="text-xl sm:text-2xl font-black text-asu-navy">
-          {isPreTest
+          {isPreTest || isPostTest
             ? 'شكراً لك، تم تسجيل إجاباتك بنجاح!'
+            : isModuleExam
+            ? 'أحسنت! تم تسليم إجابات التقويم بنجاح'
             : isPassing
             ? 'مبارك! تم اجتياز الاختبار بنجاح'
             : 'عذراً، لم تصل إلى درجة الاجتياز المطلوبة'}
         </CardTitle>
 
         {/* لا تظهر نتيجة الدرجة إطلاقاً في الاختبار القبلي */}
-        {!isPreTest && (
+        {!isPreTest && result.total > 0 && (
           <div className="my-6 p-6 rounded-2xl bg-slate-50 border border-slate-100 shadow-2xs">
-            <span className="text-xs sm:text-sm text-slate-500 block mb-1 font-bold">الدرجة المحصلة</span>
-            <span className={`text-4xl sm:text-5xl font-black font-mono ${isPassing ? 'text-emerald-600' : 'text-rose-600'}`}>
+            <span className="text-xs sm:text-sm text-slate-500 block mb-1 font-bold">
+              الدرجة المحصلة في الأسئلة الموضوعية
+            </span>
+            <span className={`text-4xl sm:text-5xl font-black font-mono ${isPostTest || isModuleExam || isPassing ? 'text-emerald-600' : 'text-rose-600'}`}>
               {result.score} <span className="text-xl sm:text-2xl text-slate-400 font-normal">/ {result.total}</span>
             </span>
-            {isModuleExam && !isPassing && (
-              <p className="text-xs text-rose-600 font-bold mt-2">
-                درجة النجاح المقررة هي 7 من 10 على الأقل للانتقال للمرحلة التالية.
-              </p>
-            )}
           </div>
         )}
 
         <p className="text-xs sm:text-sm text-slate-600 my-6 leading-relaxed">
           {isPreTest
-            ? 'تم حفظ إجاباتك في سجلك بنجاح، وفُتحت لك الموديولات التعليمية للبدء في دراستها الآن.'
-            : isModuleExam && isPassing
-            ? 'تم حفظ نتيجة اختبار الوحدة بنجاح، يمكنك الآن المتابعة والانتقال للمرحلة التالية.'
-            : isModuleExam && !isPassing
-            ? 'يلزم الحصول على 7 درجات على الأقل لاجتياز الوحدة. يمكنك مراجعة الشرائح التعليمية للوحدة أولاً ثم إعادة الاختبار.'
-            : isPassing
-            ? 'لقد أتممت متطلبات البرنامج التدريبي بالكامل، ويمكنك الآن مراجعة مسارك ونتيجتك النهائية.'
+            ? 'تم حفظ إجاباتك في سجلك بنجاح. الخطوة التالية الآن هي تطبيق مقياس الذكاء البصري المكاني القبلي قبل الدخول في الموديولات.'
+            : isPostTest
+            ? 'تم حفظ إجابات الاختبار البعدي بنجاح. انتقل الآن لإتمام مقياس الذكاء البصري المكاني البعدي.'
+            : isModuleExam
+            ? 'تم حفظ إجاباتك ونتيجة التقويم بنجاح، يمكنك الآن المتابعة والانتقال للمرحلة التالية.'
             : 'يمكنك إعادة المحاولة للحصول على الدرجة المطلوبة.'}
         </p>
 
-        {isPassing || isPreTest ? (
+        {canProceed ? (
           <Button
             onClick={() => {
               window.location.href = defaultNextUrl;
@@ -349,7 +492,9 @@ export function ExamRunner({
               {isModuleExam
                 ? 'المتابعة والانتقال للخطوة التالية'
                 : isPreTest
-                ? 'الانتقال للموديولات الدراسية'
+                ? 'الانتقال إلى المقياس القبلي (الذكاء البصري المكاني)'
+                : isPostTest
+                ? 'الانتقال إلى المقياس البعدي (الذكاء البصري المكاني)'
                 : 'العودة للرئيسية'}
             </span>
             <ArrowLeft className="w-4 h-4 mr-1" />
@@ -401,10 +546,7 @@ export function ExamRunner({
               <div className="flex flex-wrap items-center gap-2">
                 <Badge className="bg-asu-gold/20 text-asu-gold-light border border-asu-gold/40 text-xs px-3 py-1 font-bold">
                   <Sparkles className="w-3.5 h-3.5 ml-1.5 inline text-asu-gold-light" />
-                  جامعة عين شمس • كلية الدراسات العليا والبحوث البيئية
-                </Badge>
-                <Badge variant="outline" className="border-white/20 text-slate-200 text-xs px-2.5 py-0.5">
-                  قسم المناهج وطرق التدريس
+                  جامعة طنطا • كلية التربية النوعية
                 </Badge>
               </div>
 
@@ -540,11 +682,22 @@ export function ExamRunner({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="text-base sm:text-lg font-black text-asu-navy">{examTitle}</h2>
+            {draftRestored && (
+              <p className="text-[11px] font-bold text-emerald-700 mt-0.5">
+                ✓ تم استرجاع مسودة إجاباتك المحفوظة تلقائياً
+              </p>
+            )}
             <p className="text-xs text-slate-500 mt-0.5">
               الصفحة <span className="font-bold text-slate-700">{pageIndex + 1}</span> من أصل <span className="font-bold text-slate-700">{totalPages}</span>
-              {' • '}
-              الأسئلة من <span className="font-bold text-slate-700">{startIndex + 1}</span> إلى <span className="font-bold text-slate-700">{endIndex}</span>
-              {' '}(إجمالي {totalQ} سؤالاً)
+              {totalQ > 0 && (
+                <>
+                  {' • '}
+                  الأسئلة من <span className="font-bold text-slate-700">{startIndex + 1}</span> إلى <span className="font-bold text-slate-700">{endIndex}</span>
+                </>
+              )}
+              {totalWritten > 0
+                ? ` (${totalQ} اختيار من متعدد + ${totalWritten} تقويم ذاتي)`
+                : ` (إجمالي ${totalQ} سؤالاً)`}
             </p>
           </div>
           <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
@@ -559,7 +712,7 @@ export function ExamRunner({
                 <span>تعليمات الاختبار</span>
               </button>
             )}
-            {answeredCount < totalQ && (
+            {answeredAll < totalAll && (
               <button
                 type="button"
                 onClick={jumpToFirstUnanswered}
@@ -567,7 +720,7 @@ export function ExamRunner({
                 title="اضغط للانتقال التلقائي لأول سؤال غير مُجاب"
               >
                 <AlertCircle className="w-3.5 h-3.5 text-amber-600" />
-                <span>متبقي {totalQ - answeredCount} أسئلة (انتقل للناقص)</span>
+                <span>متبقي {totalAll - answeredAll} أسئلة (انتقل للناقص)</span>
               </button>
             )}
             <div className="w-full sm:w-36 bg-slate-100 h-2.5 rounded-full overflow-hidden">
@@ -582,10 +735,10 @@ export function ExamRunner({
           </div>
         </div>
 
-        {answeredCount < totalQ && (
+        {answeredAll < totalAll && (
           <div className="sm:hidden flex items-center justify-between pt-1 border-t border-slate-100">
             <span className="text-[11px] text-amber-800 font-bold">
-              متبقي {totalQ - answeredCount} أسئلة غير مُجابة
+              متبقي {totalAll - answeredAll} أسئلة غير مُجابة
             </span>
             <button
               type="button"
@@ -658,8 +811,26 @@ export function ExamRunner({
         </div>
       )}
 
-      {/* قائمة الـ 10 أسئلة الخاصة بالصفحة الحالية */}
+      {/* قائمة الأسئلة الخاصة بالصفحة الحالية */}
       <div className="space-y-6">
+        {totalWritten > 0 && pageIndex === 0 && pageQuestions.length > 0 && (
+          <div className="p-4 rounded-2xl bg-asu-navy text-white flex items-center justify-between gap-3 shadow-sm border border-asu-gold/30">
+            <div className="flex items-center gap-2.5">
+              <Sparkles className="w-5 h-5 text-asu-gold shrink-0" />
+              <div>
+                <h3 className="text-sm sm:text-base font-black">
+                  أولًا: اختر الإجابة الصحيحة
+                </h3>
+                <p className="text-[11px] text-slate-200">
+                  يتكون هذا القسم من {totalQ} أسئلة موضوعية يتم تصحيحها تلقائياً.
+                </p>
+              </div>
+            </div>
+            <Badge variant="gold" className="font-mono font-black text-xs">
+              {answeredCount} / {totalQ}
+            </Badge>
+          </div>
+        )}
         {pageQuestions.map((q, qLocalIdx) => {
           const globalIdx = startIndex + qLocalIdx;
           const qNumber = globalIdx + 1;
@@ -838,6 +1009,85 @@ export function ExamRunner({
         })}
       </div>
 
+      {/* القسم الثاني: أسئلة التقويم الذاتي المقالية (إن وجدت لهذا الموديول) */}
+      {totalWritten > 0 && pageIndex === totalPages - 1 && (
+        <div className="space-y-4 pt-2">
+          <div className="p-4 rounded-2xl bg-gradient-to-r from-asu-navy to-[#1e2f75] text-white flex items-center justify-between gap-3 shadow-md border border-asu-gold/40">
+            <div className="flex items-center gap-2.5">
+              <BookOpen className="w-5 h-5 text-asu-gold shrink-0" />
+              <div>
+                <h3 className="text-sm sm:text-base font-black">
+                  ثانيًا: التقويم الذاتي — أجب عن الأسئلة الآتية
+                </h3>
+                <p className="text-[11px] text-slate-200">
+                  اكتب إجابتك بوضوح في الخانة المخصصة أسفل كل سؤال ({totalWritten} أسئلة مقالية).
+                </p>
+              </div>
+            </div>
+            <Badge variant="gold" className="font-mono font-black text-xs">
+              {answeredWrittenCount} / {totalWritten}
+            </Badge>
+          </div>
+
+          <div className="space-y-4">
+            {writtenQuestions.map((wq, idx) => {
+              const val = writtenAnswers[wq.id] || '';
+              const isFilled = val.trim().length > 0;
+              return (
+                <Card
+                  key={wq.id}
+                  id={`written-q-${idx + 1}`}
+                  className={`scroll-mt-24 shadow-md bg-white rounded-2xl sm:rounded-3xl overflow-hidden border-2 transition-all ${
+                    isFilled ? 'border-emerald-200' : 'border-amber-200/80 bg-amber-50/15'
+                  }`}
+                >
+                  <CardHeader className="pb-3 border-b border-slate-100 bg-slate-50/50">
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <div className="flex items-center gap-2 text-asu-navy text-xs font-bold">
+                        <span className="w-6 h-6 rounded-lg bg-asu-navy text-white text-xs font-black flex items-center justify-center font-mono">
+                          {idx + 1}
+                        </span>
+                        <span>التقويم الذاتي — سؤال {idx + 1} من {totalWritten}</span>
+                      </div>
+                      {isFilled ? (
+                        <Badge variant="success" className="text-[10px] sm:text-xs gap-1 px-2.5 py-0.5 font-bold">
+                          <CheckCircle2 className="w-3 h-3" />
+                          <span>تمت الإجابة</span>
+                        </Badge>
+                      ) : (
+                        <Badge variant="outline" className="text-[10px] sm:text-xs px-2.5 py-0.5 border-amber-300 text-amber-800 bg-amber-50 font-bold">
+                          مطلوب إجابته
+                        </Badge>
+                      )}
+                    </div>
+                    <CardTitle className="text-sm sm:text-base font-black text-slate-900 leading-relaxed pt-1 text-right">
+                      {wq.question_text}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-4 sm:p-5">
+                    <textarea
+                      value={val}
+                      onChange={(e) => {
+                        setErrorMessage(null);
+                        const nextVal = e.target.value;
+                        setWrittenAnswers((prev) => ({
+                          ...prev,
+                          [wq.id]: nextVal,
+                        }));
+                      }}
+                      placeholder="اكتب إجابتك هنا..."
+                      rows={3}
+                      disabled={isSubmitting}
+                      className="w-full p-3.5 rounded-2xl border border-slate-200 focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white placeholder:text-slate-400 transition-all outline-hidden leading-relaxed font-medium"
+                    />
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* شريط التحكم السفلي بالصفحة والتنقل والتسليم (Fixed / Sticky Footer) */}
       <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-md flex flex-wrap items-center justify-between gap-3 sticky bottom-4 z-20 backdrop-blur-md bg-white/95">
         <button
@@ -873,7 +1123,7 @@ export function ExamRunner({
             onClick={handleSubmit}
             disabled={isSubmitting}
             className={`h-12 px-6 sm:px-8 rounded-2xl text-white flex items-center justify-center gap-2 font-black text-sm sm:text-base cursor-pointer touch-manipulation shadow-lg transition-all ${
-              answeredCount < totalQ
+              answeredAll < totalAll
                 ? 'bg-amber-600 hover:bg-amber-700 shadow-amber-600/25'
                 : 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/25'
             } disabled:opacity-50`}
@@ -884,8 +1134,8 @@ export function ExamRunner({
               <div className="flex items-center gap-2 pointer-events-none">
                 <Send className="w-4 h-4 ml-1" />
                 <span>
-                  {answeredCount < totalQ
-                    ? `تسليم الاختبار (متبقي ${totalQ - answeredCount} أسئلة)`
+                  {answeredAll < totalAll
+                    ? `تسليم الاختبار (متبقي ${totalAll - answeredAll} أسئلة)`
                     : 'تسليم الاختبار النهائي'}
                 </span>
               </div>

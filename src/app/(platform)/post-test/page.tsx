@@ -10,9 +10,8 @@ import type { Question } from '@/lib/types/database';
 import { shuffleArray } from '@/lib/utils';
 
 export default async function PostTestPage() {
-  const [progress, preQuestions, postQuestions] = await Promise.all([
+  const [progress, postQuestions] = await Promise.all([
     getStudentProgressAction(),
-    getExamQuestionsAction('pre_test'),
     getExamQuestionsAction('post_test'),
   ]);
 
@@ -61,11 +60,16 @@ export default async function PostTestPage() {
     );
   }
 
-  const preTotal = preQuestions.length || 100;
-  const postTotal = postQuestions.length || 100;
+  const preTotal = postQuestions.length || 80;
+  const postTotal = postQuestions.length || 80;
 
-  // 3. إذا كان الطالب قد أتم الاختبار البعدي بالفعل، عرض بطاقة الإنجاز والأثر التعليمي
+  // 3. إذا كان الطالب قد أتم الاختبار البعدي بالفعل
   if (progress.postTestCompleted) {
+    // إذا لم يُتم المقياس البعدي بعد، نوجهه مباشرة لأداء المقياس البعدي أولاً
+    if (!progress.postScaleCompleted) {
+      redirect('/post-scale');
+    }
+
     const pre = progress.preScore ?? 0;
     const post = progress.postScore ?? 0;
     const diff = post - pre;
@@ -85,7 +89,7 @@ export default async function PostTestPage() {
               تهانينا يا {progress.fullName || 'طالبنا العزيز'}!
             </h1>
             <p className="text-xs sm:text-sm text-slate-600 mt-1">
-              جامعة عين شمس • كلية الدراسات العليا والبحوث البيئية • تنمية الوعي بقضايا البيئة
+              جامعة طنطا • كلية التربية النوعية • تنمية مهارات إنتاج المتاحف الافتراضية
             </p>
           </div>
 
@@ -164,8 +168,9 @@ export default async function PostTestPage() {
     <div className="py-4">
       <ExamRunner
         examType="post_test"
-        examTitle="الاختبار البعدي النهائي وقياس الأثر (Post-Test)"
+        examTitle="الاختبار البعدي لمهارات إنتاج المتاحف الافتراضية"
         questions={randomizedQuestions}
+        onCompleteRedirectUrl="/post-scale"
       />
     </div>
   );

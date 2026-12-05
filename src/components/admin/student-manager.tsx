@@ -1,7 +1,14 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { StudentAccount } from '@/lib/types/database';
+import { ExperimentalGroup, StudentAccount } from '@/lib/types/database';
+import {
+  calculateStudentActivityPoints,
+  computeStudentProgressBar,
+  EXPERIMENTAL_GROUPS,
+  getGroupMeta,
+  resolveStudentGroup,
+} from '@/lib/gamification';
 import {
   createStudentAction,
   generateBatchStudentsAction,
@@ -42,14 +49,26 @@ import { StudentAnswersModal } from '@/components/admin/student-answers-modal';
 
 interface StudentManagerProps {
   initialStudents: StudentAccount[];
+  students?: StudentAccount[];
+  onStudentsChange?: React.Dispatch<React.SetStateAction<StudentAccount[]>>;
   allQuestions?: QuestionWithAnswer[];
   modules?: ModuleData[];
 }
 
-export function StudentManager({ initialStudents, allQuestions = [], modules = [] }: StudentManagerProps) {
-  const [students, setStudents] = useState<StudentAccount[]>(initialStudents);
+export function StudentManager({
+  initialStudents,
+  students: controlledStudents,
+  onStudentsChange,
+  allQuestions = [],
+  modules = [],
+}: StudentManagerProps) {
+  const [internalStudents, setInternalStudents] = useState<StudentAccount[]>(initialStudents);
+  const students = controlledStudents ?? internalStudents;
+  const setStudents: React.Dispatch<React.SetStateAction<StudentAccount[]>> =
+    onStudentsChange ?? setInternalStudents;
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'completed' | 'pending' | 'banned'>('all');
+  const [groupFilter, setGroupFilter] = useState<'all' | ExperimentalGroup>('all');
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 15;
 
@@ -74,10 +93,22 @@ export function StudentManager({ initialStudents, allQuestions = [], modules = [
   const [deletingStudent, setDeletingStudent] = useState<StudentAccount | null>(null);
 
   // حقول النماذج
-  const [addForm, setAddForm] = useState({ username: '', password: '', fullName: '', phone: '' });
+  const [addForm, setAddForm] = useState<{
+    username: string;
+    password: string;
+    fullName: string;
+    phone: string;
+    experimentalGroup: ExperimentalGroup;
+  }>({ username: '', password: '', fullName: '', phone: '', experimentalGroup: 'G1' });
   const [batchCount, setBatchCount] = useState(10);
-  const [batchPrefix, setBatchPrefix] = useState('user');
-  const [editForm, setEditForm] = useState({ username: '', fullName: '', phone: '' });
+  const [batchPrefix, setBatchPrefix] = useState('st');
+  const [batchGroup, setBatchGroup] = useState<ExperimentalGroup>('G1');
+  const [editForm, setEditForm] = useState<{
+    username: string;
+    fullName: string;
+    phone: string;
+    experimentalGroup: ExperimentalGroup;
+  }>({ username: '', fullName: '', phone: '', experimentalGroup: 'G1' });
   const [customResetPassword, setCustomResetPassword] = useState('');
 
   const [isLoading, setIsLoading] = useState(false);
@@ -98,13 +129,17 @@ export function StudentManager({ initialStudents, allQuestions = [], modules = [
 
       if (!matchQuery) return false;
 
+      if (groupFilter !== 'all' && resolveStudentGroup(s) !== groupFilter) {
+        return false;
+      }
+
       if (statusFilter === 'banned') return s.isBanned;
       if (statusFilter === 'completed') return s.isProfileCompleted && !s.isBanned;
       if (statusFilter === 'pending') return !s.isProfileCompleted && !s.isBanned;
 
       return true;
     });
-  }, [students, searchQuery, statusFilter]);
+  }, [students, searchQuery, statusFilter, groupFilter]);
 
   // التقسيم لصفحات (Pagination)
   const totalPages = Math.ceil(filteredStudents.length / pageSize) || 1;
@@ -142,7 +177,7 @@ export function StudentManager({ initialStudents, allQuestions = [], modules = [
     if (res.success && res.student) {
       setStudents((prev) => [res.student!, ...prev]);
       setShowAddModal(false);
-      setAddForm({ username: '', password: '', fullName: '', phone: '' });
+      setAddForm({ username: '', password: '', fullName: '', phone: '', experimentalGroup: 'G1' });
       showToast(`تمت إضافة الطالب ${res.student.username} بنجاح`);
     } else {
       alert(res.error || 'فشلت إضافة الطالب');
@@ -153,7 +188,7 @@ export function StudentManager({ initialStudents, allQuestions = [], modules = [
   const handleBatchGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    const res = await generateBatchStudentsAction(Number(batchCount), batchPrefix);
+    const res = await generateBatchStudentsAction(Number(batchCount), batchPrefix, batchGroup);
     setIsLoading(false);
 
     if (res.success) {
@@ -178,6 +213,7 @@ export function StudentManager({ initialStudents, allQuestions = [], modules = [
     setIsLoading(false);
 
     if (res.success) {
+      const updatedMeta = getGroupMeta(editForm.experimentalGroup);
       setStudents((prev) =>
         prev.map((s) =>
           s.id === editingStudent.id
@@ -186,6 +222,9 @@ export function StudentManager({ initialStudents, allQuestions = [], modules = [
                 username: editForm.username.toLowerCase(),
                 fullName: editForm.fullName,
                 phone: editForm.phone,
+                experimentalGroup: updatedMeta.group,
+                gamificationType: updatedMeta.gamificationType,
+                personalityType: updatedMeta.personalityType,
                 isProfileCompleted: !!(editForm.fullName && editForm.phone),
               }
             : s
@@ -284,38 +323,76 @@ export function StudentManager({ initialStudents, allQuestions = [], modules = [
     }
   };
 
-  // 8. تصدير كشف الحسابات CSV للتوزيع على الطلاب
+  // 8. تصدير كشف الحسابات CSV للتوزيع والبحث العلمي (مع الحماية من CSV Formula Injection)
   const handleExportCSV = () => {
+    const csvCell = (raw: string | number | null | undefined): string => {
+      let str = String(raw ?? '');
+      // تحييد الرموز التي يفسرها Excel كمعادلات ضارة (= + - @ \t \r)
+      if (/^[=+\-@\t\r]/.test(str)) {
+        str = `'${str}`;
+      }
+      return `"${str.replace(/"/g, '""')}"`;
+    };
+
     const headers = [
       'كود الدخول (Username)',
       'كلمة المرور (Password)',
+      'المجموعة التجريبية',
+      'رمز المجموعة (1-4)',
+      'محفز الألعاب الرقمية',
+      'رمز المحفز (1=شريط، 2=صدارة)',
+      'نمط الشخصية',
+      'رمز الشخصية (1=انبساطي، 2=انطوائي)',
       'الاسم الكامل (Full Name)',
       'رقم الهاتف (Phone)',
       'حالة التسجيل (Profile Status)',
       'حالة الحساب (Account Status)',
       'الاختبار القبلي (Pre-Test)',
+      'المقياس البصري المكاني القبلي (من 45)',
       ...modules.map((m) => `اختبار ${m.title}`),
+      ...modules.map((m) => `درجة نشاط ${m.title} (من 100)`),
       'الاختبار البعدي (Post-Test)',
-      'تقدم الموديولات (Module Progress)',
+      'المقياس البصري المكاني البعدي (من 45)',
+      'نسبة التقدم الكلية (%)',
+      'النقاط التراكمية للأنشطة (من 400)',
       'تاريخ الإنشاء (Created At)',
-    ];
+    ].map(csvCell);
 
-    const rows = filteredStudents.map((s) => [
-      `"${s.username}"`,
-      `"${s.password}"`,
-      `"${s.fullName || 'لم يستكمل بياناته بعد'}"`,
-      `"${s.phone || '---'}"`,
-      `"${s.isProfileCompleted ? 'مكتمل' : 'في انتظار أول دخول'}"`,
-      `"${s.isBanned ? 'محظور' : 'نشط'}"`,
-      `"${s.preScore !== null ? s.preScore : '---'}"`,
-      ...modules.map((m) => {
-        const quiz = s.moduleQuizScores?.[m.id];
-        return `"${quiz ? `${quiz.score}/${quiz.total}` : '---'}"`;
-      }),
-      `"${s.postScore !== null ? s.postScore : '---'}"`,
-      `"${s.moduleProgress}"`,
-      `"${s.createdAt ? new Date(s.createdAt).toLocaleDateString('ar-EG') : '---'}"`,
-    ]);
+    const rows = filteredStudents.map((s) => {
+      const meta = getGroupMeta(resolveStudentGroup(s));
+      const pb = computeStudentProgressBar(s);
+      const pts = calculateStudentActivityPoints(s);
+      const pwdDisplay = s.password ? s.password : 'مشفرة (مفعّلة)';
+      return [
+        csvCell(s.username),
+        csvCell(pwdDisplay),
+        csvCell(meta.group),
+        csvCell(meta.groupCode),
+        csvCell(meta.gamificationLabel),
+        csvCell(meta.gamificationCode),
+        csvCell(meta.personalityLabel),
+        csvCell(meta.personalityCode),
+        csvCell(s.fullName || 'لم يستكمل بياناته بعد'),
+        csvCell(s.phone || '---'),
+        csvCell(s.isProfileCompleted ? 'مكتمل' : 'في انتظار أول دخول'),
+        csvCell(s.isBanned ? 'محظور' : 'نشط'),
+        csvCell(s.preScore !== null ? s.preScore : '---'),
+        csvCell(s.preScaleScore !== null && s.preScaleScore !== undefined ? s.preScaleScore : '---'),
+        ...modules.map((m) => {
+          const quiz = s.moduleQuizScores?.[m.id];
+          return csvCell(quiz ? `${quiz.score}/${quiz.total}` : '---');
+        }),
+        ...modules.map((m) => {
+          const sub = s.activitySubmissions?.[m.id];
+          return csvCell(typeof sub?.score === 'number' ? sub.score : sub ? 'بانتظار التقييم' : '---');
+        }),
+        csvCell(s.postScore !== null ? s.postScore : '---'),
+        csvCell(s.postScaleScore !== null && s.postScaleScore !== undefined ? s.postScaleScore : '---'),
+        csvCell(`${pb.percentage}%`),
+        csvCell(pts),
+        csvCell(s.createdAt ? new Date(s.createdAt).toLocaleDateString('ar-EG') : '---'),
+      ];
+    });
 
     const csvContent =
       '\uFEFF' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
@@ -323,10 +400,11 @@ export function StudentManager({ initialStudents, allQuestions = [], modules = [
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', `نتائج_وبحث_طلاب_جامعة_عين_شمس_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute('download', `نتائج_وبحث_طلاب_جامعة_طنطا_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -492,6 +570,45 @@ export function StudentManager({ initialStudents, allQuestions = [], modules = [
               المحظورين ({bannedCount})
             </button>
           </div>
+
+          {/* فلاتر المجموعات التجريبية الأربع (خاصة بالدكتور) */}
+          <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 text-xs">
+            <span className="text-slate-400 text-[11px] font-bold ml-2">المجموعة التجريبية:</span>
+            <button
+              type="button"
+              onClick={() => {
+                setGroupFilter('all');
+                setCurrentPage(1);
+              }}
+              className={`px-3 py-1 rounded-lg font-bold transition-all cursor-pointer ${
+                groupFilter === 'all'
+                  ? 'bg-asu-navy text-white shadow-2xs'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              }`}
+            >
+              كل المجموعات ({students.length})
+            </button>
+            {(['G1', 'G2', 'G3', 'G4'] as const).map((g) => {
+              const count = students.filter((s) => resolveStudentGroup(s) === g).length;
+              return (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() => {
+                    setGroupFilter(g);
+                    setCurrentPage(1);
+                  }}
+                  className={`px-3 py-1 rounded-lg font-bold transition-all cursor-pointer ${
+                    groupFilter === g
+                      ? 'bg-asu-gold text-slate-950 shadow-2xs'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  }`}
+                >
+                  {EXPERIMENTAL_GROUPS[g].shortAdminLabel} ({count})
+                </button>
+              );
+            })}
+          </div>
         </CardContent>
       </Card>
 
@@ -501,12 +618,14 @@ export function StudentManager({ initialStudents, allQuestions = [], modules = [
           <table className="w-full text-right text-xs">
             <thead className="bg-slate-50 text-slate-600 border-b border-slate-200 font-extrabold">
               <tr>
-                <th className="py-3.5 px-4">كود الطالب (Username)</th>
+                <th className="py-3.5 px-4">كود الطالب</th>
                 <th className="py-3.5 px-4">كلمة المرور</th>
-                <th className="py-3.5 px-4">الاسم الكامل للطالب</th>
+                <th className="py-3.5 px-4">المجموعة والنمط</th>
+                <th className="py-3.5 px-4">الاسم الكامل</th>
                 <th className="py-3.5 px-4">رقم الهاتف</th>
-                <th className="py-3.5 px-4 text-center">التقييم القبلي</th>
-                <th className="py-3.5 px-4 text-center">التقييم البعدي</th>
+                <th className="py-3.5 px-4 text-center">القبلي (اختبار / مقياس)</th>
+                <th className="py-3.5 px-4 text-center">البعدي (اختبار / مقياس)</th>
+                <th className="py-3.5 px-4 text-center">التقدم / النقاط</th>
                 <th className="py-3.5 px-4 text-center">حالة الحساب</th>
                 <th className="py-3.5 px-4 text-center">الإجراءات</th>
               </tr>
@@ -514,7 +633,7 @@ export function StudentManager({ initialStudents, allQuestions = [], modules = [
             <tbody className="divide-y divide-slate-100">
               {paginatedStudents.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-slate-400">
+                  <td colSpan={10} className="py-12 text-center text-slate-400">
                     لا يوجد طلاب مطابقين لنتائج البحث أو الفلتر
                   </td>
                 </tr>
@@ -522,6 +641,12 @@ export function StudentManager({ initialStudents, allQuestions = [], modules = [
                 paginatedStudents.map((student) => {
                   const isRevealed = revealedPasswords[student.id];
                   const isCopied = copiedId === student.id;
+                  const groupMeta = getGroupMeta(resolveStudentGroup(student));
+                  const pb = computeStudentProgressBar(student);
+                  const pts = calculateStudentActivityPoints(student);
+                  const ungradedCount = Object.values(student.activitySubmissions || {}).filter(
+                    (sub) => sub && (sub.score === null || sub.score === undefined)
+                  ).length;
 
                   return (
                     <tr
@@ -537,36 +662,72 @@ export function StudentManager({ initialStudents, allQuestions = [], modules = [
                         </span>
                       </td>
 
-                      {/* كلمة المرور مع زر الكشف والنسخ */}
+                      {/* كلمة المرور مع زر الكشف والنسخ (تُعرض المبدئية فقط قبل تفعيل الطالب وتشفير كلمته) */}
                       <td className="py-3.5 px-4">
-                        <div className="inline-flex items-center gap-1.5 bg-slate-100 px-2 py-1 rounded-lg border border-slate-200 font-mono text-[11px]">
-                          <span className="font-bold text-slate-800 tracking-wider">
-                            {isRevealed ? student.password : '••••••'}
+                        {student.password ? (
+                          <div className="inline-flex items-center gap-1.5 bg-slate-100 px-2 py-1 rounded-lg border border-slate-200 font-mono text-[11px]">
+                            <span className="font-bold text-slate-800 tracking-wider">
+                              {isRevealed ? student.password : '••••••'}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => toggleRevealPassword(student.id)}
+                              className="text-slate-400 hover:text-slate-700 cursor-pointer p-0.5"
+                              title={isRevealed ? 'إخفاء' : 'إظهار'}
+                            >
+                              {isRevealed ? (
+                                <EyeOff className="w-3.5 h-3.5" />
+                              ) : (
+                                <Eye className="w-3.5 h-3.5" />
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleCopyPassword(student.id, student.password)}
+                              className="text-slate-400 hover:text-asu-navy cursor-pointer p-0.5"
+                              title="نسخ كلمة المرور"
+                            >
+                              {isCopied ? (
+                                <Check className="w-3.5 h-3.5 text-emerald-600" />
+                              ) : (
+                                <Copy className="w-3.5 h-3.5" />
+                              )}
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">
+                            <KeyRound className="w-3 h-3" />
+                            <span>مشفّرة (مفعّلة)</span>
                           </span>
-                          <button
-                            type="button"
-                            onClick={() => toggleRevealPassword(student.id)}
-                            className="text-slate-400 hover:text-slate-700 cursor-pointer p-0.5"
-                            title={isRevealed ? 'إخفاء' : 'إظهار'}
+                        )}
+                      </td>
+
+                      {/* المجموعة التجريبية ونمط المحفز والشخصية (مرئي للدكتور فقط) */}
+                      <td className="py-3.5 px-4">
+                        <div className="flex flex-col gap-1 min-w-[140px]">
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-mono font-black text-[11px] px-1.5 py-0.5 rounded bg-asu-navy text-white">
+                              {groupMeta.group}
+                            </span>
+                            <span
+                              className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${
+                                groupMeta.gamificationType === 'progress_bar'
+                                  ? 'bg-sky-50 text-sky-800 border-sky-200'
+                                  : 'bg-amber-50 text-amber-800 border-amber-200'
+                              }`}
+                            >
+                              {groupMeta.gamificationLabel}
+                            </span>
+                          </div>
+                          <span
+                            className={`text-[10px] font-bold px-1.5 py-0.5 rounded w-fit ${
+                              groupMeta.personalityType === 'extrovert'
+                                ? 'bg-emerald-50 text-emerald-700'
+                                : 'bg-violet-50 text-violet-700'
+                            }`}
                           >
-                            {isRevealed ? (
-                              <EyeOff className="w-3.5 h-3.5" />
-                            ) : (
-                              <Eye className="w-3.5 h-3.5" />
-                            )}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleCopyPassword(student.id, student.password)}
-                            className="text-slate-400 hover:text-asu-navy cursor-pointer p-0.5"
-                            title="نسخ كلمة المرور"
-                          >
-                            {isCopied ? (
-                              <Check className="w-3.5 h-3.5 text-emerald-600" />
-                            ) : (
-                              <Copy className="w-3.5 h-3.5" />
-                            )}
-                          </button>
+                            الشخصية: {groupMeta.personalityLabel}
+                          </span>
                         </div>
                       </td>
 
@@ -590,24 +751,58 @@ export function StudentManager({ initialStudents, allQuestions = [], modules = [
                         )}
                       </td>
 
-                      {/* درجات القبلي والبعدي */}
+                      {/* درجات القبلي والبعدي (الاختبار + مقياس الذكاء البصري المكاني) */}
                       <td className="py-3.5 px-4 text-center">
-                        {student.preScore !== null ? (
-                          <span className="inline-block px-2 py-0.5 rounded-md bg-slate-100 font-bold text-slate-800">
-                            {student.preScore} / {preQuestionsCount}
-                          </span>
-                        ) : (
-                          <span className="text-slate-300">---</span>
-                        )}
+                        <div className="flex flex-col items-center gap-1">
+                          {student.preScore !== null ? (
+                            <span className="inline-block px-2 py-0.5 rounded-md bg-slate-100 font-bold text-slate-800">
+                              اختبار: {student.preScore} / {preQuestionsCount}
+                            </span>
+                          ) : (
+                            <span className="text-slate-300">---</span>
+                          )}
+                          {student.preScaleScore !== null && student.preScaleScore !== undefined && (
+                            <span className="inline-block px-2 py-0.5 rounded-md bg-sky-50 text-sky-800 font-bold border border-sky-200 text-[10px]">
+                              مقياس: {student.preScaleScore} / 45
+                            </span>
+                          )}
+                        </div>
                       </td>
                       <td className="py-3.5 px-4 text-center">
-                        {student.postScore !== null ? (
-                          <span className="inline-block px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">
-                            {student.postScore} / {postQuestionsCount}
-                          </span>
-                        ) : (
-                          <span className="text-slate-300">---</span>
-                        )}
+                        <div className="flex flex-col items-center gap-1">
+                          {student.postScore !== null ? (
+                            <span className="inline-block px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">
+                              اختبار: {student.postScore} / {postQuestionsCount}
+                            </span>
+                          ) : (
+                            <span className="text-slate-300">---</span>
+                          )}
+                          {student.postScaleScore !== null && student.postScaleScore !== undefined && (
+                            <span className="inline-block px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 font-bold border border-teal-200 text-[10px]">
+                              مقياس: {student.postScaleScore} / 45
+                            </span>
+                          )}
+                        </div>
+                      </td>
+
+                      {/* التقدم / النقاط وحالة تقييم الأنشطة */}
+                      <td className="py-3.5 px-4 text-center">
+                        <div className="flex flex-col items-center gap-1">
+                          {groupMeta.gamificationType === 'progress_bar' ? (
+                            <span className="inline-block px-2 py-0.5 rounded-md bg-sky-50 text-sky-800 font-mono font-black border border-sky-200">
+                              {pb.percentage}%
+                            </span>
+                          ) : (
+                            <span className="inline-block px-2 py-0.5 rounded-md bg-amber-50 text-amber-900 font-mono font-black border border-amber-200">
+                              {pts} / 400
+                            </span>
+                          )}
+                          {ungradedCount > 0 && (
+                            <span className="text-[10px] font-bold text-rose-700 bg-rose-50 border border-rose-200 px-1.5 py-0.5 rounded">
+                              {ungradedCount} نشاط بانتظار التقييم
+                            </span>
+                          )}
+                        </div>
                       </td>
 
                       {/* حالة الحساب */}
@@ -652,6 +847,7 @@ export function StudentManager({ initialStudents, allQuestions = [], modules = [
                                 username: student.username,
                                 fullName: student.fullName,
                                 phone: student.phone,
+                                experimentalGroup: resolveStudentGroup(student),
                               });
                             }}
                             className="p-2 sm:p-1.5 rounded-lg text-slate-500 hover:text-asu-navy hover:bg-slate-100 active:bg-slate-200 cursor-pointer touch-manipulation"
@@ -818,6 +1014,23 @@ export function StudentManager({ initialStudents, allQuestions = [], modules = [
                 />
               </div>
 
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-slate-700">المجموعة التجريبية</label>
+                <select
+                  value={addForm.experimentalGroup}
+                  onChange={(e) =>
+                    setAddForm({ ...addForm, experimentalGroup: e.target.value as ExperimentalGroup })
+                  }
+                  className="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold text-asu-navy"
+                >
+                  {(['G1', 'G2', 'G3', 'G4'] as const).map((g) => (
+                    <option key={g} value={g}>
+                      {EXPERIMENTAL_GROUPS[g].shortAdminLabel}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
               <div className="pt-2 flex items-center justify-end gap-2">
                 <Button
                   type="button"
@@ -886,10 +1099,25 @@ export function StudentManager({ initialStudents, allQuestions = [], modules = [
                     type="text"
                     value={batchPrefix}
                     onChange={(e) => setBatchPrefix(e.target.value)}
-                    placeholder="user"
+                    placeholder="st"
                     className="w-full p-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono"
                   />
                 </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-slate-700">المجموعة التجريبية للدفعة</label>
+                <select
+                  value={batchGroup}
+                  onChange={(e) => setBatchGroup(e.target.value as ExperimentalGroup)}
+                  className="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold text-asu-navy"
+                >
+                  {(['G1', 'G2', 'G3', 'G4'] as const).map((g) => (
+                    <option key={g} value={g}>
+                      {EXPERIMENTAL_GROUPS[g].shortAdminLabel}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div className="p-3 bg-asu-gold-50/70 rounded-xl border border-asu-gold/30 text-xs text-asu-gold-dark">
@@ -972,6 +1200,23 @@ export function StudentManager({ initialStudents, allQuestions = [], modules = [
                   placeholder="01xxxxxxxxx"
                   className="w-full p-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono"
                 />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-slate-700">المجموعة التجريبية</label>
+                <select
+                  value={editForm.experimentalGroup}
+                  onChange={(e) =>
+                    setEditForm({ ...editForm, experimentalGroup: e.target.value as ExperimentalGroup })
+                  }
+                  className="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold text-asu-navy"
+                >
+                  {(['G1', 'G2', 'G3', 'G4'] as const).map((g) => (
+                    <option key={g} value={g}>
+                      {EXPERIMENTAL_GROUPS[g].shortAdminLabel}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div className="pt-2 flex items-center justify-end gap-2">
@@ -1106,6 +1351,10 @@ export function StudentManager({ initialStudents, allQuestions = [], modules = [
           allQuestions={allQuestions}
           modules={modules}
           onClose={() => setInspectingStudent(null)}
+          onStudentUpdated={(updated) => {
+            setStudents((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
+            setInspectingStudent(updated);
+          }}
         />
       )}
     </div>

@@ -5,27 +5,27 @@ import { Button } from '@/components/ui/button';
 import { Target, CheckCircle2, Sparkles, ArrowLeft, GraduationCap } from 'lucide-react';
 
 export const metadata = {
-  title: 'الأهداف العامة | منصة الوعي بقضايا البيئة للمرحلة الثانوية • جامعة عين شمس',
-  description: 'الأهداف العامة للبرنامج التعليمي - كلية الدراسات العليا والبحوث البيئية جامعة عين شمس',
+  title: 'الأهداف العامة | منصة تنمية مهارات إنتاج المتاحف الافتراضية • جامعة طنطا',
+  description: 'الأهداف العامة للبرنامج التعليمي - كلية التربية النوعية جامعة طنطا',
 };
 
 export default function ObjectivesPage() {
   const objectives = [
     {
       number: '٠١',
-      text: 'تتعرف على مكونات البيئة والعلاقات المكانية بينها.',
+      text: 'تتعرف على المتاحف الافتراضية من حيث مفهومها وخصائصها وأنواعها ومميزاتها وتحديات استخدامها.',
     },
     {
       number: '٠٢',
-      text: 'تتعرف على التلوث البيئي ومصادره وتوزيعه المكاني.',
+      text: 'تتعرف على أهمية المتاحف الافتراضية ومجالات توظيفها في التعليم ودورها في دعم العملية التعليمية.',
     },
     {
       number: '٠٣',
-      text: 'تتعرف على التغيرات المناخية وآثارها البيئية والمكانية.',
+      text: 'تتعرف على أسس ومراحل تصميم وإنتاج المتاحف الافتراضية والمعايير التربوية والفنية المرتبطة بها.',
     },
     {
       number: '٠٤',
-      text: 'تتعرف على الاستدامة البيئية وكيفية مواجهة المشكلات البيئية واتخاذ القرارات المناسبة.',
+      text: 'تكتسب مهارات تصميم وإنتاج المتاحف الافتراضية باستخدام منصة ArtSteps.',
     },
   ];
 
@@ -36,9 +36,8 @@ export default function ObjectivesPage() {
         <div className="flex flex-wrap items-center gap-2 mb-2">
           <Badge variant="gold" className="text-xs px-3 py-1 font-bold">
             <Sparkles className="w-3.5 h-3.5 ml-1.5 inline text-asu-gold-dark" />
-            جامعة عين شمس • كلية الدراسات العليا والبحوث البيئية
+            جامعة طنطا • كلية التربية النوعية
           </Badge>
-          <span className="text-xs text-slate-500 font-medium">قسم المناهج وطرق التدريس</span>
         </div>
 
         <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-asu-navy flex items-center gap-3">

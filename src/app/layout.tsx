@@ -6,6 +6,7 @@ export const viewport: Viewport = {
   maximumScale: 5,
 };
 import { Cairo } from "next/font/google";
+import { UNIVERSITY_LOGO_URL } from "@/lib/constants/branding";
 import "./globals.css";
 
 const cairo = Cairo({
@@ -15,15 +16,14 @@ const cairo = Cairo({
 });
 
 export const metadata: Metadata = {
-  title: "منصة الوعي بقضايا البيئة للمرحلة الثانوية • كلية الدراسات العليا والبحوث البيئية - جامعة عين شمس",
-  description: "منصة الوعي بقضايا البيئة للمرحلة الثانوية - كلية الدراسات العليا والبحوث البيئية جامعة عين شمس - محتوى وموديولات تفاعلية وامتحانات تقييمية",
+  title: "منصة تنمية مهارات إنتاج المتاحف الافتراضية • كلية التربية النوعية - جامعة طنطا",
+  description: "منصة تنمية مهارات إنتاج المتاحف الافتراضية - كلية التربية النوعية جامعة طنطا - محتوى وموديولات تفاعلية وامتحانات تقييمية",
   icons: {
     icon: [
-      { url: '/asu-logo.jpg' },
-      { url: '/favicon.ico' },
+      { url: UNIVERSITY_LOGO_URL },
     ],
     apple: [
-      { url: '/asu-logo.jpg' },
+      { url: UNIVERSITY_LOGO_URL },
     ],
   },
 };

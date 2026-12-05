@@ -1,0 +1,138 @@
+{
+    "sec1Group1":  "/spatial-scale/sec1-group1.jpeg",
+    "sec1Group2":  "/spatial-scale/sec1-group2.png",
+    "visualItems":  {
+                        "26":  {
+                                   "promptImage":  "/spatial-scale/q26-prompt.png",
+                                   "optionImages":  [
+                                                        "/spatial-scale/q26-a.png",
+                                                        "/spatial-scale/q26-b.png",
+                                                        "/spatial-scale/q26-c.png",
+                                                        "/spatial-scale/q26-d.png"
+                                                    ]
+                               },
+                        "27":  {
+                                   "promptImage":  "/spatial-scale/q27-prompt.jpeg",
+                                   "optionImages":  [
+                                                        "/spatial-scale/q27-a.png",
+                                                        "/spatial-scale/q27-b.png",
+                                                        "/spatial-scale/q27-c.png",
+                                                        "/spatial-scale/q27-d.png"
+                                                    ]
+                               },
+                        "28":  {
+                                   "promptImage":  "/spatial-scale/q28-prompt.png",
+                                   "optionImages":  [
+                                                        "/spatial-scale/q28-a.png",
+                                                        "/spatial-scale/q28-b.png",
+                                                        "/spatial-scale/q28-c.png",
+                                                        "/spatial-scale/q28-d.png"
+                                                    ]
+                               },
+                        "29":  {
+                                   "promptImage":  "/spatial-scale/q29-prompt.png",
+                                   "optionImages":  [
+                                                        "/spatial-scale/q29-a.png",
+                                                        "/spatial-scale/q29-b.png",
+                                                        "/spatial-scale/q29-c.png",
+                                                        "/spatial-scale/q29-d.png"
+                                                    ]
+                               },
+                        "30":  {
+                                   "promptImage":  "/spatial-scale/q30-prompt.png",
+                                   "optionImages":  [
+                                                        "/spatial-scale/q30-a.png",
+                                                        "/spatial-scale/q30-b.png",
+                                                        "/spatial-scale/q30-c.png",
+                                                        "/spatial-scale/q30-d.png"
+                                                    ]
+                               },
+                        "31":  {
+                                   "promptImage":  "/spatial-scale/q31-prompt.png",
+                                   "optionImages":  [
+                                                        "/spatial-scale/q31-a.png",
+                                                        "/spatial-scale/q31-b.png",
+                                                        "/spatial-scale/q31-c.png",
+                                                        "/spatial-scale/q31-d.png"
+                                                    ]
+                               },
+                        "32":  {
+                                   "promptImage":  "/spatial-scale/q32-prompt.png",
+                                   "optionImages":  [
+                                                        "/spatial-scale/q32-a.png",
+                                                        "/spatial-scale/q32-b.png",
+                                                        "/spatial-scale/q32-c.png",
+                                                        "/spatial-scale/q32-d.png"
+                                                    ]
+                               },
+                        "33":  {
+                                   "promptImage":  "/spatial-scale/q33-prompt.png",
+                                   "optionImages":  [
+                                                        "/spatial-scale/q33-a.png",
+                                                        "/spatial-scale/q33-b.png",
+                                                        "/spatial-scale/q33-c.png",
+                                                        "/spatial-scale/q33-d.png"
+                                                    ]
+                               },
+                        "34":  {
+                                   "promptImage":  "/spatial-scale/q34-prompt.jpeg",
+                                   "optionImages":  [
+                                                        "/spatial-scale/q34-a.png",
+                                                        "/spatial-scale/q34-b.png",
+                                                        "/spatial-scale/q34-c.png",
+                                                        "/spatial-scale/q34-d.png"
+                                                    ]
+                               },
+                        "35":  {
+                                   "promptImage":  "/spatial-scale/q35-prompt.png",
+                                   "optionImages":  [
+                                                        "/spatial-scale/q35-a.png",
+                                                        "/spatial-scale/q35-b.png",
+                                                        "/spatial-scale/q35-c.png",
+                                                        "/spatial-scale/q35-d.png"
+                                                    ]
+                               },
+                        "36":  {
+                                   "promptImage":  "/spatial-scale/q36-prompt.png",
+                                   "optionImages":  [
+                                                        "/spatial-scale/q36-a.png",
+                                                        "/spatial-scale/q36-b.png",
+                                                        "/spatial-scale/q36-c.png",
+                                                        "/spatial-scale/q36-d.png"
+                                                    ]
+                               },
+                        "37":  {
+                                   "promptImage":  "/spatial-scale/q37-prompt.png",
+                                   "optionImages":  [
+                                                        "/spatial-scale/q37-a.png",
+                                                        "/spatial-scale/q37-b.png",
+                                                        "/spatial-scale/q37-c.png",
+                                                        "/spatial-scale/q37-d.png"
+                                                    ]
+                               },
+                        "38":  {
+                                   "promptImage":  "/spatial-scale/q38-prompt.png",
+                                   "optionImages":  [
+                                                        "/spatial-scale/q38-a.png",
+                                                        "/spatial-scale/q38-b.png",
+                                                        "/spatial-scale/q38-c.png",
+                                                        "/spatial-scale/q38-d.png"
+                                                    ]
+                               },
+                        "39":  {
+                                   "promptImage":  "/spatial-scale/q39-prompt.png",
+                                   "optionImages":  [
+                                                        "/spatial-scale/q39-a.png",
+                                                        "/spatial-scale/q39-b.png",
+                                                        "/spatial-scale/q39-c.png",
+                                                        "/spatial-scale/q39-d.png"
+                                                    ]
+                               }
+                    },
+    "paperFoldImages":  {
+                            "40":  "/spatial-scale/q40-prompt.png",
+                            "41":  "/spatial-scale/q41-prompt.png",
+                            "42":  "/spatial-scale/q42-prompt.png"
+                        },
+    "sec6Map":  "/spatial-scale/sec6-map.png"
+}

@@ -19,12 +19,12 @@ export function LoginForm() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={ASU_LOGO_URL}
-            alt="شعار جامعة عين شمس"
+            alt="شعار جامعة طنطا"
             className="w-full h-full object-contain"
           />
         </div>
         <div className="space-y-0.5">
-          <p className="text-xs font-bold text-asu-gold-dark">جامعة عين شمس • كلية الدراسات العليا والبحوث البيئية</p>
+          <p className="text-xs font-bold text-asu-gold-dark">جامعة طنطا • كلية التربية النوعية</p>
           <CardTitle className="text-2xl font-black text-asu-navy">
             تسجيل الدخول للمنصة
           </CardTitle>

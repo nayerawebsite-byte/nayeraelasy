@@ -1,1922 +1,1466 @@
 [
   {
-    "id": "q-unified-1",
+    "id": "q-vm-1",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "ما العامل الأشمل في اختلاف المشكلات البيئية بين الأماكن؟",
+    "question_text": "أكثر ما يميز المتحف الافتراضي عن مجرد موقع إلكتروني يعرض صورًا للمعروضات هو وجود",
     "options": [
-      "الكثافة السكانية",
-      "النشاط الاقتصادي",
-      "الخصائص المكانية",
-      "الموارد الطبيعية"
+      "صور",
+      "نصوص",
+      "تجربة",
+      "روابط"
     ],
     "correct_option_index": 2,
     "order_index": 1
   },
   {
-    "id": "q-unified-2",
+    "id": "q-vm-2",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "أي مما يلي مكوّن غير حي في البيئة؟",
+    "question_text": "عندما يُتاح للزائر التجول بين قاعات رقمية منظمة والتفاعل مع المعروضات، فإن ذلك يشير بدرجة أكبر إلى:",
     "options": [
-      "التربة",
-      "النباتات",
-      "الإنسان",
-      "الحيوانات"
+      "أرشفة",
+      "رقمنة",
+      "افتراضية",
+      "توثيق"
     ],
-    "correct_option_index": 0,
+    "correct_option_index": 2,
     "order_index": 2
   },
   {
-    "id": "q-unified-3",
+    "id": "q-vm-3",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "أي الموارد التالية غير متجدد؟",
+    "question_text": "المتحف الرقمي يختلف عن المتحف الافتراضي في أن الأول يركز غالبًا على:",
     "options": [
-      "الشمس",
-      "الرياح",
-      "المياه",
-      "النفط"
+      "الإتاحة",
+      "المحاكاة",
+      "التجول",
+      "التفاعل"
     ],
-    "correct_option_index": 3,
+    "correct_option_index": 0,
     "order_index": 3
   },
   {
-    "id": "q-unified-4",
+    "id": "q-vm-4",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "إزالة الغطاء النباتي تؤدي غالبًا إلى:",
+    "question_text": "إذا عرضت مؤسسة ثقافية صور مقتنياتها ومعلوماتها في قاعدة بيانات إلكترونية دون مسار زيارة، فإن ذلك أقرب إلى:",
     "options": [
-      "زيادة التنوع الحيوي",
-      "زيادة تعرية التربة",
-      "زيادة خصوبة التربة",
-      "ثبات التربة"
+      "متحف تقليدي",
+      "متحف رقمي",
+      "متحف افتراضي",
+      "واقع افتراضي"
     ],
     "correct_option_index": 1,
     "order_index": 4
   },
   {
-    "id": "q-unified-5",
+    "id": "q-vm-5",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "أفضل وسيلة لإظهار توزيع مشكلة بيئية هي:",
+    "question_text": "الخاصية التي تجعل المتحف الافتراضي قادرًا على تجاوز حدود الزمان والمكان هي:",
     "options": [
-      "الجدول",
-      "الصورة",
-      "النص",
-      "الخريطة"
+      "الإتاحة",
+      "الجمالية",
+      "المحاكاة",
+      "التصنيف"
     ],
-    "correct_option_index": 3,
+    "correct_option_index": 0,
     "order_index": 5
   },
   {
-    "id": "q-unified-6",
+    "id": "q-vm-6",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "ما العنصر الذي يفسر رموز الخريطة؟",
+    "question_text": "أي مفهوم يرتبط مباشرة بقدرة المتعلم على التحكم في سرعة زيارته للمعروضات وإعادة الاطلاع عليها؟",
     "options": [
-      "الاتجاه",
-      "المفتاح",
-      "المقياس",
-      "العنوان"
+      "التزامن",
+      "التعلم الذاتي",
+      "العرض الخطي",
+      "الحفظ الرقمي"
     ],
     "correct_option_index": 1,
     "order_index": 6
   },
   {
-    "id": "q-unified-7",
+    "id": "q-vm-7",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "انتقال تلوث الهواء بين منطقتين يرتبط أكثر بـ:",
+    "question_text": "استخدام الصور والفيديو والصوت والنماذج ثلاثية الأبعاد داخل المتحف الافتراضي يعبر عن خاصية:",
     "options": [
-      "نوع الصخور",
-      "درجة الانحدار",
-      "اتجاه الرياح",
-      "نوع التربة"
+      "التتابع",
+      "الوسائط المتعددة",
+      "التوثيق",
+      "التصنيف"
     ],
-    "correct_option_index": 2,
+    "correct_option_index": 1,
     "order_index": 7
   },
   {
-    "id": "q-unified-8",
+    "id": "q-vm-8",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "ما الأكثر فائدة لتفسير تركز التلوث في منطقة؟",
+    "question_text": "وجود معلومات نصية أو صوتية تظهر عند الضغط على المعروضة يدل على خاصية:",
     "options": [
-      "عدد السكان",
-      "مواقع مصادر التلوث",
-      "مساحة المنطقة",
-      "شكل حدودها"
+      "الحفظ",
+      "الأرشفة",
+      "الثبات",
+      "التفاعل"
     ],
-    "correct_option_index": 1,
+    "correct_option_index": 3,
     "order_index": 8
   },
   {
-    "id": "q-unified-9",
+    "id": "q-vm-9",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "أي موقف يمثل استفادة الإنسان المباشرة من البيئة؟",
+    "question_text": "إذا كان المتحف الافتراضي مصممًا لخدمة مقرر دراسي وتحقيق أهداف تعلم محددة، فإنه يصنف كمتحف:",
     "options": [
-      "استخدام مياه الأنهار",
-      "معالجة مياه الصرف",
-      "حماية المحميات",
-      "إعادة تدوير المخلفات"
+      "فني",
+      "تراثي",
+      "تعليمي",
+      "أرشيفي"
     ],
-    "correct_option_index": 0,
+    "correct_option_index": 2,
     "order_index": 9
   },
   {
-    "id": "q-unified-10",
+    "id": "q-vm-10",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "أي مصدر للطاقة أكثر استدامة؟",
+    "question_text": "المتحف الذي يعرض الحرف القديمة، والملابس الشعبية، والعادات الاجتماعية يصنف غالبًا كمتحف:",
     "options": [
-      "الغاز الطبيعي",
-      "النفط",
-      "الفحم",
-      "الطاقة الشمسية"
+      "علمي",
+      "فني",
+      "تقني",
+      "تراثي"
     ],
     "correct_option_index": 3,
     "order_index": 10
   },
   {
-    "id": "q-unified-11",
+    "id": "q-vm-11",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "أي حالة تزيد احتمال انجراف التربة؟",
+    "question_text": "المتحف الذي يعرض موضوعات مثل الفضاء والطاقة والكائنات الحية يصنف كمتحف:",
     "options": [
-      "كثافة الأشجار",
-      "انحدار السطح وقلة النباتات",
-      "استواء السطح",
-      "زيادة الغطاء النباتي"
+      "علمي",
+      "فني",
+      "تراثي",
+      "تاريخي"
     ],
-    "correct_option_index": 1,
+    "correct_option_index": 0,
     "order_index": 11
   },
   {
-    "id": "q-unified-12",
+    "id": "q-vm-12",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "أي قرار يراعي حقوق الأجيال القادمة؟",
+    "question_text": "أهم قيمة تعليمية للمتاحف الافتراضية أنها تحول المحتوى من معرفة مجردة إلى خبرة:",
     "options": [
-      "زيادة استخراج الموارد",
-      "تلبية الاحتياجات الحالية",
-      "الاستخدام الرشيد للموارد",
-      "استهلاك الموارد الأقل تكلفة"
+      "لفظية",
+      "تقليدية",
+      "ثابتة",
+      "بصرية"
     ],
-    "correct_option_index": 2,
+    "correct_option_index": 3,
     "order_index": 12
   },
   {
-    "id": "q-unified-13",
+    "id": "q-vm-13",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "مقارنة خريطتين للمكان نفسه في زمنين مختلفين تكشف:",
+    "question_text": "إذا كان المتحف الافتراضي يضم قاعات كثيرة ومعروضات غير مرتبة، فإن المشكلة الأساسية تكون في:",
     "options": [
-      "التغير المكاني",
-      "مقياس الرسم",
-      "الموقع الفلكي",
-      "الاتجاه الجغرافي"
+      "الإتاحة",
+      "التنظيم",
+      "الاتصال",
+      "التحديث"
     ],
-    "correct_option_index": 0,
+    "correct_option_index": 1,
     "order_index": 13
   },
   {
-    "id": "q-unified-14",
+    "id": "q-vm-14",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "قبل اختيار حل لمشكلة بيئية ينبغي تحديد:",
+    "question_text": "من أكثر الأخطاء التي تقلل جودة المتحف الافتراضي:",
     "options": [
-      "الحل المستخدم في مكان آخر",
-      "تكلفة الحل فقط",
-      "عدد المتأثرين",
-      "أسباب المشكلة وتوزيعها"
+      "وضوح المسار",
+      "تعدد الوسائط",
+      "ازدحام المحتوى",
+      "تنوع المعروضات"
     ],
-    "correct_option_index": 3,
+    "correct_option_index": 2,
     "order_index": 14
   },
   {
-    "id": "q-unified-15",
+    "id": "q-vm-15",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "أي سؤال يعكس التفكير المكاني بدرجة أكبر؟",
+    "question_text": "نجاح المتحف الافتراضي لا يتوقف فقط على المنصة المستخدمة، بل يتوقف أساسًا على:",
     "options": [
-      "متى ظهرت المشكلة؟",
-      "أين تتركز المشكلة ولماذا؟",
-      "ما تعريف المشكلة؟",
-      "ما نتائج المشكلة؟"
+      "التخطيط",
+      "السرعة",
+      "الحجم",
+      "اللون"
     ],
-    "correct_option_index": 1,
+    "correct_option_index": 0,
     "order_index": 15
   },
   {
-    "id": "q-unified-16",
+    "id": "q-vm-16",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "التلوث البيئي هو تغير:",
+    "question_text": "إذا استطاع الزائر تكبير صورة المعروضة وتدوير نموذج ثلاثي الأبعاد، فهذا يعكس مستوى أعلى من:",
     "options": [
-      "موسمي",
-      "ضار",
-      "مؤقت",
-      "طبيعي"
+      "التخزين",
+      "العرض",
+      "التصنيف",
+      "التفاعل"
     ],
-    "correct_option_index": 1,
+    "correct_option_index": 3,
     "order_index": 16
   },
   {
-    "id": "q-unified-17",
+    "id": "q-vm-17",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "من المصادر الطبيعية لتلوث الهواء:",
+    "question_text": "المتحف الافتراضي ثلاثي الأبعاد يتميز أساسًا بوجود:",
     "options": [
-      "المصانع",
-      "السيارات",
-      "البراكين",
-      "المحطات"
+      "قائمة ملفات",
+      "قاعات رقمية",
+      "نصوص طويلة",
+      "صور ثابتة"
     ],
-    "correct_option_index": 2,
+    "correct_option_index": 1,
     "order_index": 17
   },
   {
-    "id": "q-unified-18",
+    "id": "q-vm-18",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "من المصادر البشرية لتلوث الهواء:",
+    "question_text": "من التحديات المرتبطة باستخدام المتاحف الافتراضية في التعليم:",
     "options": [
-      "العواصف",
-      "البراكين",
-      "الغبار",
-      "المصانع"
+      "المرونة",
+      "الدافعية",
+      "الاتصال",
+      "الإتاحة"
     ],
-    "correct_option_index": 3,
+    "correct_option_index": 2,
     "order_index": 18
   },
   {
-    "id": "q-unified-19",
+    "id": "q-vm-19",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "يزداد التلوث الصناعي قرب:",
+    "question_text": "مراعاة حقوق الملكية الفكرية في المتحف الافتراضي ترتبط أساسًا باستخدام:",
     "options": [
-      "المزارع",
-      "المصانع",
-      "الحدائق",
-      "المحميات"
+      "الوسائط",
+      "القاعات",
+      "الألوان",
+      "المسارات"
     ],
-    "correct_option_index": 1,
+    "correct_option_index": 0,
     "order_index": 19
   },
   {
-    "id": "q-unified-20",
+    "id": "q-vm-20",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "تنتقل ملوثات الأنهار مع:",
+    "question_text": "العبارة الأكثر دقة في وصف المتحف الافتراضي أنه:",
     "options": [
-      "الجريان",
-      "التبخر",
-      "التكاثف",
-      "التسرب"
+      "ملف رقمي",
+      "عرض ثابت",
+      "صور منشورة",
+      "بيئة منظمة"
     ],
-    "correct_option_index": 0,
+    "correct_option_index": 3,
     "order_index": 20
   },
   {
-    "id": "q-unified-21",
+    "id": "q-vm-21",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "ترتبط المخلفات الصناعية بالاستخدام:",
+    "question_text": "القيمة التعليمية الأعمق للمتحف الافتراضي لا تتمثل في عرض المحتوى فقط، بل في تحويله إلى:",
     "options": [
-      "الزراعي",
-      "الصناعي",
-      "السكني",
-      "الترفيهي"
+      "أرشيف",
+      "نص",
+      "ملف",
+      "خبرة"
     ],
-    "correct_option_index": 1,
+    "correct_option_index": 3,
     "order_index": 21
   },
   {
-    "id": "q-unified-22",
+    "id": "q-vm-22",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "بالابتعاد عن مصدر الضوضاء فإنها:",
+    "question_text": "عندما يتحكم المتعلم في مسار زيارته وسرعة انتقاله بين المعروضات، فإن ذلك يعبر أساسًا عن:",
     "options": [
-      "تزداد",
-      "تثبت",
-      "تنخفض",
-      "تتضاعف"
+      "التعلم الذاتي",
+      "التعلم الجمعي",
+      "التلقين",
+      "التزامن"
     ],
-    "correct_option_index": 2,
+    "correct_option_index": 0,
     "order_index": 22
   },
   {
-    "id": "q-unified-23",
+    "id": "q-vm-23",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "يحدد اتجاه انتشار تلوث الهواء:",
+    "question_text": "استخدام المتحف الافتراضي دون هدف تعليمي واضح يجعله أقرب إلى:",
     "options": [
-      "الأمطار",
-      "التضاريس",
-      "الحرارة",
-      "الرياح"
+      "توظيف فعال",
+      "عرض شكلي",
+      "تعلم نشط",
+      "تقويم بنائي"
     ],
-    "correct_option_index": 3,
+    "correct_option_index": 1,
     "order_index": 23
   },
   {
-    "id": "q-unified-24",
+    "id": "q-vm-24",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "تنتقل ملوثات النهر غالبًا نحو:",
+    "question_text": "أكثر ما يميز التفاعل داخل المتحف الافتراضي عن المشاهدة السلبية هو:",
     "options": [
-      "المصب",
-      "المنبع",
-      "الضفاف",
-      "اليابس"
+      "الحركة",
+      "اللون",
+      "الاختيار",
+      "الحجم"
     ],
-    "correct_option_index": 0,
+    "correct_option_index": 2,
     "order_index": 24
   },
   {
-    "id": "q-unified-25",
+    "id": "q-vm-25",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "يتأثر انتشار التلوث أساسًا بـ:",
+    "question_text": "إذا انتقل الطالب بين المعروضات وقارن بينها واستنتج العلاقات، فإن المهارة الأبرز هنا هي:",
     "options": [
-      "حجم المصدر",
-      "مسار الانتقال",
-      "شكل المصدر",
-      "عمر المصدر"
+      "الحفظ",
+      "النسخ",
+      "التصفح",
+      "التحليل"
     ],
-    "correct_option_index": 1,
+    "correct_option_index": 3,
     "order_index": 25
   },
   {
-    "id": "q-unified-26",
+    "id": "q-vm-26",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "توضح خريطة التلوث:",
+    "question_text": "مراعاة الفروق الفردية في المتحف الافتراضي تتحقق بدرجة أكبر من خلال:",
     "options": [
-      "مصادر المياه",
-      "استخدامات الأرض",
-      "مستويات التلوث",
-      "توزيع الطرق"
+      "كثرة القاعات",
+      "تنوع الوسائط",
+      "طول النصوص",
+      "ثبات المسار"
     ],
-    "correct_option_index": 2,
+    "correct_option_index": 1,
     "order_index": 26
   },
   {
-    "id": "q-unified-27",
+    "id": "q-vm-27",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "الأكثر تعرضًا للتلوث منطقة:",
+    "question_text": "إذا استخدم المعلم متحفًا افتراضيًا دون أن يصاحبه نشاط قبلي أو بعدي، فإن الضعف الأساسي يكون في:",
     "options": [
-      "بعيدة عنه",
-      "مرتفعة عنه",
-      "معزولة عنه",
-      "في مساره"
+      "التوظيف",
+      "الإتاحة",
+      "التصميم",
+      "التقنية"
     ],
-    "correct_option_index": 3,
+    "correct_option_index": 0,
     "order_index": 27
   },
   {
-    "id": "q-unified-28",
+    "id": "q-vm-28",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "لمقارنة منطقتين نستخدم:",
+    "question_text": "المتحف الافتراضي يدعم الدافعية للتعلم لأنه يثير لدى المتعلم:",
     "options": [
-      "مؤشرًا موحدًا",
-      "مؤشرين مختلفين",
-      "وحدتين مختلفتين",
-      "زمنين مختلفين"
+      "الحفظ",
+      "التكرار",
+      "الفضول",
+      "الصمت"
     ],
-    "correct_option_index": 0,
+    "correct_option_index": 2,
     "order_index": 28
   },
   {
-    "id": "q-unified-29",
+    "id": "q-vm-29",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "المنطقة الواقعة باتجاه الرياح من المصنع تكون:",
+    "question_text": "عندما يزور المتعلم المتحف أكثر من مرة لمراجعة المعروضات، فإن ذلك يخدم بصورة مباشرة:",
     "options": [
-      "أقل تعرضًا",
-      "غير متأثرة",
-      "أكثر تعرضًا",
-      "متساوية التعرض"
+      "التعلم العابر",
+      "العرض الخطي",
+      "التقويم النهائي",
+      "التعلم المتكرر"
     ],
-    "correct_option_index": 2,
+    "correct_option_index": 3,
     "order_index": 29
   },
   {
-    "id": "q-unified-30",
+    "id": "q-vm-30",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "تحليل التلوث مكانيًا يتطلب معرفة:",
+    "question_text": "دور المعلم في المتحف الافتراضي لا يقتصر على إرسال الرابط، بل يشمل أساسًا:",
     "options": [
-      "المصدر",
-      "المسار",
-      "المتأثر",
-      "جميع ما سبق"
+      "المشاهدة",
+      "الحفظ",
+      "الانتظار",
+      "التوجيه"
     ],
     "correct_option_index": 3,
     "order_index": 30
   },
   {
-    "id": "q-unified-31",
+    "id": "q-vm-31",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "ما الذي يميز التغير المناخي عن التغيرات الجوية العابرة؟",
+    "question_text": "إذا كان المتحف الافتراضي مزدحمًا بالصور دون ترتيب أو أسئلة موجهة، فإن الخلل الأكبر يرتبط بـ:",
     "options": [
-      "مكان حدوثه",
-      "استمراره طويلًا",
-      "سرعة حدوثه",
-      "وقت حدوثه"
+      "التنظيم",
+      "الاتصال",
+      "الألوان",
+      "الجهاز"
     ],
-    "correct_option_index": 1,
+    "correct_option_index": 0,
     "order_index": 31
   },
   {
-    "id": "q-unified-32",
+    "id": "q-vm-32",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "أي عبارة تصف المناخ بدقة؟",
+    "question_text": "أي مما يلي يمثل استخدامًا تعليميًا حقيقيًا للمتحف الافتراضي؟",
     "options": [
-      "حالة السماء الآن",
-      "طقس يوم محدد",
-      "رياح فترة قصيرة",
-      "خصائص جوية طويلة المدى"
+      "عرض صور",
+      "زيارة موجهة",
+      "رابط عابر",
+      "قاعة مزدحمة"
     ],
-    "correct_option_index": 3,
+    "correct_option_index": 1,
     "order_index": 32
   },
   {
-    "id": "q-unified-33",
+    "id": "q-vm-33",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "أي مما يلي يُعد عاملًا طبيعيًا مؤثرًا في المناخ؟",
+    "question_text": "المهارة الرقمية التي تنمو عند استخدام المتحف الافتراضي ترتبط أساسًا بـ:",
     "options": [
-      "الانفجارات البركانية",
-      "النقل البري",
-      "التوسع الصناعي",
-      "إزالة الغابات"
+      "الذاكرة",
+      "الكتابة",
+      "المنصة",
+      "التلقي"
     ],
-    "correct_option_index": 0,
+    "correct_option_index": 2,
     "order_index": 33
   },
   {
-    "id": "q-unified-34",
+    "id": "q-vm-34",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "متى يصبح الاحتباس الحراري مشكلة بيئية؟",
+    "question_text": "إذا صُمم المتحف لخدمة موضوع في مقرر العلوم عن جسم الإنسان، فإن أهم معيار للحكم عليه هو:",
     "options": [
-      "عند انخفاض الأمطار",
-      "عند تغير الفصول",
-      "عند زيادة احتجاز الحرارة",
-      "عند هبوب الرياح"
+      "كثرة ألوانه",
+      "حجم ملفاته",
+      "عدد زواره",
+      "صلته بالهدف"
     ],
-    "correct_option_index": 2,
+    "correct_option_index": 3,
     "order_index": 34
   },
   {
-    "id": "q-unified-35",
+    "id": "q-vm-35",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "أي غاز يرتبط بدرجة كبيرة بتربية الماشية ومدافن النفايات؟",
+    "question_text": "التفاعل مع النماذج والصور داخل المتحف الافتراضي يساعد المتعلم على تنمية التفكير:",
     "options": [
-      "الأكسجين",
-      "الميثان",
-      "النيتروجين",
-      "بخار الماء"
+      "البصري",
+      "اللفظي",
+      "الآلي",
+      "العشوائي"
     ],
-    "correct_option_index": 1,
+    "correct_option_index": 0,
     "order_index": 35
   },
   {
-    "id": "q-unified-36",
+    "id": "q-vm-36",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "كيف تؤثر إزالة الغابات في النظام المناخي؟",
+    "question_text": "أكثر شرط يجعل المتحف الافتراضي مناسبًا لمستويات مختلفة من المتعلمين هو:",
     "options": [
-      "تقلل تخزين الكربون",
-      "تزيد المياه الجوفية",
-      "تمنع العواصف",
-      "تخفض مستوى البحر"
+      "طول الشرح",
+      "تعدد المستويات",
+      "ثبات المحتوي",
+      "قلة الوسائط"
     ],
-    "correct_option_index": 0,
+    "correct_option_index": 1,
     "order_index": 36
   },
   {
-    "id": "q-unified-37",
+    "id": "q-vm-37",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "أي تغير يمثل تحولًا في نمط الأمطار؟",
+    "question_text": "عندما يطلب المعلم من الطلاب تسجيل ملاحظاتهم أثناء الزيارة، فهو يحول المتعلم من متلقٍ إلى:",
     "options": [
-      "زيادة سرعة الرياح",
-      "ارتفاع مستوى البحر",
-      "تغير توقيت الهطول",
-      "انخفاض الضوضاء"
+      "مستمع",
+      "مشارك",
+      "ناسخ",
+      "مشاهد"
     ],
-    "correct_option_index": 2,
+    "correct_option_index": 1,
     "order_index": 37
   },
   {
-    "id": "q-unified-38",
+    "id": "q-vm-38",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "ما أحد الأسباب الرئيسة لارتفاع مستوى سطح البحر؟",
+    "question_text": "وجود تقويم بعد زيارة المتحف الافتراضي يهدف أساسًا إلى التحقق من:",
     "options": [
-      "تغير اتجاه الرياح",
-      "التمدد الحراري للمياه",
-      "زيادة السحب",
-      "انخفاض الرطوبة"
+      "سرعة الدخول",
+      "جودة الألوان",
+      "تحقق الأهداف",
+      "عدد القاعات"
     ],
-    "correct_option_index": 1,
+    "correct_option_index": 2,
     "order_index": 38
   },
   {
-    "id": "q-unified-39",
+    "id": "q-vm-39",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "أي مورد قد يتأثر بتغير تغذية باطن الأرض بالمياه؟",
+    "question_text": "أي معوق يُعد تربويًا أكثر منه تقنيًا؟",
     "options": [
-      "الغطاء السحابي",
-      "التربة السطحية",
-      "المياه الجوفية",
-      "الطاقة الشمسية"
+      "ضعف الانترنت",
+      "ضعف الأجهزة",
+      "بطء التحميل",
+      "غياب الأنشطة"
     ],
-    "correct_option_index": 2,
+    "correct_option_index": 3,
     "order_index": 39
   },
   {
-    "id": "q-unified-40",
+    "id": "q-vm-40",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "ما النتيجة الزراعية المباشرة المحتملة لتغير الظروف المناخية؟",
+    "question_text": "الاستخدام الجيد للمتحف الافتراضي في التعليم يتطلب تكاملًا بين المحتوى والتفاعل و:",
     "options": [
-      "تغير مواعيد الزراعة",
-      "زيادة مساحة المدن",
-      "انخفاض حركة النقل",
-      "تغير شكل التضاريس"
+      "العنوان",
+      "التقويم",
+      "الزخرفة",
+      "الإعلان"
     ],
-    "correct_option_index": 0,
+    "correct_option_index": 1,
     "order_index": 40
   },
   {
-    "id": "q-unified-41",
+    "id": "q-vm-41",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "كيف قد يمتد الأثر المناخي من الزراعة إلى المستهلك؟",
+    "question_text": "أكثر ما يميز تصميم المتحف الافتراضي عن مجرد ترتيب المعروضات داخل منصة رقمية هو أنه عملية تجمع بين:",
     "options": [
-      "عبر حركة الرياح",
-      "عبر سلاسل الإمداد",
-      "عبر المياه الجوفية",
-      "عبر التضاريس"
+      "الشكل والتخزين",
+      "الزخرفة والوسائط",
+      "المحتوى والتنظيم",
+      "الصور والنصوص"
     ],
-    "correct_option_index": 1,
+    "correct_option_index": 2,
     "order_index": 41
   },
   {
-    "id": "q-unified-42",
+    "id": "q-vm-42",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "ما استجابة بعض الأنواع الحية لتغير ظروف موائلها؟",
+    "question_text": "إذا كان المتحف الافتراضي جميلًا بصريًا لكنه لا يحقق هدفًا تعليميًا واضحًا، فإن الخلل الأساسي يكون في:",
     "options": [
-      "ثبات نشاطها دائمًا",
-      "توقف تكاثرها حتمًا",
-      "تغير نطاق انتشارها",
-      "زيادة أعدادها دائمًا"
+      "التخطيط التعليمي",
+      "التصميم الجمالي",
+      "تنوع القاعات",
+      "جودة الوسائط"
     ],
-    "correct_option_index": 2,
+    "correct_option_index": 0,
     "order_index": 42
   },
   {
-    "id": "q-unified-43",
+    "id": "q-vm-43",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "أي الأنواع قد تواجه صعوبة أكبر في الاستجابة للتغير المناخي؟",
+    "question_text": "المرحلة التي تُعد الأساس لتجنب العشوائية أثناء إنتاج المتحف الافتراضي هي:",
     "options": [
-      "واسعة الانتشار دائمًا",
-      "سريعة الحركة فقط",
-      "كثيرة الغذاء",
-      "محدودة الموائل"
+      "التخطيط",
+      "النشر",
+      "التفاعل",
+      "المعاينة"
     ],
-    "correct_option_index": 3,
+    "correct_option_index": 0,
     "order_index": 43
   },
   {
-    "id": "q-unified-44",
+    "id": "q-vm-44",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "ما الأسلوب الأنسب لتحديد بؤر التأثر المناخي مكانيًا؟",
+    "question_text": "عند اختيار فكرة المتحف الافتراضي، تكون الفكرة الأفضل هي التي تتصف بأنها:",
     "options": [
-      "دراسة السكان",
-      "قياس الحرارة",
-      "دمج طبقات البيانات المكانية",
-      "حساب مساحة المنطقة"
+      "عامة وواسعة",
+      "طويلة ومتعددة المحاور",
+      "مفتوحة وغير مقيدة",
+      "محددة وقابلة للتنفيذ"
     ],
-    "correct_option_index": 2,
+    "correct_option_index": 3,
     "order_index": 44
   },
   {
-    "id": "q-unified-45",
+    "id": "q-vm-45",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "ما الفائدة الأهم من تحديد المناطق الأكثر تأثرًا على الخريطة؟",
+    "question_text": "صياغة الهدف: “أن يفهم الطالب المتحف” تُعد صياغة ضعيفة لأنها:",
     "options": [
-      "معرفة أسماء المواقع",
-      "تحديد اتجاه الشمال",
-      "حساب المسافات",
-      "تحديد أولويات التكيف"
+      "غير قابلة للملاحظة",
+      "مرتبطة بالمحتوى",
+      "مختصرة جدًا",
+      "مناسبة للفئة"
     ],
-    "correct_option_index": 3,
+    "correct_option_index": 0,
     "order_index": 45
   },
   {
-    "id": "q-unified-46",
+    "id": "q-vm-46",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "تهدف الاستدامة البيئية إلى:",
+    "question_text": "تحديد الفئة المستهدفة قبل تصميم المتحف يؤثر مباشرة في:",
     "options": [
-      "زيادة الإنتاج",
-      "تحقيق التوازن بين الاحتياجات والموارد",
-      "منع استغلال الموارد",
-      "زيادة الاستهلاك"
+      "نوع المنصة",
+      "عدد الملفات",
+      "مستوى اللغة والوسائط",
+      "طريقة النشر"
     ],
-    "correct_option_index": 1,
+    "correct_option_index": 2,
     "order_index": 46
   },
   {
-    "id": "q-unified-47",
+    "id": "q-vm-47",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "الاستخدام المستدام للموارد يحقق:",
+    "question_text": "إذا كان المتحف موجهًا لتلاميذ صغار، فإن الاختيار الأنسب للنصوص التعريفية هو أن تكون:",
     "options": [
-      "استمرار الاستفادة منها",
-      "زيادة استخراجها",
-      "سرعة استهلاكها",
-      "ثبات كمياتها"
+      "طويلة وتحليلية",
+      "مختصرة وواضحة",
+      "موسعة ومتخصصة",
+      "أكاديمية ومفصلة"
     ],
-    "correct_option_index": 0,
+    "correct_option_index": 1,
     "order_index": 47
   },
   {
-    "id": "q-unified-48",
+    "id": "q-vm-48",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "رفع كفاءة الأجهزة يساعد على:",
+    "question_text": "المعيار الأهم عند اختيار محتوى المتحف الافتراضي هو:",
     "options": [
-      "زيادة الطلب",
-      "ترشيد الطاقة",
-      "زيادة الفقد",
-      "ثبات الاستهلاك"
+      "تنوع الألوان",
+      "كثرة المعروضات",
+      "زيادة حجم الملفات",
+      "ارتباطه بالموضوع"
     ],
-    "correct_option_index": 1,
+    "correct_option_index": 3,
     "order_index": 48
   },
   {
-    "id": "q-unified-49",
+    "id": "q-vm-49",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "يعتمد اختيار الطاقة المتجددة على:",
+    "question_text": "استخدام وسائط كثيرة داخل المتحف دون ارتباط واضح بالهدف يؤدي غالبًا إلى:",
     "options": [
-      "خصائص الموقع",
-      "عدد السكان",
-      "حجم المباني",
-      "عدد الطرق"
+      "تشتيت الزائر",
+      "تعميق التعلم",
+      "إثراء الخبرة",
+      "تحسين التنظيم"
     ],
     "correct_option_index": 0,
     "order_index": 49
   },
   {
-    "id": "q-unified-50",
+    "id": "q-vm-50",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "تبدأ الإدارة السليمة للمخلفات بـ:",
+    "question_text": "تنظيم القاعات وفق تسلسل تطور الموضوع عبر الزمن يُسمى تنظيمًا:",
     "options": [
-      "جمعها",
-      "معالجتها",
-      "إعادة تدويرها",
-      "تقليل إنتاجها"
+      "موضوعيًا",
+      "زمنيًا",
+      "تصنيفيًا",
+      "مكانيًا"
     ],
-    "correct_option_index": 3,
+    "correct_option_index": 1,
     "order_index": 50
   },
   {
-    "id": "q-unified-51",
+    "id": "q-vm-51",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "يساعد فرز المخلفات على:",
+    "question_text": "إذا خُصصت كل قاعة في المتحف الافتراضي لمحور فرعي من محاور الموضوع، فإن التنظيم هنا يكون:",
     "options": [
-      "زيادة تخزينها",
-      "زيادة نقلها",
-      "رفع كفاءة تدويرها",
-      "زيادة كميتها"
+      "موضوعيًا",
+      "زمنيًا",
+      "بصريًا",
+      "مكانيًا"
     ],
-    "correct_option_index": 2,
+    "correct_option_index": 0,
     "order_index": 51
   },
   {
-    "id": "q-unified-52",
+    "id": "q-vm-52",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "من وسائل حماية التنوع الحيوي:",
+    "question_text": "وضع معروضات كثيرة على جدار واحد داخل القاعة يضعف أساسًا:",
     "options": [
-      "توسيع العمران",
-      "استعادة الموائل",
-      "زيادة الاستغلال",
-      "تجزئة الموائل"
+      "دقة المحتوى",
+      "حقوق الملكية",
+      "التوازن البصري",
+      "صياغة الأهداف"
     ],
-    "correct_option_index": 1,
+    "correct_option_index": 2,
     "order_index": 52
   },
   {
-    "id": "q-unified-53",
+    "id": "q-vm-53",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "تسهم المساحات الخضراء في:",
+    "question_text": "مسار الزيارة في المتحف الافتراضي يقصد به:",
     "options": [
-      "زيادة التلوث",
-      "زيادة حرارة الأسطح",
-      "تقليل الموائل",
-      "خفض درجات الحرارة"
+      "ترتيب الملفات",
+      "طريقة كتابة النصوص",
+      "أسلوب حفظ المشروع",
+      "طريق انتقال الزائر"
     ],
     "correct_option_index": 3,
     "order_index": 53
   },
   {
-    "id": "q-unified-54",
+    "id": "q-vm-54",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "تطوير نظم الإنذار المبكر مثال على:",
+    "question_text": "في المتاحف التعليمية، يُفضل غالبًا أن يكون مسار الزيارة:",
     "options": [
-      "التخفيف",
-      "الترشيد",
-      "التكيف",
-      "إعادة التدوير"
+      "عشوائيًا",
+      "منطقيًا",
+      "متداخلًا",
+      "مفتوحًا تمامًا"
     ],
-    "correct_option_index": 2,
+    "correct_option_index": 1,
     "order_index": 54
   },
   {
-    "id": "q-unified-55",
+    "id": "q-vm-55",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "يركز التخفيف على:",
+    "question_text": "التفاعل الجيد داخل المتحف الافتراضي هو التفاعل الذي:",
     "options": [
-      "آثار المشكلة",
-      "مسببات التغير المناخي",
-      "توزيع السكان",
-      "زيادة التكيف"
+      "يكثر من الأزرار",
+      "يطيل وقت الزيارة",
+      "يعتمد على الحركة",
+      "يخدم هدفًا تعليميًا"
     ],
-    "correct_option_index": 1,
+    "correct_option_index": 3,
     "order_index": 55
   },
   {
-    "id": "q-unified-56",
+    "id": "q-vm-56",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "يركز التكيف على:",
+    "question_text": "استخدام نموذج ثلاثي الأبعاد يكون أكثر ملاءمة عندما تحتاج المعروضة إلى:",
     "options": [
-      "التعامل مع آثار التغير المناخي",
-      "زيادة الانبعاثات",
-      "استهلاك الموارد",
-      "إنتاج المخلفات"
+      "مشاهدة من زوايا متعددة",
+      "وصف طويل",
+      "لون مختلف",
+      "نص مختصر"
     ],
     "correct_option_index": 0,
     "order_index": 56
   },
   {
-    "id": "q-unified-57",
+    "id": "q-vm-57",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "استخدام الطاقة المتجددة لخفض الانبعاثات يمثل:",
+    "question_text": "التصميم الجمالي الجيد في المتحف الافتراضي يعني أساسًا:",
     "options": [
-      "تكيفًا",
-      "معالجةً",
-      "ترشيدًا فقط",
-      "تخفيفًا"
+      "الإكثار من الزخارف",
+      "استخدام ألوان كثيرة",
+      "توظيف العناصر لخدمة الفهم",
+      "ملء جميع المساحات"
     ],
-    "correct_option_index": 3,
+    "correct_option_index": 2,
     "order_index": 57
   },
   {
-    "id": "q-unified-58",
+    "id": "q-vm-58",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "المنطقة ذات الإشعاع الشمسي المرتفع تناسبها:",
+    "question_text": "إذا كانت القاعات متناسقة بصريًا لكن النصوص مليئة بأخطاء علمية، فإن معيار الجودة المتأثر مباشرة هو:",
     "options": [
-      "الطاقة الشمسية",
-      "طاقة المياه",
-      "طاقة الرياح فقط",
-      "الوقود الأحفوري"
+      "الجاذبية",
+      "الإضاءة",
+      "المسار",
+      "الدقة"
     ],
-    "correct_option_index": 0,
+    "correct_option_index": 3,
     "order_index": 58
   },
   {
-    "id": "q-unified-59",
+    "id": "q-vm-59",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "تساعد خرائط الأولوية على تحديد:",
+    "question_text": "إعداد تصور مبدئي قبل تنفيذ المتحف يساعد أساسًا على:",
     "options": [
-      "شبكات النقل",
-      "بؤر الاحتياج",
-      "أشكال المباني",
-      "أسماء المناطق"
+      "تقليل الحاجة للمحتوى",
+      "ضبط خطوات الإنتاج",
+      "حذف مرحلة التقويم",
+      "زيادة عدد القاعات"
     ],
     "correct_option_index": 1,
     "order_index": 59
   },
   {
-    "id": "q-unified-60",
+    "id": "q-vm-60",
     "exam_type": "pre_test",
     "question_type": "multiple_choice",
-    "question_text": "عند محدودية الموارد نبدأ بـ:",
+    "question_text": "أكثر عبارة تعبر عن جودة المتحف الافتراضي هي أنه:",
     "options": [
-      "المنطقة الأكبر",
-      "المنطقة الأقرب",
-      "المنطقة الأعلى أولوية",
-      "المنطقة الأقل تعرضًا"
+      "كثير المعروضات والوسائط",
+      "جميل الشكل وسهل النشر",
+      "واسع القاعات ومتعدد الألوان",
+      "منظم وهادف وتفاعلي"
     ],
-    "correct_option_index": 2,
+    "correct_option_index": 3,
     "order_index": 60
   },
   {
-    "id": "q-unified-61",
+    "id": "q-vm-61",
     "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "قد تنتقل آثار المشكلة البيئية إلى مناطق بعيدة عن مصدرها.",
+    "question_type": "multiple_choice",
+    "question_text": "أي الأدوات تُستخدم لإنشاء الحوائط داخل ArtSteps؟",
     "options": [
-      "صواب",
-      "خطأ"
+      "Display Cases",
+      "Construction Tools",
+      "Design Tools",
+      "Guide Points"
     ],
-    "correct_option_index": 0,
+    "correct_option_index": 1,
     "order_index": 61
   },
   {
-    "id": "q-unified-62",
+    "id": "q-vm-62",
     "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "تشابه المناخ بين منطقتين يعني تشابه مشكلاتهما البيئية.",
+    "question_type": "multiple_choice",
+    "question_text": "ما الدلالة الأساسية للرمز START",
     "options": [
-      "صواب",
-      "خطأ"
+      "بداية رسم الحائط",
+      "بداية إضافة الصور",
+      "بداية حفظ المشروع",
+      "بداية زيارة المتحف"
     ],
-    "correct_option_index": 1,
+    "correct_option_index": 3,
     "order_index": 62
   },
   {
-    "id": "q-unified-63",
+    "id": "q-vm-63",
     "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "يساعد مفتاح الخريطة في تفسير دلالات الرموز والألوان.",
+    "question_type": "multiple_choice",
+    "question_text": "أي العناصر يُنشأ أولًا لإعداد فتحات الأبواب",
     "options": [
-      "صواب",
-      "خطأ"
+      "نقاط الإرشاد",
+      "منصات العرض",
+      "الحوائط",
+      "المعروضات"
     ],
-    "correct_option_index": 0,
+    "correct_option_index": 2,
     "order_index": 63
   },
   {
-    "id": "q-unified-64",
+    "id": "q-vm-64",
     "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "زيادة الغطاء النباتي تؤدي عادةً إلى زيادة تعرية التربة.",
+    "question_type": "multiple_choice",
+    "question_text": "أي الأقسام يتيح تطبيق الأنماط البصرية على الأسطح",
     "options": [
-      "صواب",
-      "خطأ"
+      "Textures",
+      "Colors",
+      "Artifacts",
+      "Display Cases"
     ],
-    "correct_option_index": 1,
+    "correct_option_index": 0,
     "order_index": 64
   },
   {
-    "id": "q-unified-65",
+    "id": "q-vm-65",
     "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "يمكن أن يؤثر النشاط البشري في توزيع المشكلات البيئية.",
+    "question_type": "multiple_choice",
+    "question_text": "ما الوظيفة الأساسية لأداة Switch View",
     "options": [
-      "صواب",
-      "خطأ"
+      "تغيير موضع العنصر",
+      "تغيير خامة السطح",
+      "تغيير زاوية العرض",
+      "تغيير حجم المعروضة"
     ],
-    "correct_option_index": 0,
+    "correct_option_index": 2,
     "order_index": 65
   },
   {
-    "id": "q-unified-66",
+    "id": "q-vm-66",
     "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "تركز التلوث في مكان معين يعني أن مصدره يقع داخله بالضرورة.",
+    "question_type": "multiple_choice",
+    "question_text": "أي الخيارات يُستخدم لإضافة خامة من رابط خارجي",
     "options": [
-      "صواب",
-      "خطأ"
+      "File",
+      "URL",
+      "Create Your Own",
+      "Flickr API asset"
     ],
     "correct_option_index": 1,
     "order_index": 66
   },
   {
-    "id": "q-unified-67",
+    "id": "q-vm-67",
     "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "مقارنة خرائط المكان عبر الزمن تساعد في اكتشاف التغيرات المكانية.",
+    "question_type": "multiple_choice",
+    "question_text": "أي الحقول يحدد مصدر الخامة في نافذة Add Texture",
     "options": [
-      "صواب",
-      "خطأ"
+      "Texture",
+      "Title",
+      "Description",
+      "License"
     ],
     "correct_option_index": 0,
     "order_index": 67
   },
   {
-    "id": "q-unified-68",
+    "id": "q-vm-68",
     "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "المورد المتجدد لا يتأثر بمعدل استهلاكه مهما زاد.",
+    "question_type": "multiple_choice",
+    "question_text": "أي الخيارات يرتبط بالبحث عن خامة من خدمة خارجية",
     "options": [
-      "صواب",
-      "خطأ"
+      "File",
+      "URL",
+      "Create Your Own",
+      "Flickr API asset"
     ],
-    "correct_option_index": 1,
+    "correct_option_index": 3,
     "order_index": 68
   },
   {
-    "id": "q-unified-69",
+    "id": "q-vm-69",
     "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "قد يختلف الحل المناسب للمشكلة نفسها باختلاف خصائص المكان.",
+    "question_type": "multiple_choice",
+    "question_text": "ما الفرق الجوهري بين Colors وTextures",
     "options": [
-      "صواب",
-      "خطأ"
+      "اللون والاتجاه",
+      "اللون والنمط",
+      "اللون والحجم",
+      "اللون والموقع"
     ],
-    "correct_option_index": 0,
+    "correct_option_index": 1,
     "order_index": 69
   },
   {
-    "id": "q-unified-70",
+    "id": "q-vm-70",
     "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "التفكير المكاني يهتم بموقع الظاهرة دون دراسة علاقتها بالمناطق المحيطة.",
+    "question_type": "multiple_choice",
+    "question_text": "ماذا تعني الحالة Autosave Off",
     "options": [
-      "صواب",
-      "خطأ"
+      "تعطيل المعاينة",
+      "تعطيل التحرير",
+      "تعطيل النشر",
+      "تعطيل الحفظ التلقائي"
     ],
-    "correct_option_index": 1,
+    "correct_option_index": 3,
     "order_index": 70
   },
   {
-    "id": "q-unified-71",
+    "id": "q-vm-71",
     "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "يمكن أن تختلف مستويات تلوث الهواء بين منطقتين متقاربتين بسبب اختلاف اتجاه الرياح.",
+    "question_type": "multiple_choice",
+    "question_text": "أي الأقسام يضم Images وVideos وText",
     "options": [
-      "صواب",
-      "خطأ"
+      "Artifacts",
+      "Textures",
+      "Guide Points",
+      "Construction Tools"
     ],
     "correct_option_index": 0,
     "order_index": 71
   },
   {
-    "id": "q-unified-72",
+    "id": "q-vm-72",
     "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "تبقى ملوثات المياه دائمًا في المكان الذي دخلت منه إلى البيئة المائية.",
+    "question_type": "multiple_choice",
+    "question_text": "ما وظيفة الحقل Description في نافذة Add Image",
     "options": [
-      "صواب",
-      "خطأ"
+      "تحديد الإطار",
+      "تحديد الأبعاد",
+      "وصف المعروضة",
+      "وصف المصدر"
     ],
-    "correct_option_index": 1,
+    "correct_option_index": 2,
     "order_index": 72
   },
   {
-    "id": "q-unified-73",
+    "id": "q-vm-73",
     "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "قد ينقل الجريان السطحي المبيدات من الأراضي الزراعية إلى المجاري المائية.",
+    "question_type": "multiple_choice",
+    "question_text": "أي الأدوات تُستخدم لتعديل موقع الصورة",
     "options": [
-      "صواب",
-      "خطأ"
+      "Scale",
+      "Rotate",
+      "Switch View",
+      "Move"
     ],
-    "correct_option_index": 0,
+    "correct_option_index": 3,
     "order_index": 73
   },
   {
-    "id": "q-unified-74",
+    "id": "q-vm-74",
     "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "ترتبط المناطق الصناعية بالمبيدات والأسمدة بوصفها المصدر الرئيس لتلوث تربتها.",
+    "question_type": "multiple_choice",
+    "question_text": "أي الأدوات تُستخدم لتعديل أبعاد المعروضة",
     "options": [
-      "صواب",
-      "خطأ"
+      "Scale",
+      "Rotate",
+      "Switch View",
+      "Move"
     ],
-    "correct_option_index": 1,
+    "correct_option_index": 0,
     "order_index": 74
   },
   {
-    "id": "q-unified-75",
+    "id": "q-vm-75",
     "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "قد تصل بعض ملوثات التربة إلى المياه الجوفية وتؤثر في مناطق بعيدة.",
+    "question_type": "multiple_choice",
+    "question_text": "أي الأدوات تُستخدم لتغيير اتجاه النموذج ثلاثي الأبعاد",
     "options": [
-      "صواب",
-      "خطأ"
+      "Rotate",
+      "Switch View",
+      "Move",
+      "Preview"
     ],
     "correct_option_index": 0,
     "order_index": 75
   },
   {
-    "id": "q-unified-76",
+    "id": "q-vm-76",
     "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "تقل شدة الضوضاء دائمًا كلما اقتربنا من مصدرها.",
+    "question_type": "multiple_choice",
+    "question_text": "ما الوظيفة الأساسية لقسم Display Cases",
     "options": [
-      "صواب",
-      "خطأ"
+      "تخزين الصور",
+      "تحرير النصوص",
+      "عرض النماذج",
+      "تشغيل الفيديوهات"
     ],
-    "correct_option_index": 1,
+    "correct_option_index": 2,
     "order_index": 76
   },
   {
-    "id": "q-unified-77",
+    "id": "q-vm-77",
     "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "تساعد خريطة استخدامات الأرض في تفسير التوزيع المكاني لتلوث التربة.",
+    "question_type": "multiple_choice",
+    "question_text": "ما وظيفة الخيار Visible داخل Add Guide Point",
     "options": [
-      "صواب",
-      "خطأ"
+      "تحديد موضع النقطة",
+      "تحديد ظهور النقطة",
+      "ضبط مسافة الانتقال",
+      "ضبط اتجاه الكاميرا"
     ],
-    "correct_option_index": 0,
+    "correct_option_index": 1,
     "order_index": 77
   },
   {
-    "id": "q-unified-78",
+    "id": "q-vm-78",
     "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "تتساوى مستويات الضوضاء في المكان نفسه مهما اختلف وقت القياس.",
+    "question_type": "multiple_choice",
+    "question_text": "أي الأدوات تغير موقع كاميرا نقطة الإرشاد",
     "options": [
-      "صواب",
-      "خطأ"
+      "Scale",
+      "Move",
+      "Rotate",
+      "Preview"
     ],
     "correct_option_index": 1,
     "order_index": 78
   },
   {
-    "id": "q-unified-79",
+    "id": "q-vm-79",
     "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "لا يشترط أن تكون المنطقة الأكثر تضررًا من التلوث هي الأقرب إلى مصدره.",
+    "question_type": "multiple_choice",
+    "question_text": "ماذا تمثل الخطوط الزرقاء بين نقاط الإرشاد",
     "options": [
-      "صواب",
-      "خطأ"
+      "حدود القاعات",
+      "مسار الجولة",
+      "اتجاه الحوائط",
+      "مواضع المعروضات"
     ],
-    "correct_option_index": 0,
+    "correct_option_index": 1,
     "order_index": 79
   },
   {
-    "id": "q-unified-80",
+    "id": "q-vm-80",
     "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "تحديد مصدر التلوث وحده يكفي لفهم نمط انتشاره المكاني دون دراسة مسار انتقاله.",
+    "question_type": "multiple_choice",
+    "question_text": "أي الأوامر يتيح اختبار الجولة من منظور الزائر",
     "options": [
-      "صواب",
-      "خطأ"
+      "Save",
+      "Switch View",
+      "Preview",
+      "Add Guide Point"
     ],
-    "correct_option_index": 1,
+    "correct_option_index": 2,
     "order_index": 80
   },
   {
-    "id": "q-unified-81",
-    "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "يشير التغير المناخي إلى تحولات طويلة المدى في خصائص النظام المناخي.",
-    "options": [
-      "صواب",
-      "خطأ"
-    ],
-    "correct_option_index": 0,
-    "order_index": 81
-  },
-  {
-    "id": "q-unified-82",
-    "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "يمكن تحديد مناخ منطقة ما من خلال حالة الطقس فيها خلال عدة أيام فقط.",
-    "options": [
-      "صواب",
-      "خطأ"
-    ],
-    "correct_option_index": 1,
-    "order_index": 82
-  },
-  {
-    "id": "q-unified-83",
-    "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "يؤدي الاحتباس الحراري الطبيعي دورًا في المحافظة على درجة حرارة مناسبة للحياة على الأرض.",
-    "options": [
-      "صواب",
-      "خطأ"
-    ],
-    "correct_option_index": 0,
-    "order_index": 83
-  },
-  {
-    "id": "q-unified-84",
-    "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "تنتج جميع غازات الاحتباس الحراري من مصدر واحد فقط هو حرق الوقود الأحفوري.",
-    "options": [
-      "صواب",
-      "خطأ"
-    ],
-    "correct_option_index": 1,
-    "order_index": 84
-  },
-  {
-    "id": "q-unified-85",
-    "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "لا يعني حدوث الاحترار العالمي أن درجات الحرارة ترتفع بالمقدار نفسه في جميع المناطق.",
-    "options": [
-      "صواب",
-      "خطأ"
-    ],
-    "correct_option_index": 0,
-    "order_index": 85
-  },
-  {
-    "id": "q-unified-86",
-    "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "يقتصر تغير أنماط الأمطار على تغير كميتها فقط دون توقيتها أو شدة هطولها.",
-    "options": [
-      "صواب",
-      "خطأ"
-    ],
-    "correct_option_index": 1,
-    "order_index": 86
-  },
-  {
-    "id": "q-unified-87",
-    "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "قد يؤدي ارتفاع مستوى سطح البحر إلى تداخل المياه المالحة مع بعض مصادر المياه العذبة.",
-    "options": [
-      "صواب",
-      "خطأ"
-    ],
-    "correct_option_index": 0,
-    "order_index": 87
-  },
-  {
-    "id": "q-unified-88",
-    "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "تقتصر آثار التغيرات المناخية على إنتاج المحاصيل ولا تمتد إلى سلاسل الإمداد والأسواق.",
-    "options": [
-      "صواب",
-      "خطأ"
-    ],
-    "correct_option_index": 1,
-    "order_index": 88
-  },
-  {
-    "id": "q-unified-89",
-    "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "قد تغير بعض الأنواع الحية نطاق انتشارها أو توقيت نشاطها استجابةً للتحولات المناخية.",
-    "options": [
-      "صواب",
-      "خطأ"
-    ],
-    "correct_option_index": 0,
-    "order_index": 89
-  },
-  {
-    "id": "q-unified-90",
-    "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "تتأثر جميع المناطق بالظاهرة المناخية نفسها بالدرجة ذاتها مهما اختلفت خصائص المكان وقدرته على التكيف.",
-    "options": [
-      "صواب",
-      "خطأ"
-    ],
-    "correct_option_index": 1,
-    "order_index": 90
-  },
-  {
-    "id": "q-unified-91",
-    "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "تهدف الاستدامة البيئية إلى تلبية احتياجات الحاضر مع الحفاظ على حقوق الأجيال القادمة.",
-    "options": [
-      "صواب",
-      "خطأ"
-    ],
-    "correct_option_index": 0,
-    "order_index": 91
-  },
-  {
-    "id": "q-unified-92",
-    "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "تعتمد استدامة الموارد المتجددة على استخدامها بمعدل أكبر من قدرتها على التجدد.",
-    "options": [
-      "صواب",
-      "خطأ"
-    ],
-    "correct_option_index": 1,
-    "order_index": 92
-  },
-  {
-    "id": "q-unified-93",
-    "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "يعني ترشيد استهلاك المياه الامتناع عن استخدامها قدر الإمكان.",
-    "options": [
-      "صواب",
-      "خطأ"
-    ],
-    "correct_option_index": 1,
-    "order_index": 93
-  },
-  {
-    "id": "q-unified-94",
-    "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "يعتمد اختيار مصدر الطاقة المتجددة المناسب على خصائص الموقع.",
-    "options": [
-      "صواب",
-      "خطأ"
-    ],
-    "correct_option_index": 0,
-    "order_index": 94
-  },
-  {
-    "id": "q-unified-95",
-    "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "يساعد فرز المخلفات من المصدر على رفع كفاءة إعادة التدوير.",
-    "options": [
-      "صواب",
-      "خطأ"
-    ],
-    "correct_option_index": 0,
-    "order_index": 95
-  },
-  {
-    "id": "q-unified-96",
-    "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "تكون مكافحة التلوث أكثر فاعلية بعد انتشار الملوثات بعيدًا عن مصدرها.",
-    "options": [
-      "صواب",
-      "خطأ"
-    ],
-    "correct_option_index": 1,
-    "order_index": 96
-  },
-  {
-    "id": "q-unified-97",
-    "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "تتأثر فاعلية المساحات الخضراء بموقعها ومساحتها وتوزيعها.",
-    "options": [
-      "صواب",
-      "خطأ"
-    ],
-    "correct_option_index": 0,
-    "order_index": 97
-  },
-  {
-    "id": "q-unified-98",
-    "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "يركز التكيف مع التغير المناخي على خفض مسبباته فقط.",
-    "options": [
-      "صواب",
-      "خطأ"
-    ],
-    "correct_option_index": 1,
-    "order_index": 98
-  },
-  {
-    "id": "q-unified-99",
-    "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "يمكن تطبيق الحل البيئي نفسه في جميع الأماكن دون دراسة خصائصها.",
-    "options": [
-      "صواب",
-      "خطأ"
-    ],
-    "correct_option_index": 1,
-    "order_index": 99
-  },
-  {
-    "id": "q-unified-100",
-    "exam_type": "pre_test",
-    "question_type": "true_false",
-    "question_text": "تساعد خرائط الأولوية على تحديد المناطق الأكثر احتياجًا للتدخل البيئي.",
-    "options": [
-      "صواب",
-      "خطأ"
-    ],
-    "correct_option_index": 0,
-    "order_index": 100
-  },
-  {
-    "id": "q-mod1-1",
+    "id": "q-mod-1-1",
     "exam_type": "module_module-1",
     "question_type": "multiple_choice",
-    "question_text": "أي مما يلي يُعد مكونًا طبيعيًا للبيئة؟",
-    "options": [
-      "الطرق",
-      "المصانع",
-      "التربة",
-      "المباني"
-    ],
-    "correct_option_index": 2,
     "order_index": 1,
-    "created_at": "2026-09-28T17:00:00.000Z"
+    "question_text": "المتحف الافتراضي هو:",
+    "options": [
+      "مبنى حقيقي فقط لعرض الآثار.",
+      "بيئة رقمية تتيح عرض المعروضات والتجول بينها افتراضيًا.",
+      "كتاب ورقي عن المتاحف.",
+      "قائمة أسماء للمعروضات."
+    ],
+    "correct_option_index": 1,
+    "created_at": "2026-12-04T18:45:00.000Z"
   },
   {
-    "id": "q-mod1-2",
+    "id": "q-mod-1-2",
     "exam_type": "module_module-1",
     "question_type": "multiple_choice",
-    "question_text": "أي مما يلي يُعد مكونًا بشريًا؟",
-    "options": [
-      "المدرسة",
-      "المياه",
-      "التربة",
-      "النباتات"
-    ],
-    "correct_option_index": 0,
     "order_index": 2,
-    "created_at": "2026-09-28T17:00:00.000Z"
-  },
-  {
-    "id": "q-mod1-3",
-    "exam_type": "module_module-1",
-    "question_type": "multiple_choice",
-    "question_text": "تتأثر مكونات البيئة بعضها ببعض بعلاقة:",
+    "question_text": "من خصائص المتحف الافتراضي:",
     "options": [
-      "منفصلة",
-      "متبادلة",
-      "مؤقتة",
-      "ثابتة"
+      "صعوبة الوصول إليه دائمًا.",
+      "اعتماده على الوسائط المتعددة والتفاعل.",
+      "عدم إمكانية تحديثه.",
+      "اقتصاره على النصوص."
     ],
     "correct_option_index": 1,
+    "created_at": "2026-12-04T18:45:00.000Z"
+  },
+  {
+    "id": "q-mod-1-3",
+    "exam_type": "module_module-1",
+    "question_type": "multiple_choice",
     "order_index": 3,
-    "created_at": "2026-09-28T17:00:00.000Z"
-  },
-  {
-    "id": "q-mod1-4",
-    "exam_type": "module_module-1",
-    "question_type": "multiple_choice",
-    "question_text": "يختلف توزيع المشكلات البيئية بسبب اختلاف:",
+    "question_text": "من تحديات المتاحف الافتراضية:",
     "options": [
-      "أسماء الأماكن",
-      "أشكال المباني",
-      "أعداد الطرق",
-      "خصائص المكان"
-    ],
-    "correct_option_index": 3,
-    "order_index": 4,
-    "created_at": "2026-09-28T17:00:00.000Z"
-  },
-  {
-    "id": "q-mod1-5",
-    "exam_type": "module_module-1",
-    "question_type": "multiple_choice",
-    "question_text": "تساعد الخريطة البيئية على تحديد:",
-    "options": [
-      "توزيع الظواهر",
-      "أسماء السكان",
-      "أعمار المباني",
-      "أوقات الدراسة"
+      "حاجتها إلى تنظيم جيد للمحتوى.",
+      "عدم إمكانية استخدامها في التعليم.",
+      "منع استخدام الصور.",
+      "اقتصارها على المتاحف التاريخية."
     ],
     "correct_option_index": 0,
-    "order_index": 5,
-    "created_at": "2026-09-28T17:00:00.000Z"
+    "created_at": "2026-12-04T18:45:00.000Z"
   },
   {
-    "id": "q-mod1-6",
-    "exam_type": "module_module-1",
-    "question_type": "multiple_choice",
-    "question_text": "يُحدد موقع الظاهرة بالنسبة لغيرها من خلال:",
-    "options": [
-      "اللون",
-      "الحجم",
-      "العلاقة المكانية",
-      "الزمن"
-    ],
-    "correct_option_index": 2,
-    "order_index": 6,
-    "created_at": "2026-09-28T17:00:00.000Z"
-  },
-  {
-    "id": "q-mod1-7",
-    "exam_type": "module_module-1",
-    "question_type": "multiple_choice",
-    "question_text": "المنطقة الأقرب إلى مصدر التلوث تكون غالبًا:",
-    "options": [
-      "أقل تعرضًا",
-      "أكثر تعرضًا",
-      "غير متأثرة",
-      "متساوية التأثر"
-    ],
-    "correct_option_index": 1,
-    "order_index": 7,
-    "created_at": "2026-09-28T17:00:00.000Z"
-  },
-  {
-    "id": "q-mod1-8",
-    "exam_type": "module_module-1",
-    "question_type": "multiple_choice",
-    "question_text": "تفيد مقارنة خرائط المكان عبر الزمن في معرفة:",
-    "options": [
-      "اتجاه الشمال",
-      "أسماء المواقع",
-      "مساحة الخريطة",
-      "التغير البيئي"
-    ],
-    "correct_option_index": 3,
-    "order_index": 8,
-    "created_at": "2026-09-28T17:00:00.000Z"
-  },
-  {
-    "id": "q-mod1-9",
-    "exam_type": "module_module-1",
-    "question_type": "multiple_choice",
-    "question_text": "لتحديد منطقة التلوث نبحث أولًا عن:",
-    "options": [
-      "مصدر التلوث",
-      "عدد المباني",
-      "مساحة المنطقة",
-      "شكل الطرق"
-    ],
-    "correct_option_index": 0,
-    "order_index": 9,
-    "created_at": "2026-09-28T17:00:00.000Z"
-  },
-  {
-    "id": "q-mod1-10",
-    "exam_type": "module_module-1",
-    "question_type": "multiple_choice",
-    "question_text": "يعتمد القرار البيئي المكاني على:",
-    "options": [
-      "الرأي الشخصي",
-      "عامل واحد",
-      "تحليل بيانات المكان",
-      "مساحة المكان فقط"
-    ],
-    "correct_option_index": 2,
-    "order_index": 10,
-    "created_at": "2026-09-28T17:00:00.000Z"
-  },
-  {
-    "id": "q-mod2-1",
+    "id": "q-mod-2-1",
     "exam_type": "module_module-2",
     "question_type": "multiple_choice",
-    "question_text": "أي مصدر يرتبط بتلوث الهواء؟",
-    "options": [
-      "المصانع",
-      "المزارع",
-      "الحدائق",
-      "الأنهار"
-    ],
-    "correct_option_index": 0,
     "order_index": 1,
-    "created_at": "2026-09-29T14:50:00.000Z"
-  },
-  {
-    "id": "q-mod2-2",
-    "exam_type": "module_module-2",
-    "question_type": "multiple_choice",
-    "question_text": "تنتقل ملوثات الهواء أساسًا بفعل:",
+    "question_text": "من أهم أدوار المتاحف الافتراضية في التعليم أنها:",
     "options": [
-      "التربة",
-      "الرياح",
-      "النباتات",
-      "الصخور"
+      "تلغي دور المتعلم.",
+      "تجعل المحتوى أكثر تفاعلاً وبصرية.",
+      "تمنع استخدام الوسائط.",
+      "تعتمد على الحفظ فقط."
     ],
     "correct_option_index": 1,
+    "created_at": "2026-12-05T04:20:00.000Z"
+  },
+  {
+    "id": "q-mod-2-2",
+    "exam_type": "module_module-2",
+    "question_type": "multiple_choice",
     "order_index": 2,
-    "created_at": "2026-09-29T14:50:00.000Z"
+    "question_text": "يدعم المتحف الافتراضي التعلم الذاتي لأنه يتيح للمتعلم:",
+    "options": [
+      "التحكم في سرعة التعلم.",
+      "الاعتماد الكامل على المعلم.",
+      "منع إعادة الزيارة.",
+      "إلغاء دور الملاحظة."
+    ],
+    "correct_option_index": 0,
+    "created_at": "2026-12-05T04:20:00.000Z"
   },
   {
-    "id": "q-mod2-3",
+    "id": "q-mod-2-3",
     "exam_type": "module_module-2",
     "question_type": "multiple_choice",
-    "question_text": "أي نشاط قد يلوث المياه مباشرة؟",
-    "options": [
-      "التشجير",
-      "التبخر",
-      "تصريف الصرف",
-      "حصاد الأمطار"
-    ],
-    "correct_option_index": 2,
     "order_index": 3,
-    "created_at": "2026-09-29T14:50:00.000Z"
-  },
-  {
-    "id": "q-mod2-4",
-    "exam_type": "module_module-2",
-    "question_type": "multiple_choice",
-    "question_text": "تنتقل ملوثات النهر غالبًا مع:",
+    "question_text": "من أشكال التفاعل داخل المتحف الافتراضي:",
     "options": [
-      "الرياح",
-      "التربة",
-      "الطرق",
-      "جريان المياه"
-    ],
-    "correct_option_index": 3,
-    "order_index": 4,
-    "created_at": "2026-09-29T14:50:00.000Z"
-  },
-  {
-    "id": "q-mod2-5",
-    "exam_type": "module_module-2",
-    "question_type": "multiple_choice",
-    "question_text": "الإفراط في المبيدات يؤدي إلى تلوث:",
-    "options": [
-      "التربة",
-      "الهواء فقط",
-      "الطرق",
-      "المباني"
+      "الضغط على المعروضة لعرض معلومات.",
+      "قراءة عنوان فقط.",
+      "مشاهدة صورة ثابتة دون شرح.",
+      "الخروج من المتحف."
     ],
     "correct_option_index": 0,
-    "order_index": 5,
-    "created_at": "2026-09-29T14:50:00.000Z"
+    "created_at": "2026-12-05T04:20:00.000Z"
   },
   {
-    "id": "q-mod2-6",
+    "id": "q-mod-2-4",
     "exam_type": "module_module-2",
     "question_type": "multiple_choice",
-    "question_text": "ترتفع الضوضاء غالبًا قرب:",
+    "order_index": 4,
+    "question_text": "من متطلبات توظيف المتحف الافتراضي في التعليم:",
     "options": [
-      "المزارع",
-      "الطرق المزدحمة",
-      "الحدائق",
-      "المحميات"
-    ],
-    "correct_option_index": 1,
-    "order_index": 6,
-    "created_at": "2026-09-29T14:50:00.000Z"
-  },
-  {
-    "id": "q-mod2-7",
-    "exam_type": "module_module-2",
-    "question_type": "multiple_choice",
-    "question_text": "تساعد خريطة التلوث على تحديد:",
-    "options": [
-      "شكل المباني",
-      "أسماء الشوارع",
-      "مناطق التركز",
-      "أعمار السكان"
+      "غياب الهدف التعليمي.",
+      "ازدحام القاعات.",
+      "وضوح مسار الزيارة.",
+      "صعوبة التنقل."
     ],
     "correct_option_index": 2,
-    "order_index": 7,
-    "created_at": "2026-09-29T14:50:00.000Z"
+    "created_at": "2026-12-05T04:20:00.000Z"
   },
   {
-    "id": "q-mod2-8",
+    "id": "q-mod-2-5",
     "exam_type": "module_module-2",
     "question_type": "multiple_choice",
-    "question_text": "المنطقة الواقعة في مسار الملوث تكون:",
+    "order_index": 5,
+    "question_text": "دور المعلم عند استخدام المتحف الافتراضي يتمثل في:",
     "options": [
-      "أقل تعرضًا",
-      "بعيدة عنه",
-      "غير متأثرة",
-      "أكثر تعرضًا"
-    ],
-    "correct_option_index": 3,
-    "order_index": 8,
-    "created_at": "2026-09-29T14:50:00.000Z"
-  },
-  {
-    "id": "q-mod2-9",
-    "exam_type": "module_module-2",
-    "question_type": "multiple_choice",
-    "question_text": "عند مقارنة منطقتين نستخدم:",
-    "options": [
-      "المؤشر نفسه",
-      "مؤشرين مختلفين",
-      "وحدتين مختلفتين",
-      "زمنين مختلفين"
-    ],
-    "correct_option_index": 0,
-    "order_index": 9,
-    "created_at": "2026-09-29T14:50:00.000Z"
-  },
-  {
-    "id": "q-mod2-10",
-    "exam_type": "module_module-2",
-    "question_type": "multiple_choice",
-    "question_text": "اختيار موقع مصنع يتطلب مراعاة:",
-    "options": [
-      "لون التربة",
-      "المناطق المتأثرة",
-      "شكل المباني",
-      "أسماء الطرق"
+      "ترك الطلاب دون توجيه.",
+      "تحديد الأهداف والأنشطة والتقويم.",
+      "منع الطلاب من التفاعل.",
+      "الاكتفاء بعرض الرابط فقط."
     ],
     "correct_option_index": 1,
-    "order_index": 10,
-    "created_at": "2026-09-29T14:50:00.000Z"
+    "created_at": "2026-12-05T04:20:00.000Z"
   },
   {
-    "id": "q-mod3-1",
+    "id": "q-mod-3-1",
     "exam_type": "module_module-3",
     "question_type": "multiple_choice",
-    "question_text": "التغير المناخي يشير إلى تغيرات:",
-    "options": [
-      "يومية",
-      "قصيرة",
-      "طويلة المدى",
-      "مفاجئة"
-    ],
-    "correct_option_index": 2,
     "order_index": 1,
-    "created_at": "2026-09-29T10:38:00.000Z"
+    "question_text": "أول خطوة في إنتاج المتحف الافتراضي هي:",
+    "options": [
+      "النشر.",
+      "تحديد الفكرة.",
+      "إضافة الألوان.",
+      "اختبار الرابط."
+    ],
+    "correct_option_index": 1,
+    "created_at": "2026-12-05T04:56:00.000Z"
   },
   {
-    "id": "q-mod3-2",
+    "id": "q-mod-3-2",
     "exam_type": "module_module-3",
     "question_type": "multiple_choice",
-    "question_text": "يختلف المناخ عن الطقس في:",
-    "options": [
-      "المدة الزمنية",
-      "اتجاه الرياح",
-      "كمية المياه",
-      "نوع التربة"
-    ],
-    "correct_option_index": 0,
     "order_index": 2,
-    "created_at": "2026-09-29T10:38:00.000Z"
-  },
-  {
-    "id": "q-mod3-3",
-    "exam_type": "module_module-3",
-    "question_type": "multiple_choice",
-    "question_text": "من أهم أسباب زيادة الاحتباس الحراري:",
+    "question_text": "الهدف الجيد للمتحف الافتراضي يجب أن يكون:",
     "options": [
-      "الأمطار",
-      "الانبعاثات",
-      "الرياح",
-      "السحب"
+      "عامًا جدًا.",
+      "قابلًا للملاحظة.",
+      "غامضًا.",
+      "غير مرتبط بالمحتوى."
     ],
     "correct_option_index": 1,
+    "created_at": "2026-12-05T04:56:00.000Z"
+  },
+  {
+    "id": "q-mod-3-3",
+    "exam_type": "module_module-3",
+    "question_type": "multiple_choice",
     "order_index": 3,
-    "created_at": "2026-09-29T10:38:00.000Z"
-  },
-  {
-    "id": "q-mod3-4",
-    "exam_type": "module_module-3",
-    "question_type": "multiple_choice",
-    "question_text": "يؤدي ارتفاع الحرارة إلى زيادة:",
+    "question_text": "تنظيم القاعات حسب المراحل التاريخية يسمى تنظيمًا:",
     "options": [
-      "التجمد",
-      "الرطوبة دائمًا",
-      "الأمطار دائمًا",
-      "التبخر"
-    ],
-    "correct_option_index": 3,
-    "order_index": 4,
-    "created_at": "2026-09-29T10:38:00.000Z"
-  },
-  {
-    "id": "q-mod3-5",
-    "exam_type": "module_module-3",
-    "question_type": "multiple_choice",
-    "question_text": "المناطق الساحلية أكثر تعرضًا لخطر:",
-    "options": [
-      "ارتفاع سطح البحر",
-      "انجراف الرياح",
-      "الزلازل",
-      "البراكين"
+      "زمنيًا.",
+      "عشوائيًا.",
+      "بصريًا.",
+      "تقنيًا."
     ],
     "correct_option_index": 0,
-    "order_index": 5,
-    "created_at": "2026-09-29T10:38:00.000Z"
+    "created_at": "2026-12-05T04:56:00.000Z"
   },
   {
-    "id": "q-mod3-6",
+    "id": "q-mod-3-4",
     "exam_type": "module_module-3",
     "question_type": "multiple_choice",
-    "question_text": "قلة الأمطار قد تؤدي إلى:",
+    "order_index": 4,
+    "question_text": "من معايير جودة المتحف الافتراضي:",
     "options": [
-      "الفيضانات",
-      "الجفاف",
-      "الأعاصير",
-      "المد والجزر"
+      "ازدحام القاعات.",
+      "وضوح مسار الزيارة.",
+      "طول النصوص.",
+      "ضعف الصور."
     ],
     "correct_option_index": 1,
-    "order_index": 6,
-    "created_at": "2026-09-29T10:38:00.000Z"
+    "created_at": "2026-12-05T04:56:00.000Z"
   },
   {
-    "id": "q-mod3-7",
+    "id": "q-mod-3-5",
     "exam_type": "module_module-3",
     "question_type": "multiple_choice",
-    "question_text": "تختلف آثار التغير المناخي بين الأماكن بسبب اختلاف:",
+    "order_index": 5,
+    "question_text": "من الأخطاء الشائعة في تصميم المتحف الافتراضي:",
     "options": [
-      "أسمائها",
-      "مساحاتها فقط",
-      "خصائصها",
-      "حدودها"
+      "تحديد الفئة المستهدفة.",
+      "وضوح الأهداف.",
+      "استخدام نصوص طويلة."
     ],
     "correct_option_index": 2,
-    "order_index": 7,
-    "created_at": "2026-09-29T10:38:00.000Z"
+    "created_at": "2026-12-05T04:56:00.000Z"
   },
   {
-    "id": "q-mod3-8",
-    "exam_type": "module_module-3",
-    "question_type": "multiple_choice",
-    "question_text": "تساعد الخرائط المناخية على تحديد:",
-    "options": [
-      "أسماء المدن",
-      "أنواع المباني",
-      "شبكة الطرق",
-      "مناطق الخطر"
-    ],
-    "correct_option_index": 3,
-    "order_index": 8,
-    "created_at": "2026-09-29T10:38:00.000Z"
-  },
-  {
-    "id": "q-mod3-9",
-    "exam_type": "module_module-3",
-    "question_type": "multiple_choice",
-    "question_text": "بناء حواجز ضد ارتفاع البحر يُعد:",
-    "options": [
-      "تكيفًا",
-      "تخفيفًا",
-      "تلوثًا",
-      "استنزافًا"
-    ],
-    "correct_option_index": 0,
-    "order_index": 9,
-    "created_at": "2026-09-29T10:38:00.000Z"
-  },
-  {
-    "id": "q-mod3-10",
-    "exam_type": "module_module-3",
-    "question_type": "multiple_choice",
-    "question_text": "استخدام الطاقة الشمسية لخفض الانبعاثات يُعد:",
-    "options": [
-      "تكيفًا",
-      "تخفيفًا",
-      "استنزافًا",
-      "معالجةً"
-    ],
-    "correct_option_index": 1,
-    "order_index": 10,
-    "created_at": "2026-09-29T10:38:00.000Z"
-  },
-  {
-    "id": "q-mod4-1",
+    "id": "q-mod-4-1",
     "exam_type": "module_module-4",
     "question_type": "multiple_choice",
-    "question_text": "تهدف الاستدامة البيئية إلى:",
-    "options": [
-      "زيادة الاستهلاك",
-      "استنزاف الموارد",
-      "حفظ الموارد",
-      "زيادة المخلفات"
-    ],
-    "correct_option_index": 2,
     "order_index": 1,
-    "created_at": "2026-09-29T10:55:00.000Z"
+    "question_text": "ما الخطوة الأولى التي ينبغي تنفيذها لبدء إنتاج متحف افتراضي باستخدام منصة ArtSteps؟",
+    "options": [
+      "إضافة الصور إلى القاعات",
+      "إنشاء حساب على المنصة أو تسجيل الدخول",
+      "تحديد مسار الزيارة",
+      "نشر المتحف الافتراضي"
+    ],
+    "correct_option_index": 1,
+    "created_at": "2026-12-05T05:05:00.000Z"
   },
   {
-    "id": "q-mod4-2",
+    "id": "q-mod-4-2",
     "exam_type": "module_module-4",
     "question_type": "multiple_choice",
-    "question_text": "الاستخدام المستدام للموارد يعني:",
-    "options": [
-      "تقليل الهدر",
-      "زيادة الاستهلاك",
-      "وقف الاستخدام",
-      "تجاهل التجدد"
-    ],
-    "correct_option_index": 0,
     "order_index": 2,
-    "created_at": "2026-09-29T10:55:00.000Z"
-  },
-  {
-    "id": "q-mod4-3",
-    "exam_type": "module_module-4",
-    "question_type": "multiple_choice",
-    "question_text": "من وسائل ترشيد المياه:",
+    "question_text": "بعد تسجيل الدخول إلى منصة ArtSteps، ما الإجراء المناسب لبدء تصميم متحف افتراضي جديد؟",
     "options": [
-      "زيادة الري",
-      "إصلاح التسربات",
-      "زيادة التصريف",
-      "ترك الصنابير"
-    ],
-    "correct_option_index": 1,
-    "order_index": 3,
-    "created_at": "2026-09-29T10:55:00.000Z"
-  },
-  {
-    "id": "q-mod4-4",
-    "exam_type": "module_module-4",
-    "question_type": "multiple_choice",
-    "question_text": "أي مصدر يُعد متجددًا؟",
-    "options": [
-      "الفحم",
-      "النفط",
-      "الغاز",
-      "الشمس"
-    ],
-    "correct_option_index": 3,
-    "order_index": 4,
-    "created_at": "2026-09-29T10:55:00.000Z"
-  },
-  {
-    "id": "q-mod4-5",
-    "exam_type": "module_module-4",
-    "question_type": "multiple_choice",
-    "question_text": "يساعد فرز المخلفات على:",
-    "options": [
-      "إعادة التدوير",
-      "زيادة التلوث",
-      "زيادة الهدر",
-      "استنزاف الموارد"
+      "اختيار إنشاء مشروع جديد (Create)",
+      "تشغيل الجولة الافتراضية",
+      "إضافة فيديو إلى المتحف",
+      "نشر رابط المتحف"
     ],
     "correct_option_index": 0,
-    "order_index": 5,
-    "created_at": "2026-09-29T10:55:00.000Z"
+    "created_at": "2026-12-05T05:05:00.000Z"
   },
   {
-    "id": "q-mod4-6",
+    "id": "q-mod-4-3",
     "exam_type": "module_module-4",
     "question_type": "multiple_choice",
-    "question_text": "أفضل وسيلة للحد من التلوث هي:",
+    "order_index": 3,
+    "question_text": "أي الإجراءات الآتية يرتبط بتصميم الهيكل البنائي للمتحف الافتراضي؟",
     "options": [
-      "نقله",
-      "تقليله عند المصدر",
-      "نشره",
-      "تجاهله"
-    ],
-    "correct_option_index": 1,
-    "order_index": 6,
-    "created_at": "2026-09-29T10:55:00.000Z"
-  },
-  {
-    "id": "q-mod4-7",
-    "exam_type": "module_module-4",
-    "question_type": "multiple_choice",
-    "question_text": "حماية موائل الكائنات تساعد على حفظ:",
-    "options": [
-      "الوقود",
-      "المباني",
-      "التنوع الحيوي",
-      "الطرق"
+      "إضافة التعليقات النصية",
+      "اختيار عنوان المعروضة",
+      "إنشاء الجدران والأبواب وتحديد مساحات القاعات",
+      "إدراج المقاطع الصوتية"
     ],
     "correct_option_index": 2,
-    "order_index": 7,
-    "created_at": "2026-09-29T10:55:00.000Z"
+    "created_at": "2026-12-05T05:05:00.000Z"
   },
   {
-    "id": "q-mod4-8",
+    "id": "q-mod-4-4",
     "exam_type": "module_module-4",
     "question_type": "multiple_choice",
-    "question_text": "بناء حواجز لمواجهة ارتفاع البحر يُعد:",
+    "order_index": 4,
+    "question_text": "ما الإجراء الأنسب لتحقيق التناسق البصري داخل قاعات المتحف الافتراضي؟",
     "options": [
-      "تدويرًا",
-      "ترشيدًا",
-      "تخفيفًا",
-      "تكيفًا"
+      "زيادة عدد المعروضات دون تنظيم",
+      "استخدام ألوان مختلفة عشوائيًا",
+      "إزالة جميع عناصر الإضاءة",
+      "اختيار ألوان وخامات متوافقة للجدران والأرضيات"
     ],
     "correct_option_index": 3,
-    "order_index": 8,
-    "created_at": "2026-09-29T10:55:00.000Z"
+    "created_at": "2026-12-05T05:05:00.000Z"
   },
   {
-    "id": "q-mod4-9",
+    "id": "q-mod-4-5",
     "exam_type": "module_module-4",
     "question_type": "multiple_choice",
-    "question_text": "تُحدد أولوية التدخل البيئي وفق:",
+    "order_index": 5,
+    "question_text": "إذا أردت عرض مقطع فيديو يشرح مفهومًا من المقرر الدراسي داخل المتحف، فما الإجراء المناسب؟",
     "options": [
-      "شدة المشكلة والتعرض",
-      "اسم المنطقة",
-      "شكل المباني",
-      "عدد الطرق"
-    ],
-    "correct_option_index": 0,
-    "order_index": 9,
-    "created_at": "2026-09-29T10:55:00.000Z"
-  },
-  {
-    "id": "q-mod4-10",
-    "exam_type": "module_module-4",
-    "question_type": "multiple_choice",
-    "question_text": "اختيار الحل البيئي المناسب يعتمد على:",
-    "options": [
-      "الرأي الشخصي",
-      "خصائص المكان",
-      "لون الخريطة",
-      "اسم المشروع"
+      "تغيير أبعاد القاعة",
+      "إضافة الفيديو ضمن الوسائط المتعددة وربطه بالمعروضة المناسبة",
+      "حذف النصوص التعريفية",
+      "تغيير اسم مشروع المتحف"
     ],
     "correct_option_index": 1,
+    "created_at": "2026-12-05T05:05:00.000Z"
+  },
+  {
+    "id": "q-mod-4-6",
+    "exam_type": "module_module-4",
+    "question_type": "multiple_choice",
+    "order_index": 6,
+    "question_text": "عند تنظيم المعروضات داخل القاعة الافتراضية، أي الممارسات الآتية أكثر ملاءمة؟",
+    "options": [
+      "توزيع المعروضات وفق تسلسل منطقي مع ضبط أحجامها والمسافات بينها",
+      "وضع المعروضات في مكان واحد دون ترتيب",
+      "تغيير اتجاهات المعروضات بصورة عشوائية",
+      "إخفاء بعض المعروضات خلف الجدران"
+    ],
+    "correct_option_index": 0,
+    "created_at": "2026-12-05T05:05:00.000Z"
+  },
+  {
+    "id": "q-mod-4-7",
+    "exam_type": "module_module-4",
+    "question_type": "multiple_choice",
+    "order_index": 7,
+    "question_text": "ما الوظيفة الأساسية لتحديد نقاط الكاميرا داخل الجولة الافتراضية الموجهة؟",
+    "options": [
+      "تغيير ألوان المعروضات",
+      "زيادة عدد القاعات",
+      "تحديد زوايا المشاهدة وتسلسل انتقال الزائر بين نقاط الجولة",
+      "حذف العناصر التفاعلية"
+    ],
+    "correct_option_index": 2,
+    "created_at": "2026-12-05T05:05:00.000Z"
+  },
+  {
+    "id": "q-mod-4-8",
+    "exam_type": "module_module-4",
+    "question_type": "multiple_choice",
+    "order_index": 8,
+    "question_text": "أي العناصر الآتية يساعد الزائر على التفاعل مع المعروضات داخل المتحف الافتراضي؟",
+    "options": [
+      "إغلاق مسارات التنقل",
+      "تقليل حجم جميع الصور",
+      "إزالة المعلومات التعريفية",
+      "إضافة أوصاف ومعلومات ووسائط مرتبطة بالمعروضات"
+    ],
+    "correct_option_index": 3,
+    "created_at": "2026-12-05T05:05:00.000Z"
+  },
+  {
+    "id": "q-mod-4-9",
+    "exam_type": "module_module-4",
+    "question_type": "multiple_choice",
+    "order_index": 9,
+    "question_text": "أثناء معاينة المتحف، لاحظت أن بعض المعروضات متداخلة وتعيق حركة الزائر. ما الإجراء الأنسب؟",
+    "options": [
+      "نشر المتحف دون تعديل",
+      "إعادة توزيع المعروضات وضبط مواقعها والمسافات بينها",
+      "إضافة المزيد من المعروضات في المكان نفسه",
+      "إلغاء جميع القاعات"
+    ],
+    "correct_option_index": 1,
+    "created_at": "2026-12-05T05:05:00.000Z"
+  },
+  {
+    "id": "q-mod-4-10",
+    "exam_type": "module_module-4",
+    "question_type": "multiple_choice",
     "order_index": 10,
-    "created_at": "2026-09-29T10:55:00.000Z"
+    "question_text": "بعد الانتهاء من تصميم المتحف ومراجعته والتأكد من جودة عناصره، ما الخطوة الأخيرة لإتاحته للآخرين؟",
+    "options": [
+      "نشر المتحف ومشاركة رابطه",
+      "حذف المشروع",
+      "إعادة إنشاء الحساب",
+      "إزالة مسار الزيارة"
+    ],
+    "correct_option_index": 0,
+    "created_at": "2026-12-05T05:05:00.000Z"
   }
 ]

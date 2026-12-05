@@ -1,9 +1,9 @@
 import { notFound, redirect } from 'next/navigation';
 import { getModulesListAction, completeModuleAction } from '@/lib/actions/module.actions';
-import { getStudentProgressAction, getStudentsListAction } from '@/lib/actions/student.actions';
+import { getStudentProgressAction } from '@/lib/actions/student.actions';
 import { ModuleFlowManager } from '@/components/modules/module-flow-manager';
 import { getExamQuestionsAction } from '@/lib/actions/exam.actions';
-import type { Question } from '@/lib/types/database';
+import { getCurrentStudentCached } from '@/lib/server/data';
 
 interface ModulePageProps {
   params: Promise<{
@@ -13,14 +13,19 @@ interface ModulePageProps {
 
 export default async function SingleModulePage({ params }: ModulePageProps) {
   const { moduleId } = await params;
-  const modules = await getModulesListAction();
-  const moduleData = modules.find((m) => m.id === moduleId);
 
+  // تنفيذ متوازٍ مع مشاركة كاش الطلب الواحد (React.cache) — صفر مسح شامل لجدول الطلاب!
+  const [modules, progress, currentStudent, safeModuleQuestions] = await Promise.all([
+    getModulesListAction(),
+    getStudentProgressAction(),
+    getCurrentStudentCached(),
+    getExamQuestionsAction(`module_${moduleId}`),
+  ]);
+
+  const moduleData = modules.find((m) => m.id === moduleId);
   if (!moduleData) {
     notFound();
   }
-
-  const progress = await getStudentProgressAction();
 
   if (!progress.isLoggedIn) {
     redirect('/login');
@@ -32,6 +37,10 @@ export default async function SingleModulePage({ params }: ModulePageProps) {
 
   if (!progress.preTestCompleted && progress.role !== 'admin') {
     redirect('/pre-test');
+  }
+
+  if (!progress.preScaleCompleted && progress.role !== 'admin') {
+    redirect('/pre-scale');
   }
 
   const moduleIndex = modules.findIndex((m) => m.id === moduleId);
@@ -47,29 +56,19 @@ export default async function SingleModulePage({ params }: ModulePageProps) {
   const prevModule = moduleIndex > 0 ? modules[moduleIndex - 1] : null;
   const nextModule = !isLastModule ? modules[moduleIndex + 1] : null;
 
-  // جلب تسليم الطالب لهذا النشاط إن وُجد
-  const students = await getStudentsListAction();
-  const currentStudent = students.find(
-    (s) =>
-      s.id.toLowerCase() === progress.studentId?.toLowerCase() ||
-      s.username.toLowerCase() === progress.username?.toLowerCase()
-  );
   const existingSubmission = currentStudent?.activitySubmissions?.[moduleId] || null;
   const handleComplete = completeModuleAction.bind(null, moduleData.id);
-
-  // جلب أسئلة اختبار هذه الوحدة إن وُجدت من بنك الأسئلة
-  const allModuleQuestionsWithAnswers = await getExamQuestionsAction(`module_${moduleId}`);
-  const safeModuleQuestions: Question[] = allModuleQuestionsWithAnswers.map((q) => ({
-    id: q.id,
-    exam_type: q.exam_type,
-    question_type: q.question_type,
-    question_text: q.question_text,
-    options: q.options,
-    order_index: q.order_index,
-    created_at: q.created_at,
-  }));
   const quizResult = currentStudent?.moduleQuizScores?.[moduleId] || null;
-  const nextTargetUrl = isLastModule ? '/post-test' : nextModule ? `/modules/${nextModule.id}` : '/modules';
+  const hasCompletedSlides = Boolean(
+    currentStudent?.completedSlidesModules?.includes(moduleId) ||
+      existingSubmission ||
+      isCompleted
+  );
+  const nextTargetUrl = isLastModule
+    ? '/post-test'
+    : nextModule
+    ? `/modules/${nextModule.id}`
+    : '/modules';
 
   return (
     <div className="w-full max-w-5xl mx-auto space-y-5 pb-16 text-right select-none">
@@ -84,6 +83,8 @@ export default async function SingleModulePage({ params }: ModulePageProps) {
         nextModule={nextModule}
         nextTargetUrl={nextTargetUrl}
         handleComplete={handleComplete}
+        gamificationType={progress.role === 'admin' ? null : progress.gamificationType}
+        hasCompletedSlides={hasCompletedSlides}
       />
     </div>
   );

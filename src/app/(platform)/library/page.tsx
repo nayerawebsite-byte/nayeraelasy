@@ -11,8 +11,6 @@ function YoutubeIcon({ className = "w-4 h-4" }: { className?: string }) {
   );
 }
 
-export const dynamic = 'force-dynamic';
-
 export default async function EnrichmentLibraryPage() {
   const videos = await getLibraryVideos();
 
@@ -37,12 +35,12 @@ export default async function EnrichmentLibraryPage() {
             </div>
 
             <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-white leading-tight">
-              المكتبة المرئية لتنمية <span className="text-asu-gold-light">الوعي بقضايا البيئة</span>
+              المكتبة المرئية لتنمية <span className="text-asu-gold-light">مهارات إنتاج المتاحف الافتراضية</span>
             </h1>
 
             <p className="text-slate-200 text-xs sm:text-sm md:text-base leading-relaxed font-normal">
-              مجموعة منتقاة بعناية من أفضل الفيديوهات والمحاضرات العلمية الموثوقة حول النظم البيئية،
-              التغير المناخي، الاستدامة، وحماية الموارد الطبيعية لجامعة عين شمس.
+              مجموعة منتقاة بعناية من أفضل الفيديوهات والمحاضرات العلمية الموثوقة حول تصميم وإنتاج المتاحف الافتراضية
+              وتقنيات العرض الرقمي والتفاعلي لجامعة طنطا.
             </p>
           </div>
 

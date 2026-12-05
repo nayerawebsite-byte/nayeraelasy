@@ -16,10 +16,10 @@ const securityHeaders = [
     key: "Referrer-Policy",
     value: "strict-origin-when-cross-origin",
   },
-  // تفعيل حماية ضد هجمات XSS
+  // تفعيل HSTS لفرض الاتصال المشفر HTTPS
   {
-    key: "X-XSS-Protection",
-    value: "1; mode=block",
+    key: "Strict-Transport-Security",
+    value: "max-age=63072000; includeSubDomains; preload",
   },
   // تقييد صلاحيات الكاميرا والمايكروفون والموقع الجغرافي للمتصفح
   {

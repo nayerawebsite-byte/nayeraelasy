@@ -1,48 +1,19 @@
-import { createClient } from '@/lib/supabase/server';
-import { isLiveSupabaseConfigured } from '@/lib/supabase/config';
-import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { LoginForm } from '@/components/auth/login-form';
+import { getVerifiedSessionCached } from '@/lib/server/data';
 
 export default async function LoginPage() {
-  const cookieStore = await cookies();
-  const devDemoCookie = cookieStore.get('dev_demo_user');
+  const session = await getVerifiedSessionCached();
 
-  if (devDemoCookie?.value) {
-    try {
-      const parsed = JSON.parse(devDemoCookie.value);
-      if (parsed.role === 'admin') {
-        redirect('/admin/dashboard');
-      } else {
-        redirect('/');
-      }
-    } catch {
-      // ignore
-    }
-  }
-
-  if (isLiveSupabaseConfigured()) {
-    try {
-      const supabase = await createClient();
-      const { data: { user } } = await supabase.auth.getUser();
-
-      if (user) {
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('role')
-          .eq('id', user.id)
-          .single();
-
-        if (profile?.role === 'admin') {
-          redirect('/admin/dashboard');
-        } else {
-          redirect('/');
-        }
-      }
-    } catch {
-      // ignore
+  if (session) {
+    if (session.role === 'admin') {
+      redirect('/admin/dashboard');
+    } else if (session.is_profile_completed === false) {
+      redirect('/complete-profile');
+    } else {
+      redirect('/');
     }
   }
 

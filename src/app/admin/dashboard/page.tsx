@@ -10,7 +10,7 @@ import { AdminDashboardTabs } from '@/components/admin/admin-dashboard-tabs';
 import { ASU_LOGO_URL } from '@/lib/constants/branding';
 
 export const metadata = {
-  title: 'لوحة التحكم والمشرف الأكاديمي | منصة الوعي بقضايا البيئة للمرحلة الثانوية • جامعة عين شمس',
+  title: 'لوحة التحكم والمشرف الأكاديمي | منصة تنمية مهارات إنتاج المتاحف الافتراضية • جامعة طنطا',
   description: 'إدارة حسابات الطلاب، وتوزيع الأكواد، وبنك الأسئلة، والموديولات والمكتبة الإثرائية',
 };
 
@@ -31,7 +31,7 @@ export default async function AdminDashboardPage() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={ASU_LOGO_URL}
-              alt="جامعة عين شمس"
+              alt="جامعة طنطا"
               className="w-full h-full object-contain"
             />
           </div>
@@ -51,7 +51,7 @@ export default async function AdminDashboardPage() {
               </Badge>
             </div>
             <h1 className="text-xl sm:text-2xl font-black text-asu-navy">
-              إدارة المنصة الأكاديمية • كلية الدراسات العليا والبحوث البيئية - جامعة عين شمس
+              إدارة المنصة الأكاديمية • كلية التربية النوعية - جامعة طنطا
             </h1>
             <p className="text-xs text-slate-500 mt-1">
               إدارة حسابات الطلاب، وتخصيص الموديولات وسلايدر الصور، والتحكم ببنك أسئلة الاختبارات، والمكتبة

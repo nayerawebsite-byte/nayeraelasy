@@ -35,11 +35,11 @@ export default async function PreTestPage() {
           </div>
 
           <Badge variant="success" className="px-3 py-1 text-xs">
-            تم اجتياز الاختبار القبلي بنجاح
+            تم تسليم الاختبار القبلي بنجاح
           </Badge>
 
           <h1 className="text-xl sm:text-2xl font-black text-slate-900">
-            أهلاً بك {progress.fullName || ''}، لقد أتممت هذا الاختبار مسبقاً!
+            أحسنت يا {progress.fullName || 'طالبنا العزيز'}، تم تسليم الاختبار القبلي بنجاح!
           </h1>
 
           <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-100 flex items-center justify-around">
@@ -50,18 +50,28 @@ export default async function PreTestPage() {
             <div className="h-8 w-px bg-emerald-200" />
             <div>
               <span className="text-xs text-slate-500 block mb-0.5">حالة المسار</span>
-              <span className="text-sm font-bold text-slate-700">الوحدات التعليمية مفتوحة</span>
+              <span className="text-sm font-bold text-slate-700">
+                {progress.preScaleCompleted
+                  ? 'الموديولات التعليمية مفتوحة'
+                  : 'الخطوة التالية: المقياس القبلي'}
+              </span>
             </div>
           </div>
 
           <p className="text-xs text-slate-500 leading-relaxed max-w-md mx-auto">
-            تم رصد نتيجتك بنجاح ولا يمكن إعادة أداء الاختبار القبلي مرة أخرى حفاظاً على دقة القياس العلمي للبرنامج. يمكنك المتابعة لدراسة الموديولات المقررة.
+            {progress.preScaleCompleted
+              ? 'تم رصد نتيجتك بنجاح ولا يمكن إعادة أداء الاختبار القبلي مرة أخرى حفاظاً على دقة القياس العلمي للبرنامج. يمكنك المتابعة لدراسة الموديولات المقررة.'
+              : 'تم رصد إجابات الاختبار القبلي بنجاح. يرجى الآن أداء المقياس القبلي للذكاء البصري المكاني قبل الدخول في الموديولات.'}
           </p>
 
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Link href="/modules" className="w-full sm:w-auto">
+            <Link href={progress.preScaleCompleted ? '/modules' : '/pre-scale'} className="w-full sm:w-auto">
               <Button size="lg" className="w-full sm:w-auto gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
-                <span>الانتقال لدراسة الموديولات</span>
+                <span>
+                  {progress.preScaleCompleted
+                    ? 'الانتقال لدراسة الموديولات'
+                    : 'الانتقال للمقياس القبلي للذكاء البصري المكاني'}
+                </span>
                 <ArrowLeft className="w-4 h-4 mr-1" />
               </Button>
             </Link>
@@ -98,8 +108,9 @@ export default async function PreTestPage() {
     <div className="py-4">
       <ExamRunner
         examType="pre_test"
-        examTitle="الاختبار القبلي لتحديد المستوى (Pre-Test)"
+        examTitle="الاختبار القبلي لمهارات إنتاج المتاحف الافتراضية"
         questions={randomizedQuestions}
+        onCompleteRedirectUrl="/pre-scale"
       />
     </div>
   );

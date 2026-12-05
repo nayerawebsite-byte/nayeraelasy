@@ -1,5 +1,9 @@
 import Link from 'next/link';
-import { getStudentProgressAction } from '@/lib/actions/student.actions';
+import {
+  getStudentProgressAction,
+  getStudentGamificationStateAction,
+} from '@/lib/actions/student.actions';
+import { StudentLeaderboardCard } from '@/components/gamification/student-leaderboard-widget';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -7,7 +11,7 @@ import {
   Sparkles,
   LogIn,
   BookMarked,
-  Leaf,
+  Landmark,
   CheckCircle2,
   Award,
   User,
@@ -18,13 +22,16 @@ import { ASU_LOGO_URL } from '@/lib/constants/branding';
 import { EnvironmentalAwarenessCarousel } from '@/components/home/environmental-awareness-carousel';
 
 export default async function PlatformHomePage() {
-  const progress = await getStudentProgressAction();
+  const [progress, gamificationState] = await Promise.all([
+    getStudentProgressAction(),
+    getStudentGamificationStateAction(),
+  ]);
   const isLoggedIn = progress.isLoggedIn;
   const isAdmin = progress.role === 'admin';
 
   return (
     <div className="space-y-6 sm:space-y-8 md:space-y-10 pb-6 w-full max-w-full overflow-hidden">
-      {/* 1. قسم البانر التعريفي الرئيسي (Hero Section) لمنصة الوعي بقضايا البيئة للمرحلة الثانوية */}
+      {/* 1. قسم البانر التعريفي الرئيسي (Hero Section) لمنصة تنمية مهارات إنتاج المتاحف الافتراضية */}
       <section className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-asu-navy-dark via-asu-navy to-[#1c2c6d] text-white p-4 sm:p-8 md:p-12 shadow-2xl border border-asu-gold/20 w-full max-w-full">
         {/* خلفيات ضوئية جمالية مستوحاة من ألوان الشعار */}
         <div className="absolute top-0 right-0 -translate-y-1/2 translate-x-1/3 w-80 h-80 sm:w-96 sm:h-96 bg-asu-gold/10 rounded-full blur-3xl pointer-events-none" />
@@ -36,11 +43,8 @@ export default async function PlatformHomePage() {
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <Badge className="bg-asu-gold/20 text-asu-gold-light border border-asu-gold/40 text-[10px] sm:text-xs px-2.5 sm:px-3 py-1 font-bold leading-normal">
                 <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 ml-1 inline text-asu-gold-light" />
-                <span>جامعة عين شمس • كلية الدراسات العليا والبحوث البيئية</span>
+                <span>جامعة طنطا • كلية التربية النوعية</span>
               </Badge>
-              <span className="text-[10px] sm:text-[11px] text-slate-300 font-medium hidden sm:inline-block">
-                قسم المناهج وطرق التدريس
-              </span>
             </div>
 
             {/* بطاقة ترحيب شخصية بالطالب المسجل */}
@@ -53,12 +57,12 @@ export default async function PlatformHomePage() {
             )}
 
             <h1 className="text-xl sm:text-3xl md:text-5xl font-black tracking-tight leading-snug sm:leading-tight text-white">
-              منصة <span className="text-asu-gold-light">الوعي بقضايا البيئة</span> للمرحلة الثانوية
+              منصة <span className="text-asu-gold-light">تنمية مهارات إنتاج المتاحف الافتراضية</span>
             </h1>
 
             <p className="text-slate-200 text-xs sm:text-sm md:text-base leading-relaxed max-w-2xl font-normal">
-              بيئة تعلم رقمية تفاعلية قائمة على المعايير التربوية الحديثة، تقدم وحدات تعليمية
-              مدعومة بنظام تقييم قبلي وبعدي ذكي لقياس الأثر التعليمي وتطوير الكفايات المعرفية.
+              بيئة تعلم رقمية تفاعلية قائمة على المعايير التربوية والتكنولوجية الحديثة، تقدم وحدات تعليمية
+              مدعومة بنظام تقييم قبلي وبعدي ذكي لقياس الأثر التعليمي وتطوير مهارات تصميم وإنتاج المتاحف الافتراضية.
             </p>
 
             {/* بطاقة حالة التقدم الحالية للطالب إن كان مسجلاً */}
@@ -71,15 +75,25 @@ export default async function PlatformHomePage() {
                         <Award className="w-4 h-4 text-asu-gold-light" />
                         <span className="text-asu-gold-light font-black">تهانينا! أتممت البرنامج التعليمي بنجاح</span>
                       </>
+                    ) : progress.postTestCompleted && !progress.postScaleCompleted ? (
+                      <>
+                        <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                        <span>أتممت الاختبار البعدي • الخطوة الأخيرة: المقياس البعدي للذكاء البصري المكاني</span>
+                      </>
                     ) : progress.isAllModulesCompleted ? (
                       <>
                         <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                        <span>أنهيت دراسة جميع الموديولات، جاهز للاختبار البعدي</span>
+                        <span>أنهيت دراسة جميع الموديولات، جاهز للاختبار والمقياس البعدي</span>
+                      </>
+                    ) : progress.preTestCompleted && !progress.preScaleCompleted ? (
+                      <>
+                        <Sparkles className="w-4 h-4 text-asu-gold-light" />
+                        <span>أتممت الاختبار القبلي • الخطوة التالية: المقياس القبلي للذكاء البصري المكاني</span>
                       </>
                     ) : progress.preTestCompleted ? (
                       <>
                         <BookOpen className="w-4 h-4 text-emerald-400" />
-                        <span>أتممت الاختبار القبلي بنجاح • جارٍ دراسة الموديولات</span>
+                        <span>أتممت الاختبار والمقياس القبلي • جارٍ دراسة الموديولات</span>
                       </>
                     ) : (
                       <>
@@ -88,9 +102,11 @@ export default async function PlatformHomePage() {
                       </>
                     )}
                   </div>
-                  <span className="text-[11px] text-slate-300 font-mono bg-white/10 px-2.5 py-0.5 rounded-full">
-                    الموديولات: {progress.moduleProgress}
-                  </span>
+                  {progress.gamificationType !== 'leaderboard' && (
+                    <span className="text-[11px] text-slate-300 font-mono bg-white/10 px-2.5 py-0.5 rounded-full">
+                      الموديولات: {progress.moduleProgress}
+                    </span>
+                  )}
                 </div>
               </div>
             )}
@@ -146,6 +162,17 @@ export default async function PlatformHomePage() {
                         <ArrowLeft className="w-4 h-4 mr-1" />
                       </Button>
                     </Link>
+                  ) : !progress.preScaleCompleted ? (
+                    <Link href="/pre-scale" className="w-full sm:w-auto">
+                      <Button
+                        variant="gold"
+                        size="lg"
+                        className="w-full sm:w-auto gap-2 shadow-lg shadow-asu-gold/20 font-extrabold"
+                      >
+                        <span>أداء المقياس القبلي الآن</span>
+                        <ArrowLeft className="w-4 h-4 mr-1" />
+                      </Button>
+                    </Link>
                   ) : !progress.isAllModulesCompleted ? (
                     <Link href="/modules" className="w-full sm:w-auto">
                       <Button
@@ -170,8 +197,20 @@ export default async function PlatformHomePage() {
                         <ArrowLeft className="w-4 h-4 mr-1" />
                       </Button>
                     </Link>
+                  ) : !progress.postScaleCompleted ? (
+                    <Link href="/post-scale" className="w-full sm:w-auto">
+                      <Button
+                        variant="gold"
+                        size="lg"
+                        className="w-full sm:w-auto gap-2 shadow-lg shadow-asu-gold/20 font-extrabold"
+                      >
+                        <Award className="w-4 h-4 ml-1" />
+                        <span>أداء المقياس البعدي الآن</span>
+                        <ArrowLeft className="w-4 h-4 mr-1" />
+                      </Button>
+                    </Link>
                   ) : (
-                    <Link href="/post-test" className="w-full sm:w-auto">
+                    <Link href="/post-scale" className="w-full sm:w-auto">
                       <Button
                         variant="gold"
                         size="lg"
@@ -216,38 +255,45 @@ export default async function PlatformHomePage() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={ASU_LOGO_URL}
-                  alt="شعار جامعة عين شمس"
+                  alt="شعار جامعة طنطا"
                   className="w-full h-full object-contain"
                 />
               </div>
-              <p className="font-extrabold text-xs sm:text-sm text-white">جامعة عين شمس</p>
-              <p className="text-[10px] text-asu-gold-light mt-0.5 font-semibold">تأسست عام 1950</p>
+              <p className="font-extrabold text-xs sm:text-sm text-white">جامعة طنطا</p>
+              <p className="text-[10px] text-asu-gold-light mt-0.5 font-semibold">تأسست عام 1972</p>
               <div className="mt-2.5 pt-2.5 border-t border-white/15 w-full">
-                <span className="text-[10px] text-slate-300">كلية الدراسات العليا والبحوث البيئية • بحث أكاديمي محكم</span>
+                <span className="text-[10px] text-slate-300">كلية التربية النوعية • بحث أكاديمي محكم</span>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. قسم صورة "تنمية الوعي بقضايا البيئة" المخصص والمجهز بالكامل */}
+      {/* 2. لوحة الصدارة التراكمية للمتعلمين في مجموعتي الصدارة (G3 / G4) */}
+      {gamificationState?.type === 'leaderboard' && (
+        <section className="space-y-4">
+          <StudentLeaderboardCard data={gamificationState.leaderboard} />
+        </section>
+      )}
+
+      {/* 3. قسم معرض صور "تنمية مهارات إنتاج المتاحف الافتراضية" */}
       <section className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-right border-b border-slate-200/80 pb-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-asu-green-50 text-asu-green flex items-center justify-center border border-asu-green/20">
-              <Leaf className="w-5 h-5" />
+            <div className="w-9 h-9 rounded-xl bg-asu-navy-50 text-asu-navy flex items-center justify-center border border-asu-navy/20">
+              <Landmark className="w-5 h-5" />
             </div>
             <div>
               <h2 className="text-lg sm:text-xl font-black text-asu-navy">
-                تنمية الوعي بقضايا البيئة
+                تنمية مهارات إنتاج المتاحف الافتراضية
               </h2>
               <p className="text-xs text-slate-500">
-                المحتوى البصري والتوعوي المعتمد للبرنامج التدريبي
+                المحتوى البصري والتفاعلي المعتمد للبرنامج التدريبي
               </p>
             </div>
           </div>
           <Badge variant="gold" className="self-start sm:self-auto text-xs px-3 py-1">
-            جامعة عين شمس
+            جامعة طنطا
           </Badge>
         </div>
 

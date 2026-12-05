@@ -616,6 +616,8 @@ export function ModuleAdminManager({ initialModules }: ModuleAdminManagerProps) 
                             <img
                               src={slide.imageUrl}
                               alt={`معاينة شريحة ${sIdx + 1}`}
+                              loading="lazy"
+                              decoding="async"
                               className="w-10 h-10 rounded-lg object-cover border border-slate-300 shrink-0"
                             />
                           )}

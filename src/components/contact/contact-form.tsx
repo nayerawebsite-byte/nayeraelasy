@@ -142,7 +142,7 @@ export function ContactForm() {
           إرسال استفسار أو مراسلة رسمية
         </CardTitle>
         <p className="text-xs sm:text-sm text-slate-500 text-right leading-relaxed mt-1">
-          يتم تحويل رسالتكم مباشرة للجنة الأكاديمية والتقنية المشرفة بكلية الدراسات العليا والبحوث البيئية - جامعة عين شمس، مع إشعار بالرد.
+          يتم تحويل رسالتكم مباشرة للجنة الأكاديمية والتقنية المشرفة بكلية التربية النوعية - جامعة طنطا، مع إشعار بالرد.
         </p>
       </CardHeader>
 
@@ -311,7 +311,7 @@ export function ContactForm() {
                     type="text"
                     value={contactInfo}
                     onChange={(e) => setContactInfo(e.target.value)}
-                    placeholder="example@asu.edu.eg أو رقم الهاتف"
+                    placeholder="example@tu.edu.eg أو رقم الهاتف"
                     className="w-full pr-10 pl-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-asu-navy focus:border-transparent transition-all shadow-2xs"
                   />
                 </div>

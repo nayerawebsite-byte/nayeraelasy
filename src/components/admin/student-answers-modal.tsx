@@ -1,7 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
-import type { StudentAccount, QuestionWithAnswer, ModuleData } from '@/lib/types/database';
+import React, { useEffect, useState } from 'react';
+import type { StudentAccount, QuestionWithAnswer, ModuleData, StudentActivitySubmission } from '@/lib/types/database';
+import { getStudentFullDetailsAction, gradeStudentActivityAction } from '@/lib/actions/student.actions';
+import { getGroupMeta, resolveStudentGroup } from '@/lib/gamification';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -18,6 +20,7 @@ import {
   Award,
   Calendar,
   AlertCircle,
+  Save,
 } from 'lucide-react';
 
 interface StudentAnswersModalProps {
@@ -25,6 +28,7 @@ interface StudentAnswersModalProps {
   allQuestions: QuestionWithAnswer[];
   modules: ModuleData[];
   onClose: () => void;
+  onStudentUpdated?: (updated: StudentAccount) => void;
 }
 
 type QuestionFilter = 'all' | 'correct' | 'wrong' | 'unanswered';
@@ -53,6 +57,21 @@ function renderValueBadge(val: string) {
       <span className="inline-flex items-center text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-md">
         بشري
       </span>
+    );
+  }
+
+  if (/^https?:\/\//i.test(trimmed)) {
+    return (
+      <a
+        href={trimmed}
+        target="_blank"
+        rel="noopener noreferrer"
+        dir="ltr"
+        className="inline-flex items-center gap-1.5 font-bold text-sky-700 hover:text-sky-900 bg-sky-50 px-3 py-1 rounded-lg border border-sky-200 underline break-all"
+      >
+        <span>{trimmed}</span>
+        <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+      </a>
     );
   }
 
@@ -193,17 +212,156 @@ function ActivityReportViewer({ text }: { text?: string }) {
   );
 }
 
+function ActivityGradeBox({
+  studentId,
+  moduleId,
+  submission,
+  onStudentUpdated,
+}: {
+  studentId: string;
+  moduleId: string;
+  submission: StudentActivitySubmission;
+  onStudentUpdated?: (updated: StudentAccount) => void;
+}) {
+  const [score, setScore] = useState<string>(
+    submission.score !== null && submission.score !== undefined ? String(submission.score) : ''
+  );
+  const [feedback, setFeedback] = useState<string>(submission.feedback || '');
+  const [saving, setSaving] = useState(false);
+  const [savedOk, setSavedOk] = useState(false);
+
+  const handleSave = async () => {
+    const num = Number(score);
+    if (score.trim() === '' || Number.isNaN(num) || num < 0 || num > 100) {
+      alert('يرجى إدخال درجة بين 0 و 100');
+      return;
+    }
+    setSaving(true);
+    setSavedOk(false);
+    const res = await gradeStudentActivityAction(studentId, moduleId, num, feedback);
+    setSaving(false);
+    if (res.success && res.student) {
+      setSavedOk(true);
+      onStudentUpdated?.(res.student);
+      setTimeout(() => setSavedOk(false), 3000);
+    } else {
+      alert(res.error || 'فشل حفظ الدرجة');
+    }
+  };
+
+  return (
+    <div className="p-3.5 sm:p-4 rounded-2xl bg-asu-gold-50/70 border border-asu-gold/40 space-y-2.5">
+      <div className="flex items-center justify-between flex-wrap gap-2">
+        <span className="text-xs font-black text-asu-navy">
+          رصد درجة النشاط التطبيقي (من 0 إلى 100 نقطة)
+        </span>
+        {typeof submission.score === 'number' && (
+          <Badge variant="success" className="text-[11px] font-mono font-black">
+            الدرجة المعتمدة: {submission.score} / 100
+          </Badge>
+        )}
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+        <div className="sm:col-span-3 space-y-1">
+          <label className="block text-[10px] font-bold text-slate-600">الدرجة</label>
+          <input
+            type="number"
+            min={0}
+            max={100}
+            value={score}
+            onChange={(e) => setScore(e.target.value)}
+            placeholder="0 - 100"
+            className="w-full p-2 rounded-xl border border-slate-300 bg-white text-xs font-mono font-bold text-asu-navy"
+          />
+        </div>
+        <div className="sm:col-span-6 space-y-1">
+          <label className="block text-[10px] font-bold text-slate-600">ملاحظة (اختياري)</label>
+          <input
+            type="text"
+            value={feedback}
+            onChange={(e) => setFeedback(e.target.value)}
+            placeholder="ملاحظات الدكتور..."
+            className="w-full p-2 rounded-xl border border-slate-300 bg-white text-xs"
+          />
+        </div>
+        <div className="sm:col-span-3">
+          <Button
+            type="button"
+            variant="gold"
+            size="sm"
+            disabled={saving}
+            onClick={handleSave}
+            className="w-full gap-1.5 text-xs font-black"
+          >
+            <Save className="w-3.5 h-3.5" />
+            <span>{saving ? 'حفظ...' : 'اعتماد الدرجة'}</span>
+          </Button>
+        </div>
+      </div>
+
+      {savedOk && (
+        <p className="text-[11px] font-bold text-emerald-700">
+          ✓ تم اعتماد درجة النشاط وتحديث رصيد الطالب بنجاح.
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function StudentAnswersModal({
-  student,
+  student: initialStudent,
   allQuestions,
   modules,
   onClose,
+  onStudentUpdated,
 }: StudentAnswersModalProps) {
   // التبويب النشط
   const [activeTab, setActiveTab] = useState<string>('pre');
   const [filterStatus, setFilterStatus] = useState<QuestionFilter>('all');
+  const [loadedDetails, setLoadedDetails] = useState<StudentAccount | null>(null);
+  const [isLoadingDetails, setIsLoadingDetails] = useState(false);
 
-  if (!student) return null;
+  const studentId = initialStudent?.id || null;
+
+  useEffect(() => {
+    if (!studentId) return;
+    let cancelled = false;
+    const startTimer = setTimeout(() => {
+      if (!cancelled) setIsLoadingDetails(true);
+    }, 0);
+
+    getStudentFullDetailsAction(studentId)
+      .then((res) => {
+        if (cancelled) return;
+        if (res.success && res.student) {
+          setLoadedDetails(res.student);
+        }
+      })
+      .catch(() => {
+        // ignore and fallback to summary
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingDetails(false);
+      });
+
+    return () => {
+      cancelled = true;
+      clearTimeout(startTimer);
+    };
+  }, [studentId]);
+
+  if (!initialStudent) return null;
+
+  const student =
+    loadedDetails && loadedDetails.id === initialStudent.id ? loadedDetails : initialStudent;
+
+  const handleStudentUpdated = (updated: StudentAccount) => {
+    setLoadedDetails((prev) =>
+      prev && prev.id === updated.id ? { ...prev, ...updated } : updated
+    );
+    onStudentUpdated?.(updated);
+  };
 
   // تجهيز الموديولات الأربعة الافتراضية
   const defaultModules: ModuleData[] = [
@@ -289,6 +447,11 @@ export function StudentAnswersModal({
                 <span className="text-xs bg-white/15 px-2.5 py-0.5 rounded-full font-mono text-asu-gold-light border border-white/10">
                   {student.username}
                 </span>
+                {isLoadingDetails && (
+                  <span className="text-[10px] bg-white/15 text-asu-gold-light px-2.5 py-0.5 rounded-full animate-pulse">
+                    جاري تحميل الإجابات...
+                  </span>
+                )}
                 {student.isProfileCompleted ? (
                   <Badge variant="success" className="text-[10px] py-0 px-2 font-bold">مكتمل الملف</Badge>
                 ) : (
@@ -296,8 +459,19 @@ export function StudentAnswersModal({
                 )}
               </div>
               <p className="text-xs text-slate-300 mt-0.5">
-                سجل إجابات الاختبارات والأنشطة التطبيقية • هاتف: {student.phone || 'غير مسجل'}
+                سجل إجابات الاختبارات والأنشطة • هاتف: {student.phone || 'غير مسجل'} •{' '}
+                <span className="text-asu-gold-light font-bold">
+                  {getGroupMeta(resolveStudentGroup(student)).shortAdminLabel}
+                </span>
               </p>
+              <div className="flex flex-wrap items-center gap-2 mt-1.5 text-[11px]">
+                <span className="px-2 py-0.5 rounded-md bg-white/10 border border-white/15 font-mono">
+                  مقياس قبلي: {student.preScaleScore !== null && student.preScaleScore !== undefined ? `${student.preScaleScore}/45` : 'لم يؤدَ'}
+                </span>
+                <span className="px-2 py-0.5 rounded-md bg-white/10 border border-white/15 font-mono">
+                  مقياس بعدي: {student.postScaleScore !== null && student.postScaleScore !== undefined ? `${student.postScaleScore}/45` : 'لم يؤدَ'}
+                </span>
+              </div>
             </div>
           </div>
 
@@ -812,6 +986,47 @@ export function StudentAnswersModal({
                       })
                     )}
                   </div>
+
+                  {/* 2.5 أسئلة التقويم الذاتي المقالية للموديول إن وجدت */}
+                  {currentMod.selfAssessmentQuestions && currentMod.selfAssessmentQuestions.length > 0 && (
+                    <div className="space-y-3 pt-4 border-t border-slate-100">
+                      <div className="flex items-center justify-between">
+                        <h4 className="font-extrabold text-sm text-asu-navy flex items-center gap-2">
+                          <FileText className="w-4 h-4 text-asu-gold-dark" />
+                          <span>
+                            أسئلة التقويم الذاتي المقالية ({currentMod.selfAssessmentQuestions.length} أسئلة)
+                          </span>
+                        </h4>
+                      </div>
+                      <div className="space-y-2.5">
+                        {currentMod.selfAssessmentQuestions.map((sq, sIdx) => {
+                          const writtenAns = quiz?.writtenAnswers?.[sq.id]?.trim();
+                          return (
+                            <div
+                              key={sq.id}
+                              className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-2 text-xs"
+                            >
+                              <div className="flex items-start gap-2 font-bold text-slate-900">
+                                <span className="font-mono text-asu-navy shrink-0">
+                                  س{sIdx + 1}:
+                                </span>
+                                <span>{sq.question_text}</span>
+                              </div>
+                              {writtenAns ? (
+                                <div className="p-3 rounded-xl bg-white border border-slate-200/80 text-slate-800 leading-relaxed whitespace-pre-wrap font-medium">
+                                  {writtenAns}
+                                </div>
+                              ) : (
+                                <Badge variant="outline" className="text-[10px] text-slate-400">
+                                  لم يُجب الطالب بعد
+                                </Badge>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* 3. قسم النشاط التطبيقي المنسق باحترافية */}
@@ -846,8 +1061,8 @@ export function StudentAnswersModal({
                       {/* استعراض التقرير المنسق باحترافية */}
                       <ActivityReportViewer text={sub.answerText} />
 
-                      {/* زر وملف الـ PDF المرفق إن وجد */}
-                      {sub.fileUrl && (
+                      {/* زر وملف الـ PDF المرفق إن وجد (مع التحقق من أمان الرابط) */}
+                      {sub.fileUrl && /^(https?:\/\/|\/uploads\/)/i.test(sub.fileUrl) && (
                         <div className="p-4 rounded-2xl bg-rose-50/70 border border-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                           <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
@@ -879,6 +1094,13 @@ export function StudentAnswersModal({
                           تاريخ التسليم: {new Date(sub.submittedAt).toLocaleString('ar-EG')}
                         </span>
                       )}
+
+                      <ActivityGradeBox
+                        studentId={student.id}
+                        moduleId={currentMod.id}
+                        submission={sub}
+                        onStudentUpdated={handleStudentUpdated}
+                      />
                     </div>
                   ) : (
                     <p className="text-xs text-slate-400 italic py-2">
@@ -1147,7 +1369,7 @@ export function StudentAnswersModal({
                       <div className="space-y-3">
                         <ActivityReportViewer text={sub.answerText} />
 
-                        {sub.fileUrl && (
+                        {sub.fileUrl && /^(https?:\/\/|\/uploads\/)/i.test(sub.fileUrl) && (
                           <div className="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div className="flex items-center gap-2.5">
                               <div className="w-8 h-8 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
@@ -1174,6 +1396,13 @@ export function StudentAnswersModal({
                             تاريخ التسليم: {new Date(sub.submittedAt).toLocaleString('ar-EG')}
                           </span>
                         )}
+
+                        <ActivityGradeBox
+                          studentId={student.id}
+                          moduleId={m.id}
+                          submission={sub}
+                          onStudentUpdated={handleStudentUpdated}
+                        />
                       </div>
                     ) : (
                       <p className="text-xs text-slate-400 italic">
@@ -1191,7 +1420,7 @@ export function StudentAnswersModal({
         {/* 4. فوتر النافذة المنبثقة (ثابت) */}
         <div className="shrink-0 p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between">
           <span className="text-xs text-slate-500 hidden sm:inline-block">
-            منصة الوعي بقضايا البيئة للمرحلة الثانوية • لوحة المشرف الأكاديمي
+            منصة تنمية مهارات إنتاج المتاحف الافتراضية • لوحة المشرف الأكاديمي
           </span>
           <Button variant="outline" size="md" onClick={onClose} className="text-xs font-bold px-6">
             إغلاق النافذة

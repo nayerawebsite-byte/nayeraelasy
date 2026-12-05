@@ -2,7 +2,6 @@
 
 import React, { useState, useRef } from 'react';
 import type { ModuleSlide, ScaffoldingItem } from '@/lib/types/database';
-import { ModuleScaffoldingBox } from '@/components/modules/module-scaffolding-box';
 import {
   Maximize2,
   X,
@@ -10,6 +9,9 @@ import {
   ArrowRight,
   ArrowLeft,
   LayoutGrid,
+  ChevronDown,
+  ChevronUp,
+  Loader2,
 } from 'lucide-react';
 
 interface ModuleImageSliderProps {
@@ -20,16 +22,17 @@ interface ModuleImageSliderProps {
   children?: React.ReactNode;
   onProceedToActivity?: () => void;
   onSlidesCompleted?: () => void;
+  onSlideChange?: (currentIndex: number, totalSlides: number) => void;
 }
 
 export function ModuleImageSlider({
   images = [],
   slides = [],
   moduleTitle,
-  defaultScaffolding,
   children,
   onProceedToActivity,
   onSlidesCompleted,
+  onSlideChange,
 }: ModuleImageSliderProps) {
   const resolvedSlides: ModuleSlide[] = React.useMemo(() => {
     if (slides && slides.length > 0) {
@@ -39,15 +42,17 @@ export function ModuleImageSlider({
       return images.map((url, idx) => ({
         id: `slide-${idx + 1}`,
         imageUrl: url,
-        title: idx === 0 ? '0' : `الشريحة ${idx}`,
-        scaffolding: idx === 0 ? undefined : defaultScaffolding,
+        title: String(idx + 1),
       }));
     }
     return [];
-  }, [slides, images, defaultScaffolding]);
+  }, [slides, images]);
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [showThumbnails, setShowThumbnails] = useState(false);
+  const [loadedImageUrl, setLoadedImageUrl] = useState<string>('');
+  const mainImgRef = useRef<HTMLImageElement | null>(null);
 
   // مراجع للتمرير التلقائي لمركز الزر النشط في شريط الأرقام وشريط المعاينة
   const activeBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -79,6 +84,12 @@ export function ModuleImageSlider({
 
   const total = resolvedSlides.length;
 
+  React.useEffect(() => {
+    if (onSlideChange && total > 0) {
+      onSlideChange(currentIndex, total);
+    }
+  }, [currentIndex, total, onSlideChange]);
+
   const goToIndex = (newIdx: number) => {
     setCurrentIndex(newIdx);
     if (newIdx >= total - 1 && onSlidesCompleted) {
@@ -87,22 +98,23 @@ export function ModuleImageSlider({
   };
 
   const isAtLastSlide = total > 0 && currentIndex === total - 1;
+  const currentSlide = resolvedSlides[currentIndex] || resolvedSlides[0];
+  const currentImage = currentSlide?.imageUrl || '';
+  const isImageLoading = Boolean(currentImage) && loadedImageUrl !== currentImage;
+  const nextSlideImage =
+    currentIndex + 1 < total ? resolvedSlides[currentIndex + 1]?.imageUrl : null;
 
-  if (resolvedSlides.length === 0) {
+  // تحميل مسبق ذكي للشريحة التالية فقط لجعل التقليب فورياً دون إهدار الباقة
+  React.useEffect(() => {
+    if (!nextSlideImage || typeof window === 'undefined') return;
+    const preloader = new window.Image();
+    preloader.decoding = 'async';
+    preloader.src = nextSlideImage;
+  }, [nextSlideImage]);
+
+  if (resolvedSlides.length === 0 || !currentSlide) {
     return null;
   }
-
-  const currentSlide = resolvedSlides[currentIndex] || resolvedSlides[0];
-  const currentImage = currentSlide.imageUrl;
-  const currentScaffolding = currentSlide.scaffolding;
-
-  // أول صورة (شريحة الغلاف) لا تحتوي أبداً على المساعدة والدعامات
-  const isCoverSlide = currentIndex === 0 || currentSlide.id === 'slide-cover';
-
-  const hasScaffolding = !isCoverSlide && !!(
-    currentScaffolding &&
-    Object.values(currentScaffolding).some((v) => typeof v === 'string' && v.trim().length > 0)
-  );
 
   const handlePrev = () => {
     goToIndex(currentIndex === 0 ? total - 1 : currentIndex - 1);
@@ -148,11 +160,7 @@ export function ModuleImageSlider({
     touchEndX.current = null;
   };
 
-  const slideDisplayName = isCoverSlide
-    ? '0'
-    : currentSlide.title
-      ? currentSlide.title.replace(/^الشريحة\s*/, '')
-      : `${currentIndex}`;
+  const slideDisplayName = `الشريحة ${currentSlide.title ? currentSlide.title.replace(/^الشريحة\s*/, '') : currentIndex + 1}`;
 
   return (
     <div className="w-full space-y-6 text-right select-none">
@@ -167,13 +175,24 @@ export function ModuleImageSlider({
           onTouchEnd={handleTouchEnd}
         >
           <div className="relative w-full aspect-video flex items-center justify-center bg-slate-900 overflow-hidden">
+            {isImageLoading && (
+              <div className="absolute inset-0 z-10 flex items-center justify-center bg-slate-900/60 pointer-events-none">
+                <Loader2 className="w-8 h-8 text-asu-gold-light animate-spin" />
+              </div>
+            )}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
+              ref={mainImgRef}
               src={currentImage}
               alt={`${moduleTitle || 'شريحة المحتوى'} - ${slideDisplayName}`}
-              className="w-full h-full object-contain cursor-pointer transition-transform duration-300"
+              className={`w-full h-full object-contain cursor-pointer transition-opacity duration-200 ${
+                isImageLoading ? 'opacity-40' : 'opacity-100'
+              }`}
               onClick={() => setIsFullscreen(true)}
+              onLoad={() => setLoadedImageUrl(currentImage)}
+              onError={() => setLoadedImageUrl(currentImage)}
               loading="eager"
+              decoding="async"
             />
           </div>
 
@@ -229,10 +248,9 @@ export function ModuleImageSlider({
             ref={numbersContainerRef}
             className="flex items-center gap-1.5 overflow-x-auto py-1 px-1 scroll-smooth no-scrollbar max-w-[220px] sm:max-w-sm md:max-w-md lg:max-w-xl"
           >
-            {resolvedSlides.map((slide, idx) => {
+            {resolvedSlides.map((_slide, idx) => {
               const isActive = currentIndex === idx;
-              const isCover = idx === 0 && (slide.id.includes('cover') || idx === 0);
-              const label = isCover ? '0' : `${idx}`;
+              const label = String(idx + 1);
 
               return (
                 <button
@@ -277,75 +295,76 @@ export function ModuleImageSlider({
         </div>
       </div>
 
-      {/* ========================================================================= */}
-      {/* 3. صندوق المساعدة والدعامات (يظهر تحت الصورة فقط من الشريحة ١ وما بعدها)      */}
-      {/* ========================================================================= */}
-      {hasScaffolding && (
-        <div className="w-full transition-all duration-300 animate-in fade-in">
-          <ModuleScaffoldingBox
-            scaffolding={currentScaffolding}
-            className="w-full"
-            title={`المساعدة والدعامات – ${slideDisplayName}`}
-          />
-        </div>
-      )}
-
-      {/* زر خاص بشريحة الغلاف لبدء التعلم والانتقال للشريحة الأولى */}
-      {isCoverSlide && total > 1 && (
+      {/* زر بدء استعراض الشرائح في الشريحة الأولى */}
+      {currentIndex === 0 && total > 1 && (
         <div className="text-center pt-2">
           <button
             type="button"
             onClick={handleNext}
             className="inline-flex items-center gap-3 px-8 sm:px-12 py-4 rounded-2xl bg-gradient-to-r from-asu-navy to-[#1a2d6d] hover:from-[#132454] hover:to-asu-navy text-white font-black text-sm sm:text-base shadow-lg shadow-asu-navy/25 cursor-pointer transition-all hover:scale-[1.02] active:scale-[0.98]"
           >
-            <span>بدء دراسة محتوى الموديول (1)</span>
+            <span>بدء استعراض الشريحة التالية</span>
             <ArrowLeft className="w-5 h-5 mr-1" />
           </button>
         </div>
       )}
 
       {/* ========================================================================= */}
-      {/* 4. شريط الصور المصغرة السريع في الأسفل                                      */}
+      {/* 4. شريط الصور المصغرة الاختياري (مغلق افتراضياً لتقليل استهلاك الصور)      */}
       {/* ========================================================================= */}
       {total > 1 && (
         <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-2xs">
-          <div className="flex items-center gap-2 mb-2.5 text-xs font-black text-slate-700">
-            <LayoutGrid className="w-4 h-4 text-asu-gold-dark" />
-            <span>معاينة الصور ({total} صورة)</span>
-          </div>
-          <div
-            ref={thumbsContainerRef}
-            className="flex items-center gap-3 overflow-x-auto py-1 px-1 scroll-smooth no-scrollbar"
+          <button
+            type="button"
+            onClick={() => setShowThumbnails((prev) => !prev)}
+            className="w-full flex items-center justify-between text-xs font-black text-slate-700 hover:text-asu-navy cursor-pointer transition-colors"
           >
-            {resolvedSlides.map((slide, idx) => {
-              const isCover = idx === 0 && (slide.id.includes('cover') || idx === 0);
-              const label = isCover ? '0' : `${idx}`;
+            <span className="flex items-center gap-2">
+              <LayoutGrid className="w-4 h-4 text-asu-gold-dark" />
+              <span>معاينة الصور المصغرة ({total} صورة)</span>
+            </span>
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-bold text-[11px]">
+              <span>{showThumbnails ? 'إخفاء المعاينة' : 'عرض المعاينة'}</span>
+              {showThumbnails ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+            </span>
+          </button>
 
-              return (
-                <button
-                  key={idx}
-                  ref={currentIndex === idx ? activeThumbRef : null}
-                  type="button"
-                  onClick={() => goToIndex(idx)}
-                  className={`relative shrink-0 w-24 sm:w-28 aspect-video rounded-xl overflow-hidden border-2 transition-all cursor-pointer select-none active:scale-95 ${
-                    currentIndex === idx
-                      ? 'border-asu-gold shadow-md scale-105 ring-2 ring-asu-gold/40'
-                      : 'border-slate-200/90 opacity-75 hover:opacity-100 hover:border-slate-300'
-                  }`}
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={slide.imageUrl}
-                    alt={label}
-                    className="w-full h-full object-cover"
-                  />
-                  <span className="absolute bottom-1 right-1 bg-black/75 text-[9px] font-bold text-white px-1.5 py-0.5 rounded font-mono">
-                    {label}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+          {showThumbnails && (
+            <div
+              ref={thumbsContainerRef}
+              className="flex items-center gap-3 overflow-x-auto pt-3 pb-1 px-1 scroll-smooth no-scrollbar mt-2.5 border-t border-slate-100"
+            >
+              {resolvedSlides.map((slide, idx) => {
+                const label = String(idx + 1);
+
+                return (
+                  <button
+                    key={idx}
+                    ref={currentIndex === idx ? activeThumbRef : null}
+                    type="button"
+                    onClick={() => goToIndex(idx)}
+                    className={`relative shrink-0 w-24 sm:w-28 aspect-video rounded-xl overflow-hidden border-2 transition-all cursor-pointer select-none active:scale-95 ${
+                      currentIndex === idx
+                        ? 'border-asu-gold shadow-md scale-105 ring-2 ring-asu-gold/40'
+                        : 'border-slate-200/90 opacity-75 hover:opacity-100 hover:border-slate-300'
+                    }`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={slide.imageUrl}
+                      alt={label}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover"
+                    />
+                    <span className="absolute bottom-1 right-1 bg-black/75 text-[9px] font-bold text-white px-1.5 py-0.5 rounded font-mono">
+                      {label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 

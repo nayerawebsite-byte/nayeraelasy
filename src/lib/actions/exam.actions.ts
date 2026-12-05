@@ -1,58 +1,56 @@
 'use server';
 
 import fs from 'fs/promises';
-import path from 'path';
-import { revalidatePath } from 'next/cache';
-import { cookies } from 'next/headers';
-import type { ExamType, QuestionWithAnswer, QuestionType } from '@/lib/types/database';
-import { createClient } from '@/lib/supabase/server';
+import { revalidatePath, updateTag } from 'next/cache';
+import type { ExamType, Question, QuestionWithAnswer, QuestionType } from '@/lib/types/database';
+import { createServiceClient } from '@/lib/supabase/server';
 import { isLiveSupabaseConfigured } from '@/lib/supabase/config';
+import { assertAdmin, getVerifiedUserSession } from '@/lib/auth/session';
+import {
+  CACHE_TAGS,
+  getCachedModules,
+  getCachedQuestionsWithAnswers,
+  getExamQuestionsWithAnswersInternal,
+  getSafeStudentExamQuestions,
+  QUESTIONS_FILE_PATH,
+  recordExamResultInternal,
+} from '@/lib/server/data';
 
-import { assertAdmin } from '@/lib/auth/session';
-
-const QUESTIONS_FILE_PATH = path.join(process.cwd(), 'src', 'data', 'exam-questions.json');
-
-// 1. قراءة جميع الأسئلة من بنك الأسئلة الدائم
-export async function getAllQuestionsAction(): Promise<QuestionWithAnswer[]> {
-  try {
-    const data = await fs.readFile(QUESTIONS_FILE_PATH, 'utf-8');
-    const questions: QuestionWithAnswer[] = JSON.parse(data);
-    return questions.sort((a, b) => a.order_index - b.order_index);
-  } catch (err) {
-    console.error('Error reading exam-questions.json:', err);
-    return [];
-  }
-}
-
-// دالة مساعدة لحفظ بنك الأسئلة
-async function saveQuestionsList(questions: QuestionWithAnswer[]): Promise<boolean> {
+async function saveQuestionsLocally(questions: QuestionWithAnswer[]): Promise<boolean> {
+  if (isLiveSupabaseConfigured()) return true;
   try {
     await fs.writeFile(QUESTIONS_FILE_PATH, JSON.stringify(questions, null, 2), 'utf-8');
     return true;
   } catch (err) {
-    console.error('Error writing exam-questions.json:', err);
+    console.error('Error writing local exam-questions.json:', err);
     return false;
   }
 }
 
-// 2. جلب أسئلة اختبار معين (الاختبار القبلي والبعدي موحدان ويشتركان في نفس الأسئلة تماماً)
-export async function getExamQuestionsAction(examType?: ExamType): Promise<QuestionWithAnswer[]> {
-  const all = await getAllQuestionsAction();
-  if (!examType) return all;
-
-  // الربط التام: الاختبار القبلي والبعدي متطابقان تماماً ويستخدمان نفس بنك الأسئلة الموحد
-  if (examType === 'pre_test' || examType === 'post_test') {
-    return all
-      .filter((q) => q.exam_type === 'pre_test' || q.exam_type === 'post_test')
-      .sort((a, b) => a.order_index - b.order_index);
-  }
-
-  return all
-    .filter((q) => q.exam_type === examType)
-    .sort((a, b) => a.order_index - b.order_index);
+// 1. قراءة جميع الأسئلة بالإجابات النموذجية — محصورة بالمشرف الأكاديمي فقط!
+export async function getAllQuestionsAction(): Promise<QuestionWithAnswer[]> {
+  await assertAdmin();
+  return getCachedQuestionsWithAnswers();
 }
 
-// 3. إضافة سؤال جديد لبنك الأسئلة
+// 2. جلب أسئلة اختبار معين للطلاب (بدون عمود الإجابة الصحيحة correct_option_index نهائياً)
+export async function getExamQuestionsAction(examType?: ExamType): Promise<Question[]> {
+  if (examType) {
+    return getSafeStudentExamQuestions(examType);
+  }
+  const all = await getCachedQuestionsWithAnswers();
+  return all.map((q) => ({
+    id: q.id,
+    exam_type: q.exam_type,
+    question_type: q.question_type,
+    question_text: q.question_text,
+    options: q.options,
+    order_index: q.order_index,
+    created_at: q.created_at,
+  }));
+}
+
+// 3. إضافة سؤال جديد لبنك الأسئلة (تُحفظ مباشرة في Supabase مع تحديث الكاش)
 export async function createExamQuestionAction(data: {
   exam_type: ExamType;
   question_type?: QuestionType;
@@ -85,16 +83,20 @@ export async function createExamQuestionAction(data: {
     const effectiveExamType: ExamType =
       data.exam_type === 'post_test' ? 'pre_test' : data.exam_type;
 
-    const allQuestions = await getAllQuestionsAction();
+    const allQuestions = await getCachedQuestionsWithAnswers();
     const sameTypeQuestions = allQuestions.filter((q) =>
       effectiveExamType === 'pre_test'
         ? q.exam_type === 'pre_test' || q.exam_type === 'post_test'
         : q.exam_type === effectiveExamType
     );
     const nextOrder =
-      data.order_index || (sameTypeQuestions.length > 0 ? Math.max(...sameTypeQuestions.map((q) => q.order_index)) + 1 : 1);
+      data.order_index ||
+      (sameTypeQuestions.length > 0
+        ? Math.max(...sameTypeQuestions.map((q) => q.order_index)) + 1
+        : 1);
 
-    const questionType: QuestionType = data.question_type || (cleanOptions.length === 2 ? 'true_false' : 'multiple_choice');
+    const questionType: QuestionType =
+      data.question_type || (cleanOptions.length === 2 ? 'true_false' : 'multiple_choice');
 
     const prefix = effectiveExamType.startsWith('module_')
       ? effectiveExamType.replace('module_', 'mod-')
@@ -111,21 +113,44 @@ export async function createExamQuestionAction(data: {
       created_at: new Date().toISOString(),
     };
 
-    allQuestions.push(newQuestion);
-    await saveQuestionsList(allQuestions);
+    if (isLiveSupabaseConfigured()) {
+      const supabase = createServiceClient();
+      const { error } = await supabase.from('questions').insert({
+        id: newQuestion.id,
+        exam_type: newQuestion.exam_type,
+        question_type: newQuestion.question_type,
+        question_text: newQuestion.question_text,
+        options: newQuestion.options,
+        correct_option_index: newQuestion.correct_option_index,
+        order_index: newQuestion.order_index,
+        created_at: newQuestion.created_at,
+      });
 
+      if (error) {
+        console.error('Supabase createExamQuestion error:', error.message);
+        return { success: false, error: 'تعذر حفظ السؤال في قاعدة البيانات' };
+      }
+    } else {
+      const saved = await saveQuestionsLocally([...allQuestions, newQuestion]);
+      if (!saved) {
+        return { success: false, error: 'تعذر حفظ السؤال محلياً' };
+      }
+    }
+
+    updateTag(CACHE_TAGS.QUESTIONS);
     revalidatePath('/pre-test');
     revalidatePath('/post-test');
     revalidatePath('/modules');
     revalidatePath('/admin/dashboard');
 
     return { success: true, question: newQuestion };
-  } catch {
-    return { success: false, error: 'حدث خطأ أثناء إضافة السؤال' };
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'حدث خطأ أثناء إضافة السؤال';
+    return { success: false, error: message };
   }
 }
 
-// 4. تعديل سؤال موجود
+// 4. تعديل سؤال موجود (تُحفظ مباشرة في Supabase مع تحديث الكاش)
 export async function updateExamQuestionAction(
   id: string,
   data: Partial<QuestionWithAnswer>
@@ -133,27 +158,57 @@ export async function updateExamQuestionAction(
   try {
     await assertAdmin();
 
-    const allQuestions = await getAllQuestionsAction();
+    const allQuestions = await getCachedQuestionsWithAnswers();
     const idx = allQuestions.findIndex((q) => q.id === id);
 
     if (idx === -1) {
       return { success: false, error: 'لم يتم العثور على السؤال' };
     }
 
-    allQuestions[idx] = {
+    const updatedQuestion: QuestionWithAnswer = {
       ...allQuestions[idx],
       ...data,
+      id,
       question_text: data.question_text ? data.question_text.trim() : allQuestions[idx].question_text,
-      options: data.options ? data.options.map((o) => o.trim()).filter(Boolean) : allQuestions[idx].options,
+      options: data.options
+        ? data.options.map((o) => o.trim()).filter(Boolean)
+        : allQuestions[idx].options,
     };
 
-    await saveQuestionsList(allQuestions);
+    if (isLiveSupabaseConfigured()) {
+      const supabase = createServiceClient();
+      const { error } = await supabase
+        .from('questions')
+        .update({
+          exam_type: updatedQuestion.exam_type,
+          question_type: updatedQuestion.question_type || 'multiple_choice',
+          question_text: updatedQuestion.question_text,
+          options: updatedQuestion.options,
+          correct_option_index: updatedQuestion.correct_option_index,
+          order_index: updatedQuestion.order_index,
+        })
+        .eq('id', id);
 
+      if (error) {
+        console.error('Supabase updateExamQuestion error:', error.message);
+        return { success: false, error: 'تعذر تحديث السؤال في قاعدة البيانات' };
+      }
+    } else {
+      const nextList = [...allQuestions];
+      nextList[idx] = updatedQuestion;
+      const saved = await saveQuestionsLocally(nextList);
+      if (!saved) {
+        return { success: false, error: 'تعذر حفظ تعديل السؤال محلياً' };
+      }
+    }
+
+    updateTag(CACHE_TAGS.QUESTIONS);
     revalidatePath('/pre-test');
     revalidatePath('/post-test');
+    revalidatePath('/modules');
     revalidatePath('/admin/dashboard');
 
-    return { success: true, question: allQuestions[idx] };
+    return { success: true, question: updatedQuestion };
   } catch (err: unknown) {
     console.error('Error updating question:', err);
     const message = err instanceof Error ? err.message : 'حدث خطأ أثناء تعديل السؤال';
@@ -161,22 +216,33 @@ export async function updateExamQuestionAction(
   }
 }
 
-// 5. حذف سؤال
-export async function deleteExamQuestionAction(id: string): Promise<{ success: boolean; error?: string }> {
+// 5. حذف سؤال (يحذف مباشرة من Supabase مع تحديث الكاش)
+export async function deleteExamQuestionAction(
+  id: string
+): Promise<{ success: boolean; error?: string }> {
   try {
     await assertAdmin();
 
-    const allQuestions = await getAllQuestionsAction();
-    const filtered = allQuestions.filter((q) => q.id !== id);
-
-    if (filtered.length === allQuestions.length) {
-      return { success: false, error: 'لم يتم العثور على السؤال لحذفه' };
+    if (isLiveSupabaseConfigured()) {
+      const supabase = createServiceClient();
+      const { error } = await supabase.from('questions').delete().eq('id', id);
+      if (error) {
+        console.error('Supabase deleteExamQuestion error:', error.message);
+        return { success: false, error: 'تعذر حذف السؤال من قاعدة البيانات' };
+      }
+    } else {
+      const allQuestions = await getCachedQuestionsWithAnswers();
+      const filtered = allQuestions.filter((q) => q.id !== id);
+      if (filtered.length === allQuestions.length) {
+        return { success: false, error: 'لم يتم العثور على السؤال لحذفه' };
+      }
+      await saveQuestionsLocally(filtered);
     }
 
-    await saveQuestionsList(filtered);
-
+    updateTag(CACHE_TAGS.QUESTIONS);
     revalidatePath('/pre-test');
     revalidatePath('/post-test');
+    revalidatePath('/modules');
     revalidatePath('/admin/dashboard');
 
     return { success: true };
@@ -187,7 +253,7 @@ export async function deleteExamQuestionAction(id: string): Promise<{ success: b
   }
 }
 
-// 6. تسليم وتصحيح الاختبار ديناميكياً وحفظ إجابات الطالب
+// 6. تسليم وتصحيح الاختبار ديناميكياً وحفظ إجابات الطالب باستعلام تحديث جزئي واحد
 export interface SubmitExamResult {
   success: boolean;
   score?: number;
@@ -197,52 +263,47 @@ export interface SubmitExamResult {
 
 export async function submitExamAction(
   examType: ExamType,
-  answers: Record<string, number>
+  answers: Record<string, number>,
+  writtenAnswers?: Record<string, string>
 ): Promise<SubmitExamResult> {
-  const cookieStore = await cookies();
-  const devDemoCookie = cookieStore.get('dev_demo_user');
-  let currentUserId: string | null = null;
-  let username: string | null = null;
-
-  if (devDemoCookie?.value) {
-    try {
-      const parsed = JSON.parse(devDemoCookie.value);
-      currentUserId = parsed.id;
-      username = parsed.student_id;
-    } catch {}
-  }
-
-  const isLive = isLiveSupabaseConfigured();
-
-  if (isLive) {
-    try {
-      const supabase = await createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
-      if (user) {
-        currentUserId = user.id;
-      }
-    } catch {}
-  }
-
-  if (!currentUserId && !username) {
+  const session = await getVerifiedUserSession();
+  if (!session) {
     return { success: false, error: 'يجب تسجيل الدخول أولاً لتسليم الاختبار' };
   }
 
-  const studentIdentifier = currentUserId || username!;
-
-  // 1. جلب أسئلة الاختبار الحالية من بنك الأسئلة المعتمد
-  const questions = await getExamQuestionsAction(examType);
+  // 1. جلب أسئلة الاختبار مع مفتاح التصحيح من الكاش الداخلي على الخادم فقط
+  const questions = await getExamQuestionsWithAnswersInternal(examType);
   const totalQuestions = questions.length;
 
-  if (totalQuestions === 0) {
+  let selfAssessmentCount = 0;
+  let completedModuleId: string | undefined;
+
+  if (examType.startsWith('module_')) {
+    const modId = examType.replace('module_', '');
+    completedModuleId = modId;
+    const modules = await getCachedModules();
+    const targetMod = modules.find((m) => m.id === modId);
+    const selfQs = targetMod?.selfAssessmentQuestions || [];
+    selfAssessmentCount = selfQs.length;
+
+    if (selfQs.length > 0) {
+      const missingWritten = selfQs.filter(
+        (sq) => !(writtenAnswers?.[sq.id] || '').trim()
+      ).length;
+      if (missingWritten > 0) {
+        return {
+          success: false,
+          error: `لا يمكن تسليم التقويم: يرجى الإجابة على جميع أسئلة التقويم الذاتي المقالية أولاً (متبقي ${missingWritten} سؤال).`,
+        };
+      }
+    }
+  }
+
+  if (totalQuestions === 0 && selfAssessmentCount === 0) {
     return { success: false, error: 'لا توجد أسئلة متوفرة في هذا الاختبار حالياً' };
   }
 
-  // التحقق الصارم من الإجابة على جميع الأسئلة بدون أي تجاوز
-  const unansweredCount = questions.filter((q) => answers[q.id] === undefined).length;
+  const unansweredCount = questions.filter((q) => answers?.[q.id] === undefined).length;
   if (unansweredCount > 0) {
     return {
       success: false,
@@ -250,81 +311,60 @@ export async function submitExamAction(
     };
   }
 
+  // تصحيح آمن على الخادم وتنقية خريطة الإجابات لتشمل أسئلة هذا الاختبار فقط
   let calculatedScore = 0;
+  const sanitizedAnswers: Record<string, number> = {};
   questions.forEach((q) => {
-    const studentSelected = answers[q.id];
-    if (studentSelected !== undefined && studentSelected === q.correct_option_index) {
-      calculatedScore += 1;
+    const selected = Number(answers[q.id]);
+    if (Number.isInteger(selected) && selected >= 0 && selected < q.options.length) {
+      sanitizedAnswers[q.id] = selected;
+      if (selected === q.correct_option_index) {
+        calculatedScore += 1;
+      }
     }
   });
 
-  // 2. تخزين النتيجة مع خريطة الإجابات الكاملة في سجل الطلاب students.json
-  const { recordExamResultAction, recordModuleCompletionAction } = await import('@/lib/actions/student.actions');
-  await recordExamResultAction(studentIdentifier, examType, calculatedScore, totalQuestions, answers);
-
-  // إذا كان اختبار موديول، يُسجل إتمام الموديول للتقدم الأكاديمي فقط إذا حقق الطالب 7 درجات على الأقل
-  if (examType.startsWith('module_')) {
-    const modId = examType.replace('module_', '');
-    const MODULE_PASSING_SCORE = 7;
-    if (calculatedScore >= MODULE_PASSING_SCORE) {
-      await recordModuleCompletionAction(studentIdentifier, modId);
+  // تنظيف الإجابات المقالية بحد أقصى منطقي لكل سؤال
+  let sanitizedWritten: Record<string, string> | undefined;
+  if (writtenAnswers && Object.keys(writtenAnswers).length > 0) {
+    sanitizedWritten = {};
+    for (const [k, v] of Object.entries(writtenAnswers)) {
+      if (typeof v === 'string') {
+        sanitizedWritten[k] = v.trim().slice(0, 5000);
+      }
     }
   }
 
-  // 3. تخزين في Supabase إذا كانت متصلة
-  if (isLive && currentUserId) {
-    try {
-      const supabase = await createClient();
-      await supabase.from('exam_submissions').insert({
-        student_id: currentUserId,
-        exam_type: examType,
-        score: calculatedScore,
-        total_questions: totalQuestions,
-        answers,
-      });
+  // للأدمن (معاينة فقط) لا نكتب في جدول الطلاب
+  if (session.role === 'admin') {
+    return {
+      success: true,
+      score: calculatedScore,
+      total: totalQuestions,
+    };
+  }
 
-      if (examType === 'pre_test') {
-        await supabase.from('student_progress').upsert(
-          {
-            student_id: currentUserId,
-            pre_test_completed: true,
-            updated_at: new Date().toISOString(),
-          },
-          { onConflict: 'student_id' }
-        );
-      } else if (examType === 'post_test') {
-        await supabase.from('student_progress').upsert(
-          {
-            student_id: currentUserId,
-            post_test_completed: true,
-            updated_at: new Date().toISOString(),
-          },
-          { onConflict: 'student_id' }
-        );
-      } else if (examType.startsWith('module_')) {
-        const modId = examType.replace('module_', '');
-        const { getModulesListAction } = await import('@/lib/actions/module.actions');
-        const modules = await getModulesListAction();
-        const modIdx = modules.findIndex((m) => m.id === modId);
-        if (modIdx !== -1) {
-          await supabase.from('student_progress').upsert(
-            {
-              student_id: currentUserId,
-              current_module_index: modIdx + 1,
-              updated_at: new Date().toISOString(),
-            },
-            { onConflict: 'student_id' }
-          );
-        }
-      }
-    } catch (err) {
-      console.error('Supabase exam record error:', err);
-    }
+  // 2. حفظ النتيجة وإتمام الموديول (إن كان تقويم موديول) في عملية تحديث جزئية واحدة فقط
+  const saveRes = await recordExamResultInternal(
+    session.id,
+    session.student_id,
+    examType,
+    calculatedScore,
+    totalQuestions,
+    sanitizedAnswers,
+    sanitizedWritten,
+    completedModuleId ? { alsoCompleteModuleId: completedModuleId } : undefined
+  );
+
+  if (!saveRes.success) {
+    return { success: false, error: saveRes.error || 'تعذر حفظ نتيجة الاختبار' };
   }
 
   revalidatePath('/');
   revalidatePath('/pre-test');
+  revalidatePath('/pre-scale');
   revalidatePath('/post-test');
+  revalidatePath('/post-scale');
   revalidatePath('/modules');
   revalidatePath('/admin/dashboard');
 

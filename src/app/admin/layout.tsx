@@ -1,53 +1,19 @@
-import { createClient } from '@/lib/supabase/server';
-import { isLiveSupabaseConfigured } from '@/lib/supabase/config';
 import { redirect } from 'next/navigation';
-import { cookies } from 'next/headers';
-import type { UserProfile } from '@/lib/types/database';
+import { getVerifiedSessionCached } from '@/lib/server/data';
 
 export default async function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const cookieStore = await cookies();
-  const devDemoCookie = cookieStore.get('dev_demo_user');
-  let userProfile: UserProfile | null = null;
+  const session = await getVerifiedSessionCached();
 
-  if (devDemoCookie?.value) {
-    try {
-      userProfile = JSON.parse(devDemoCookie.value);
-    } catch {
-      // ignore
-    }
-  }
-
-  if (!userProfile && isLiveSupabaseConfigured()) {
-    try {
-      const supabase = await createClient();
-      const {
-        data: { user: authUser },
-      } = await supabase.auth.getUser();
-
-      if (authUser) {
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('*')
-          .eq('id', authUser.id)
-          .single();
-
-        userProfile = profile;
-      }
-    } catch {
-      // ignore
-    }
-  }
-
-  if (!userProfile) {
+  if (!session) {
     redirect('/login');
   }
 
-  // جدار حماية صارم: خاص فقط بحسابات المسؤول (Admin Guard)
-  if (userProfile.role !== 'admin') {
+  // جدار حماية صارم بالتحقق الرقمي: خاص فقط بحسابات المسؤول
+  if (session.role !== 'admin') {
     redirect('/');
   }
 

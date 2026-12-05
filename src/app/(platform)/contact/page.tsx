@@ -4,8 +4,8 @@ import { Sparkles } from 'lucide-react';
 import { ASU_LOGO_URL } from '@/lib/constants/branding';
 
 export const metadata = {
-  title: 'تواصل معنا والدعم الفني | منصة الوعي بقضايا البيئة للمرحلة الثانوية • جامعة عين شمس',
-  description: 'قنوات التواصل المعتمدة مع فريق الإشراف الأكاديمي والدعم الفني لمنصة الوعي بقضايا البيئة للمرحلة الثانوية بكلية الدراسات العليا والبحوث البيئية جامعة عين شمس.',
+  title: 'تواصل معنا والدعم الفني | منصة تنمية مهارات إنتاج المتاحف الافتراضية • جامعة طنطا',
+  description: 'قنوات التواصل المعتمدة مع فريق الإشراف الأكاديمي والدعم الفني لمنصة تنمية مهارات إنتاج المتاحف الافتراضية بكلية التربية النوعية جامعة طنطا.',
 };
 
 export default function ContactUsPage() {
@@ -22,11 +22,8 @@ export default function ContactUsPage() {
             <div className="flex flex-wrap items-center gap-2">
               <Badge className="bg-asu-gold/20 text-asu-gold-light border border-asu-gold/40 text-[11px] sm:text-xs px-3 py-1 font-bold">
                 <Sparkles className="w-3.5 h-3.5 ml-1.5 inline text-asu-gold-light" />
-                جامعة عين شمس • كلية الدراسات العليا والبحوث البيئية
+                جامعة طنطا • كلية التربية النوعية
               </Badge>
-              <span className="text-[11px] text-slate-300 font-medium">
-                قسم المناهج وطرق التدريس
-              </span>
             </div>
 
             <h1 className="text-2xl sm:text-3xl md:text-5xl font-black tracking-tight leading-tight text-white">
@@ -34,7 +31,7 @@ export default function ContactUsPage() {
             </h1>
 
             <p className="text-slate-200 text-xs sm:text-sm md:text-base leading-relaxed max-w-2xl font-normal">
-              يسعدنا في منصة الوعي بقضايا البيئة للمرحلة الثانوية استقبال استفسارات وملاحظات الطلاب والباحثين وأعضاء هيئة التدريس،
+              يسعدنا في منصة تنمية مهارات إنتاج المتاحف الافتراضية استقبال استفسارات وملاحظات الطلاب والباحثين وأعضاء هيئة التدريس،
               لتوفير الدعم الأكاديمي والتقني المتميز وفق أعلى معايير الجودة التعليمية.
             </p>
 
@@ -54,12 +51,12 @@ export default function ContactUsPage() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={ASU_LOGO_URL}
-                  alt="شعار جامعة عين شمس"
+                  alt="شعار جامعة طنطا"
                   className="w-full h-full object-contain"
                 />
               </div>
-              <p className="font-extrabold text-xs sm:text-sm text-white">جامعة عين شمس</p>
-              <p className="text-[11px] text-asu-gold-light mt-0.5 font-bold">كلية الدراسات العليا والبحوث البيئية</p>
+              <p className="font-extrabold text-xs sm:text-sm text-white">جامعة طنطا</p>
+              <p className="text-[11px] text-asu-gold-light mt-0.5 font-bold">كلية التربية النوعية</p>
               <div className="mt-2.5 pt-2.5 border-t border-white/15 w-full">
                 <span className="text-[10px] text-slate-200">الإشراف والمتابعة البحثية المستمرة</span>
               </div>

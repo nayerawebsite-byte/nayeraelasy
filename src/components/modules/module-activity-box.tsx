@@ -17,28 +17,25 @@ import {
   ArrowLeft,
   Table as TableIcon,
   HelpCircle,
-  Compass,
+  ExternalLink,
   Check,
+  Clock,
+  Award,
+  FileCheck2,
 } from 'lucide-react';
 import type { ModuleActivity, StudentActivitySubmission } from '@/lib/types/database';
 
-interface ActivityTableRow {
+interface MuseumComparisonRow {
   id: number;
-  component: string;
-  type: 'طبيعي' | 'بشري';
+  criterion: string;
+  traditional: string;
+  virtual: string;
 }
 
-interface MitigationAdaptationItem {
+interface ActivityQuestionItem {
   id: number;
-  measure: string;
-  type: 'تكيف' | 'تخفيف' | '';
-}
-
-interface NeighborhoodMeasureRow {
-  id: number;
-  measure: string;
-  location: string;
-  reason: string;
+  question: string;
+  answer: string;
 }
 
 interface ModuleActivityBoxProps {
@@ -52,6 +49,191 @@ interface ModuleActivityBoxProps {
   onActivityCompleted?: () => void;
   onProceedToQuiz?: () => void;
   onBackToSlides?: () => void;
+}
+
+const COMPARISON_ROW_REGEX =
+  /^\d+\.\s*(.+?)\s*—\s*المتحف التقليدي:\s*(.+?)\s*\|\s*المتحف الافتراضي:\s*(.+)$/;
+
+function SubmittedActivitySummary({ text }: { text?: string }) {
+  if (!text || !text.trim()) {
+    return (
+      <div className="p-6 text-center text-xs text-slate-500 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+        تم تسليم النشاط بنجاح.
+      </div>
+    );
+  }
+
+  const lines = text
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  const sections: { title: string; items: string[] }[] = [];
+  let current: { title: string; items: string[] } | null = null;
+
+  for (const line of lines) {
+    if (line.startsWith('===') && line.endsWith('===')) {
+      continue;
+    }
+    if (line.startsWith('---') && line.endsWith('---')) {
+      const cleanTitle = line.replace(/^-+\s*/, '').replace(/\s*-+$/, '').trim();
+      current = { title: cleanTitle, items: [] };
+      sections.push(current);
+      continue;
+    }
+    if (!current) {
+      current = { title: 'إجابات الأنشطة التطبيقية', items: [] };
+      sections.push(current);
+    }
+    current.items.push(line);
+  }
+
+  return (
+    <div className="space-y-4">
+      {sections.map((sec, sIdx) => {
+        const compRows = sec.items
+          .map((item) => item.match(COMPARISON_ROW_REGEX))
+          .filter((m): m is RegExpMatchArray => m !== null);
+        const isComparisonTable =
+          compRows.length > 0 && compRows.length === sec.items.length;
+
+        return (
+          <div
+            key={sIdx}
+            className="rounded-2xl border border-slate-200/90 bg-white shadow-2xs overflow-hidden"
+          >
+            <div className="px-4 py-3 sm:px-5 bg-gradient-to-r from-slate-50 via-white to-asu-gold-50/30 border-b border-slate-100 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <span className="w-7 h-7 rounded-xl bg-asu-navy text-asu-gold text-xs font-black flex items-center justify-center shrink-0 font-mono shadow-2xs">
+                  {sIdx + 1}
+                </span>
+                <h4 className="text-xs sm:text-sm font-black text-asu-navy">
+                  {sec.title}
+                </h4>
+              </div>
+              <Badge
+                variant="success"
+                className="text-[10px] font-bold gap-1 shrink-0"
+              >
+                <CheckCircle2 className="w-3 h-3" />
+                <span>تم الحل</span>
+              </Badge>
+            </div>
+
+            <div className="p-4 sm:p-5">
+              {isComparisonTable ? (
+                <div className="overflow-x-auto rounded-xl border border-slate-200">
+                  <table className="w-full text-right text-xs sm:text-sm min-w-[520px]">
+                    <thead>
+                      <tr className="bg-asu-navy text-white text-xs font-black">
+                        <th className="p-2.5 w-10 text-center">م</th>
+                        <th className="p-2.5 w-40">وجه المقارنة</th>
+                        <th className="p-2.5">المتحف التقليدي</th>
+                        <th className="p-2.5">المتحف الافتراضي</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {compRows.map((m, rIdx) => (
+                        <tr
+                          key={rIdx}
+                          className={rIdx % 2 === 0 ? 'bg-white' : 'bg-slate-50/60'}
+                        >
+                          <td className="p-2.5 text-center font-mono font-bold text-slate-500">
+                            {rIdx + 1}
+                          </td>
+                          <td className="p-2.5 font-extrabold text-asu-navy">
+                            {m[1].trim()}
+                          </td>
+                          <td className="p-2.5 text-slate-800 font-medium leading-relaxed">
+                            {m[2].trim()}
+                          </td>
+                          <td className="p-2.5 text-slate-800 font-medium leading-relaxed">
+                            {m[3].trim()}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  {sec.items.map((item, iIdx) => {
+                    if (item.includes('|')) {
+                      const parts = item.split('|').map((p) => p.trim());
+                      return (
+                        <div
+                          key={iIdx}
+                          className="p-3 rounded-xl bg-slate-50/80 border border-slate-200/70 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm"
+                        >
+                          <span className="font-bold text-slate-800">
+                            {parts[0].replace(/^\d+[\.\)]\s*/, '')}
+                          </span>
+                          {parts[1] && (
+                            <span className="font-semibold text-asu-navy bg-white px-2.5 py-1 rounded-lg border border-slate-200/80">
+                              {parts[1]}
+                            </span>
+                          )}
+                        </div>
+                      );
+                    }
+
+                    const colonIndex = item.indexOf(':');
+                    if (colonIndex > 0) {
+                      const rawLabel = item.substring(0, colonIndex).trim();
+                      const cleanLabel = rawLabel
+                        .replace(/^\d+[\.\)]\s*/, '')
+                        .replace(/^[-*•]\s*/, '')
+                        .trim();
+                      const val = item.substring(colonIndex + 1).trim();
+
+                      return (
+                        <div
+                          key={iIdx}
+                          className="p-3 sm:p-3.5 rounded-xl bg-slate-50/70 border border-slate-200/70 space-y-1.5"
+                        >
+                          <div className="flex items-center gap-2 text-xs font-extrabold text-asu-navy">
+                            <span className="w-5 h-5 rounded-md bg-asu-navy/10 text-asu-navy text-[10px] font-mono font-black flex items-center justify-center shrink-0">
+                              {iIdx + 1}
+                            </span>
+                            <span>{cleanLabel}</span>
+                          </div>
+                          <div className="p-2.5 rounded-lg bg-white border border-slate-200/80 text-xs sm:text-sm text-slate-800 leading-relaxed font-medium">
+                            {/^https?:\/\//i.test(val) ? (
+                              <a
+                                href={val}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                dir="ltr"
+                                className="inline-flex items-center gap-1.5 text-sky-700 hover:text-sky-900 underline font-bold break-all"
+                              >
+                                <span>{val}</span>
+                                <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                              </a>
+                            ) : (
+                              val || '—'
+                            )}
+                          </div>
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <div
+                        key={iIdx}
+                        className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 text-xs sm:text-sm text-slate-800 leading-relaxed font-medium"
+                      >
+                        {item}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
 export function ModuleActivityBox({
@@ -81,143 +263,158 @@ export function ModuleActivityBox({
   const [activeActivityIndex, setActiveActivityIndex] = useState(0);
 
   // =========================================================================
-  // إجابات الموديول الأول (مكونات البيئة والعلاقات المكانية)
+  // إجابات الموديول الأول (مدخل إلى المتاحف الافتراضية)
   // =========================================================================
-  // النشاط 1: جدول مكونات البيئة (6 صفوف: 3 طبيعي و 3 بشري)
-  const [m1Act1Rows, setM1Act1Rows] = useState<ActivityTableRow[]>([
-    { id: 1, component: '', type: 'طبيعي' },
-    { id: 2, component: '', type: 'طبيعي' },
-    { id: 3, component: '', type: 'طبيعي' },
-    { id: 4, component: '', type: 'بشري' },
-    { id: 5, component: '', type: 'بشري' },
-    { id: 6, component: '', type: 'بشري' },
-  ]);
-  const [m1Act1Notes, setM1Act1Notes] = useState('');
-
-  // النشاط 2: أين تتركز المشكلة البيئية؟
-  const [m1Act2Place, setM1Act2Place] = useState('');
-  const [m1Act2Reason, setM1Act2Reason] = useState('');
-
-  // النشاط 3: اختر الموقع الأنسب لإنشاء حديقة عامة
-  const [m1Act3Location, setM1Act3Location] = useState('');
-  const [m1Act3Reason1, setM1Act3Reason1] = useState('');
-  const [m1Act3Reason2, setM1Act3Reason2] = useState('');
-
-  // =========================================================================
-  // إجابات الموديول الثاني (التلوث البيئي ومصادره وتوزيعه المكاني)
-  // =========================================================================
-  // النشاط 1: تتبع مسار التلوث
-  const [m2Act1Source, setM2Act1Source] = useState('');
-  const [m2Act1Pathway, setM2Act1Pathway] = useState('');
-  const [m2Act1AffectedArea, setM2Act1AffectedArea] = useState('');
-
-  // النشاط 2: قارن مستويات التلوث (جدول المنطقتين أ و ب + الأعلى تلوثاً + سببين)
-  const [m2Act2CompSourcesA, setM2Act2CompSourcesA] = useState('');
-  const [m2Act2CompSourcesB, setM2Act2CompSourcesB] = useState('');
-  const [m2Act2CompLandUseA, setM2Act2CompLandUseA] = useState('');
-  const [m2Act2CompLandUseB, setM2Act2CompLandUseB] = useState('');
-  const [m2Act2CompHumanActA, setM2Act2CompHumanActA] = useState('');
-  const [m2Act2CompHumanActB, setM2Act2CompHumanActB] = useState('');
-  const [m2Act2CompPollutionLevelA, setM2Act2CompPollutionLevelA] = useState('');
-  const [m2Act2CompPollutionLevelB, setM2Act2CompPollutionLevelB] = useState('');
-  const [m2Act2HighestRegion, setM2Act2HighestRegion] = useState('');
-  const [m2Act2Reason1, setM2Act2Reason1] = useState('');
-  const [m2Act2Reason2, setM2Act2Reason2] = useState('');
-
-  // النشاط 3: أين نضع المصنع؟ (الموقع A, B, C + سببي الاختيار)
-  const [m2Act3Location, setM2Act3Location] = useState('');
-  const [m2Act3Reason1, setM2Act3Reason1] = useState('');
-  const [m2Act3Reason2, setM2Act3Reason2] = useState('');
-
-  // =========================================================================
-  // إجابات الموديول الثالث (التغيرات المناخية وآثارها البيئية والمكانية)
-  // =========================================================================
-  // النشاط 1: ماذا تغيّر في المكان؟
-  const [m3Act1Change1, setM3Act1Change1] = useState('');
-  const [m3Act1Change2, setM3Act1Change2] = useState('');
-  const [m3Act1Change3, setM3Act1Change3] = useState('');
-  const [m3Act1Explain, setM3Act1Explain] = useState('');
-  const [m3Act1Impact, setM3Act1Impact] = useState('');
-
-  // النشاط 2: أين يزداد الخطر المناخي؟
-  const [m3Act2HighestRegion, setM3Act2HighestRegion] = useState('');
-  const [m3Act2HighestReason, setM3Act2HighestReason] = useState('');
-  const [m3Act2OtherRegion, setM3Act2OtherRegion] = useState('');
-  const [m3Act2OtherRisk, setM3Act2OtherRisk] = useState('');
-  const [m3Act2AdaptationMeasure, setM3Act2AdaptationMeasure] = useState('');
-
-  // النشاط 3: تكيّف أم تخفيف؟
-  const [m3Act3Rows, setM3Act3Rows] = useState<MitigationAdaptationItem[]>([
-    { id: 1, measure: 'استخدام الطاقة الشمسية', type: '' },
-    { id: 2, measure: 'ترشيد استهلاك المياه', type: '' },
-    { id: 3, measure: 'زراعة الأشجار وزيادة الغطاء النباتي', type: '' },
-    { id: 4, measure: 'استخدام وسائل النقل العامة', type: '' },
-    { id: 5, measure: 'بناء حواجز للحماية من ارتفاع مستوى البحر', type: '' },
-    { id: 6, measure: 'استخدام نظم ري حديثة وكفؤة', type: '' },
-    { id: 7, measure: 'استخدام أجهزة موفرة للطاقة', type: '' },
-    { id: 8, measure: 'تصميم مبانٍ مقاومة للحرارة', type: '' },
-  ]);
-  const [m3Act3ChosenMeasure, setM3Act3ChosenMeasure] = useState('');
-  const [m3Act3ChosenReason, setM3Act3ChosenReason] = useState('');
-
-  // =========================================================================
-  // إجابات الموديول الرابع (الاستدامة البيئية وإدارة الموارد)
-  // =========================================================================
-  // النشاط 1: أيّهما أكثر استدامة؟
-  const [m4Act1Region, setM4Act1Region] = useState('');
-  const [m4Act1Evidence1, setM4Act1Evidence1] = useState('');
-  const [m4Act1Evidence2, setM4Act1Evidence2] = useState('');
-  const [m4Act1Evidence3, setM4Act1Evidence3] = useState('');
-  const [m4Act1Improvement, setM4Act1Improvement] = useState('');
-
-  // النشاط 2: أين نبدأ التدخل؟
-  const [m4Act2PriorityRegion, setM4Act2PriorityRegion] = useState('');
-  const [m4Act2Reason1, setM4Act2Reason1] = useState('');
-  const [m4Act2Reason2, setM4Act2Reason2] = useState('');
-  const [m4Act2Action1, setM4Act2Action1] = useState('');
-  const [m4Act2Action2, setM4Act2Action2] = useState('');
-
-  // النشاط 3: كيف نجعل الحي أكثر استدامة؟
-  const [m4Act3Rows, setM4Act3Rows] = useState<NeighborhoodMeasureRow[]>([
-    { id: 1, measure: '', location: '', reason: '' },
-    { id: 2, measure: '', location: '', reason: '' },
-    { id: 3, measure: '', location: '', reason: '' },
+  // النشاط 1: مقارنة بين المتحف التقليدي والمتحف الافتراضي
+  const [m1Act1Comparison, setM1Act1Comparison] = useState<MuseumComparisonRow[]>([
+    { id: 1, criterion: 'مكان الزيارة', traditional: '', virtual: '' },
+    { id: 2, criterion: 'نوع المعروضات', traditional: '', virtual: '' },
+    { id: 3, criterion: 'طريقة التجول', traditional: '', virtual: '' },
+    { id: 4, criterion: 'درجة التفاعل', traditional: '', virtual: '' },
+    { id: 5, criterion: 'إمكانية الوصول', traditional: '', virtual: '' },
+    { id: 6, criterion: 'التكلفة والوقت', traditional: '', virtual: '' },
   ]);
 
-  // تحديث بيانات جدول النشاط الثالث للموديول الرابع
-  const handleM4Act3Change = (id: number, field: keyof NeighborhoodMeasureRow, val: string) => {
-    setM4Act3Rows((prev) =>
-      prev.map((row) => (row.id === id ? { ...row, [field]: val } : row))
+  // النشاط 2: تحليل نموذج متحف افتراضي (6 أسئلة)
+  const [m1Act2Answers, setM1Act2Answers] = useState<ActivityQuestionItem[]>([
+    { id: 1, question: 'ما موضوع المتحف؟', answer: '' },
+    { id: 2, question: 'ما نوع المعروضات المستخدمة؟', answer: '' },
+    { id: 3, question: 'هل توجد معلومات توضيحية كافية؟', answer: '' },
+    { id: 4, question: 'هل التنقل داخل المتحف سهل؟', answer: '' },
+    { id: 5, question: 'ما أكثر عنصر جذب انتباهك؟', answer: '' },
+    { id: 6, question: 'ما نقطة الضعف التي يمكن تحسينها؟', answer: '' },
+  ]);
+
+  // =========================================================================
+  // إجابات الموديول الثاني (المتاحف الافتراضية في التعليم)
+  // =========================================================================
+  // النشاط 1: تحليل موقف تعليمي (5 أسئلة)
+  const [m2Act1Answers, setM2Act1Answers] = useState<ActivityQuestionItem[]>([
+    { id: 1, question: 'ما الهدف من استخدام المتحف الافتراضي في هذا الموقف؟', answer: '' },
+    { id: 2, question: 'ما الفوائد التي يمكن أن يحققها للمتعلمين؟', answer: '' },
+    { id: 3, question: 'ما دور المعلم قبل الزيارة الافتراضية؟', answer: '' },
+    { id: 4, question: 'ما دور المتعلم أثناء الزيارة؟', answer: '' },
+    { id: 5, question: 'ما النشاط المناسب بعد انتهاء الزيارة؟', answer: '' },
+  ]);
+
+  // النشاط 2: اقتراح توظيف تعليمي (7 بنود)
+  const [m2Act2Proposal, setM2Act2Proposal] = useState<ActivityQuestionItem[]>([
+    { id: 1, question: 'المقرر / الموضوع المختار', answer: '' },
+    { id: 2, question: 'عنوان المتحف المقترح', answer: '' },
+    { id: 3, question: 'الهدف التعليمي', answer: '' },
+    { id: 4, question: 'نوع المعروضات', answer: '' },
+    { id: 5, question: 'الفئة المستهدفة', answer: '' },
+    { id: 6, question: 'طريقة استخدامه داخل الدرس', answer: '' },
+    { id: 7, question: 'أسلوب تقويم الطلاب بعد الزيارة', answer: '' },
+  ]);
+
+  // =========================================================================
+  // إجابات الموديول الثالث (أسس تصميم وإنتاج المتاحف الافتراضية)
+  // =========================================================================
+  // النشاط 1: إعداد تصور أولي لمتحف افتراضي (8 عناصر بدون صورة)
+  const [m3Act1Blueprint, setM3Act1Blueprint] = useState<ActivityQuestionItem[]>([
+    { id: 1, question: 'عنوان المتحف', answer: '' },
+    { id: 2, question: 'الفئة المستهدفة', answer: '' },
+    { id: 3, question: 'الهدف العام', answer: '' },
+    { id: 4, question: 'عدد القاعات', answer: '' },
+    { id: 5, question: 'عنوان كل قاعة', answer: '' },
+    { id: 6, question: 'نوع المعروضات', answer: '' },
+    { id: 7, question: 'الوسائط المقترحة', answer: '' },
+    { id: 8, question: 'مسار الزيارة', answer: '' },
+  ]);
+
+  // النشاط 2: تنظيم معروضات داخل قاعات (4 عناصر مطلوبة مع الصورة)
+  const [m3Act2Halls, setM3Act2Halls] = useState<ActivityQuestionItem[]>([
+    { id: 1, question: 'تسمية القاعات', answer: '' },
+    { id: 2, question: 'توزيع المعروضات', answer: '' },
+    { id: 3, question: 'تحديد ترتيب المعروضات داخل كل قاعة', answer: '' },
+    { id: 4, question: 'توضيح منطق التنظيم المستخدم', answer: '' },
+  ]);
+
+  // =========================================================================
+  // إجابات الموديول الرابع (تصميم وإنتاج متحف افتراضي متكامل عبر ArtSteps)
+  // =========================================================================
+  const [m4ProjectFields, setM4ProjectFields] = useState<ActivityQuestionItem[]>([
+    { id: 1, question: 'عنوان المتحف الافتراضي', answer: '' },
+    { id: 2, question: 'المقرر الدراسي والفئة المستهدفة', answer: '' },
+    { id: 3, question: 'الأهداف التعليمية والموضوعات التي يتناولها المتحف', answer: '' },
+    { id: 4, question: 'وصف الهيكل البنائي والبيئة الداخلية للقاعات (عدد القاعات، الألوان والخامات)', answer: '' },
+    { id: 5, question: 'أنواع المعروضات والوسائط المتعددة وتنظيمها داخل القاعات', answer: '' },
+    { id: 6, question: 'مسار الزيارة الافتراضية الموجهة ونقاط الكاميرا', answer: '' },
+    { id: 7, question: 'نتائج المعاينة والمراجعة والتحسينات قبل النشر', answer: '' },
+    { id: 8, question: 'رابط المتحف الافتراضي المنشور على منصة ArtSteps', answer: '' },
+  ]);
+
+  // تحديث بيانات المشروع النهائي للموديول الرابع
+  const handleM4ProjectChange = (id: number, val: string) => {
+    setStatusMessage(null);
+    setM4ProjectFields((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, answer: val } : item))
     );
   };
 
   // حالات الإرسال والتحرير
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hasSubmitted, setHasSubmitted] = useState(!!existingSubmission);
+  const [submittedText, setSubmittedText] = useState<string>(
+    existingSubmission?.answerText || ''
+  );
+  const [submittedAtLocal, setSubmittedAtLocal] = useState<string | undefined>(
+    existingSubmission?.submittedAt
+  );
   const [fullscreenImageUrl, setFullscreenImageUrl] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(
     null
   );
   const [isEditing, setIsEditing] = useState(!existingSubmission);
 
-  // تحديث خانة المكون في جدول النشاط الأول
-  const handleM1ComponentChange = (id: number, val: string) => {
-    setM1Act1Rows((prev) =>
-      prev.map((row) => (row.id === id ? { ...row, component: val } : row))
+  // تحديث جدول المقارنة في النشاط الأول للموديول الأول
+  const handleM1ComparisonChange = (
+    id: number,
+    field: 'traditional' | 'virtual',
+    val: string
+  ) => {
+    setM1Act1Comparison((prev) =>
+      prev.map((row) => (row.id === id ? { ...row, [field]: val } : row))
     );
   };
 
-  // تحديث نوع المكون (طبيعي / بشري)
-  const handleM1TypeChange = (id: number, val: 'طبيعي' | 'بشري') => {
-    setM1Act1Rows((prev) =>
-      prev.map((row) => (row.id === id ? { ...row, type: val } : row))
+  // تحديث إجابات النشاط الثاني للموديول الأول (تحليل نموذج متحف افتراضي)
+  const handleM1Act2AnswerChange = (id: number, val: string) => {
+    setM1Act2Answers((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, answer: val } : item))
     );
   };
 
-  // تحديث تصنيف إجراءات النشاط الثالث للموديول الثالث (تكيف / تخفيف)
-  const handleM3Act3TypeChange = (id: number, val: 'تكيف' | 'تخفيف') => {
-    setM3Act3Rows((prev) =>
-      prev.map((row) => (row.id === id ? { ...row, type: row.type === val ? '' : val } : row))
+  // تحديث إجابات النشاط الأول للموديول الثاني (تحليل موقف تعليمي)
+  const handleM2Act1AnswerChange = (id: number, val: string) => {
+    setStatusMessage(null);
+    setM2Act1Answers((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, answer: val } : item))
+    );
+  };
+
+  // تحديث حقول النشاط الثاني للموديول الثاني (اقتراح توظيف تعليمي)
+  const handleM2Act2ProposalChange = (id: number, val: string) => {
+    setStatusMessage(null);
+    setM2Act2Proposal((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, answer: val } : item))
+    );
+  };
+
+  // تحديث حقول النشاط الأول للموديول الثالث (إعداد تصور أولي لمتحف افتراضي)
+  const handleM3Act1BlueprintChange = (id: number, val: string) => {
+    setStatusMessage(null);
+    setM3Act1Blueprint((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, answer: val } : item))
+    );
+  };
+
+  // تحديث حقول النشاط الثاني للموديول الثالث (تنظيم معروضات داخل قاعات)
+  const handleM3Act2HallsChange = (id: number, val: string) => {
+    setStatusMessage(null);
+    setM3Act2Halls((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, answer: val } : item))
     );
   };
 
@@ -226,297 +423,246 @@ export function ModuleActivityBox({
   // تحديد نوع الموديول والنشاط الحالي بدقة
   const isModule1 =
     moduleId === 'module-1' ||
-    currentActivity.title.includes('مكونات البيئة') ||
-    currentActivity.title.includes('تتركز المشكلة');
+    currentActivity.title.includes('المتحف التقليدي والمتحف الافتراضي') ||
+    currentActivity.title.includes('تحليل نموذج متحف افتراضي');
 
   const isModule2 =
     moduleId === 'module-2' ||
-    currentActivity.title.includes('مسار التلوث') ||
-    currentActivity.title.includes('مستويات التلوث') ||
-    currentActivity.title.includes('المصنع');
+    currentActivity.title.includes('تحليل موقف تعليمي') ||
+    currentActivity.title.includes('اقتراح توظيف تعليمي');
 
   const isModule3 =
     moduleId === 'module-3' ||
-    currentActivity.title.includes('ماذا تغيّر') ||
-    currentActivity.title.includes('الخطر المناخي') ||
-    currentActivity.title.includes('تكيّف أم تخفيف');
+    currentActivity.title.includes('إعداد تصور أولي') ||
+    currentActivity.title.includes('تنظيم معروضات داخل قاعات');
 
   const isModule4 =
     moduleId === 'module-4' ||
-    currentActivity.title.includes('أكثر استدامة') ||
-    currentActivity.title.includes('نبدأ التدخل') ||
-    currentActivity.title.includes('كيف نجعل الحي');
+    currentActivity.title.includes('تصميم وإنتاج متحف افتراضي تعليمي متكامل');
 
   // أنشطة الموديول الأول:
-  const isM1Act1 = isModule1 && (activeActivityIndex === 0 || currentActivity.title.includes('مكونات البيئة'));
-  const isM1Act2 = isModule1 && (activeActivityIndex === 1 || currentActivity.title.includes('تتركز المشكلة'));
-  const isM1Act3 = isModule1 && (activeActivityIndex === 2 || currentActivity.title.includes('الموقع الأنسب'));
+  const isM1Act1 = isModule1 && (activeActivityIndex === 0 || currentActivity.title.includes('المتحف التقليدي والمتحف الافتراضي'));
+  const isM1Act2 = isModule1 && (activeActivityIndex === 1 || currentActivity.title.includes('تحليل نموذج متحف افتراضي'));
 
   // أنشطة الموديول الثاني:
-  const isM2Act1 = isModule2 && (activeActivityIndex === 0 || currentActivity.title.includes('مسار التلوث'));
-  const isM2Act2 = isModule2 && (activeActivityIndex === 1 || currentActivity.title.includes('مستويات التلوث'));
-  const isM2Act3 = isModule2 && (activeActivityIndex === 2 || currentActivity.title.includes('المصنع'));
+  const isM2Act1 = isModule2 && (activeActivityIndex === 0 || currentActivity.title.includes('تحليل موقف تعليمي'));
+  const isM2Act2 = isModule2 && (activeActivityIndex === 1 || currentActivity.title.includes('اقتراح توظيف تعليمي'));
 
   // أنشطة الموديول الثالث:
-  const isM3Act1 = isModule3 && (activeActivityIndex === 0 || currentActivity.title.includes('ماذا تغيّر'));
-  const isM3Act2 = isModule3 && (activeActivityIndex === 1 || currentActivity.title.includes('الخطر المناخي'));
-  const isM3Act3 = isModule3 && (activeActivityIndex === 2 || currentActivity.title.includes('تكيّف أم تخفيف'));
+  const isM3Act1 = isModule3 && (activeActivityIndex === 0 || currentActivity.title.includes('إعداد تصور أولي'));
+  const isM3Act2 = isModule3 && (activeActivityIndex === 1 || currentActivity.title.includes('تنظيم معروضات داخل قاعات'));
 
-  // أنشطة الموديول الرابع:
-  const isM4Act1 = isModule4 && (activeActivityIndex === 0 || currentActivity.title.includes('أيّهما أكثر استدامة'));
-  const isM4Act2 = isModule4 && (activeActivityIndex === 1 || currentActivity.title.includes('نبدأ التدخل'));
-  const isM4Act3 = isModule4 && (activeActivityIndex === 2 || currentActivity.title.includes('كيف نجعل الحي'));
+  // نشاط الموديول الرابع:
+  const isM4Act1 = isModule4 && (activeActivityIndex === 0 || currentActivity.title.includes('تصميم وإنتاج متحف افتراضي'));
 
-  // التحقق من تعبئة أي نشاط لإظهار مؤشر الإنجاز (علامة الصح) على زر التبويب
-  const getActivityAnsweredState = (idx: number) => {
+  // التحقق الصارم من إكمال كافة خانات النشاط المحدد
+  const validateActivity = (idx: number): { valid: boolean; error?: string } => {
     if (isModule1) {
-      if (idx === 0) return m1Act1Rows.some((r) => r.component.trim() !== '');
-      if (idx === 1) return m1Act2Place.trim() !== '' || m1Act2Reason.trim() !== '';
-      if (idx === 2) return m1Act3Location.trim() !== '' || m1Act3Reason1.trim() !== '';
+      if (idx === 0) {
+        let missing = 0;
+        m1Act1Comparison.forEach((r) => {
+          if (!r.traditional.trim()) missing += 1;
+          if (!r.virtual.trim()) missing += 1;
+        });
+        if (missing > 0) {
+          return {
+            valid: false,
+            error: `يجب إكمال جميع خانات جدول المقارنة في النشاط الأول قبل المتابعة (متبقي ${missing} خانة فارغة).`,
+          };
+        }
+        return { valid: true };
+      }
+      if (idx === 1) {
+        const missing = m1Act2Answers.filter((q) => !q.answer.trim()).length;
+        if (missing > 0) {
+          return {
+            valid: false,
+            error: `يجب الإجابة على جميع الأسئلة الستة في النشاط الثاني قبل التسليم (متبقي ${missing} سؤال بدون إجابة).`,
+          };
+        }
+        return { valid: true };
+      }
     } else if (isModule2) {
-      if (idx === 0)
-        return (
-          m2Act1Source.trim() !== '' ||
-          m2Act1Pathway.trim() !== '' ||
-          m2Act1AffectedArea.trim() !== ''
-        );
-      if (idx === 1)
-        return (
-          m2Act2HighestRegion.trim() !== '' ||
-          m2Act2Reason1.trim() !== '' ||
-          m2Act2CompSourcesA.trim() !== ''
-        );
-      if (idx === 2) return m2Act3Location.trim() !== '' || m2Act3Reason1.trim() !== '';
+      if (idx === 0) {
+        const missing = m2Act1Answers.filter((q) => !q.answer.trim()).length;
+        if (missing > 0) {
+          return {
+            valid: false,
+            error: `يجب الإجابة على جميع الأسئلة الخمسة في النشاط الأول قبل الانتقال (متبقي ${missing} سؤال بدون إجابة).`,
+          };
+        }
+        return { valid: true };
+      }
+      if (idx === 1) {
+        const missing = m2Act2Proposal.filter((item) => !item.answer.trim()).length;
+        if (missing > 0) {
+          return {
+            valid: false,
+            error: `يجب إكمال جميع عناصر مقترح التوظيف التعليمي السبعة في النشاط الثاني قبل التسليم (متبقي ${missing} عنصر فارغ).`,
+          };
+        }
+        return { valid: true };
+      }
     } else if (isModule3) {
-      if (idx === 0)
-        return (
-          m3Act1Change1.trim() !== '' ||
-          m3Act1Change2.trim() !== '' ||
-          m3Act1Change3.trim() !== '' ||
-          m3Act1Explain.trim() !== '' ||
-          m3Act1Impact.trim() !== ''
-        );
-      if (idx === 1)
-        return (
-          m3Act2HighestRegion.trim() !== '' ||
-          m3Act2HighestReason.trim() !== '' ||
-          m3Act2OtherRegion.trim() !== '' ||
-          m3Act2OtherRisk.trim() !== '' ||
-          m3Act2AdaptationMeasure.trim() !== ''
-        );
-      if (idx === 2)
-        return (
-          m3Act3Rows.some((r) => r.type !== '') ||
-          m3Act3ChosenMeasure.trim() !== '' ||
-          m3Act3ChosenReason.trim() !== ''
-        );
+      if (idx === 0) {
+        const missing = m3Act1Blueprint.filter((item) => !item.answer.trim()).length;
+        if (missing > 0) {
+          return {
+            valid: false,
+            error: `يجب إكمال جميع العناصر الثمانية في التصور الأولي للمتحف الافتراضي (النشاط الأول) قبل الانتقال (متبقي ${missing} عنصر فارغ).`,
+          };
+        }
+        return { valid: true };
+      }
+      if (idx === 1) {
+        const missing = m3Act2Halls.filter((item) => !item.answer.trim()).length;
+        if (missing > 0) {
+          return {
+            valid: false,
+            error: `يجب إكمال جميع البنود الأربعة لتنظيم المعروضات داخل القاعات في النشاط الثاني قبل التسليم (متبقي ${missing} بند فارغ).`,
+          };
+        }
+        return { valid: true };
+      }
     } else if (isModule4) {
-      if (idx === 0)
-        return (
-          m4Act1Region.trim() !== '' ||
-          m4Act1Evidence1.trim() !== '' ||
-          m4Act1Improvement.trim() !== ''
-        );
-      if (idx === 1)
-        return (
-          m4Act2PriorityRegion.trim() !== '' ||
-          m4Act2Reason1.trim() !== '' ||
-          m4Act2Action1.trim() !== ''
-        );
-      if (idx === 2)
-        return m4Act3Rows.some((r) => r.measure.trim() !== '' || r.location.trim() !== '');
+      if (idx === 0) {
+        const missing = m4ProjectFields.filter((item) => !item.answer.trim()).length;
+        if (missing > 0) {
+          return {
+            valid: false,
+            error: `يجب إكمال جميع بيانات المشروع النهائي الثمانية وإرفاق رابط المتحف المنشور قبل التسليم (متبقي ${missing} بند فارغ).`,
+          };
+        }
+        return { valid: true };
+      }
     }
-    return false;
+    return { valid: true };
+  };
+
+  // التحقق من اكتمال إجابة أي نشاط لإظهار مؤشر الإنجاز (علامة الصح) على زر التبويب
+  const getActivityAnsweredState = (idx: number) => validateActivity(idx).valid;
+
+  const handleSelectActivityTab = (targetIdx: number) => {
+    if (targetIdx > activeActivityIndex) {
+      for (let i = 0; i < targetIdx; i++) {
+        const check = validateActivity(i);
+        if (!check.valid) {
+          setActiveActivityIndex(i);
+          setStatusMessage({
+            type: 'error',
+            text: check.error || 'يرجى إكمال النشاط الحالي أولاً قبل الانتقال.',
+          });
+          if (typeof window !== 'undefined') {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+          return;
+        }
+      }
+    }
+    setStatusMessage(null);
+    setActiveActivityIndex(targetIdx);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   const handleSubmit = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
 
+    for (let i = 0; i < resolvedActivities.length; i++) {
+      const check = validateActivity(i);
+      if (!check.valid) {
+        setActiveActivityIndex(i);
+        setStatusMessage({
+          type: 'error',
+          text: check.error || 'يرجى إكمال جميع خانات الأنشطة أولاً قبل التسليم.',
+        });
+        if (typeof window !== 'undefined') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        return;
+      }
+    }
+
     setIsSubmitting(true);
     setStatusMessage(null);
 
     let hasAnyData = false;
-    let formattedAnswer = `=== تقرير إجابات الأنشطة التطبيقية (${activityTitle || moduleId}) ===\n\n`;
+    let formattedAnswer = '=== تقرير إجابات الأنشطة التطبيقية ===\n\n';
 
     if (isModule1) {
-      // 1. الموديول الأول - النشاط الأول
-      const filledRows = m1Act1Rows.filter((r) => r.component.trim() !== '');
-      if (filledRows.length > 0) {
+      // 1. الموديول الأول - النشاط الأول: مقارنة بين المتحف التقليدي والمتحف الافتراضي
+      const hasComparisonData = m1Act1Comparison.some(
+        (r) => r.traditional.trim() !== '' || r.virtual.trim() !== ''
+      );
+      if (hasComparisonData) {
         hasAnyData = true;
-        formattedAnswer += '--- النشاط الأول: مكونات البيئة من حولي ---\n';
-        m1Act1Rows.forEach((r) => {
-          const comp = r.component.trim() || '(فارغ)';
-          formattedAnswer += `${r.id}. المكون: ${comp} | النوع: ${r.type}\n`;
+        formattedAnswer += '--- النشاط الأول: مقارنة بين المتحف التقليدي والمتحف الافتراضي ---\n';
+        m1Act1Comparison.forEach((r) => {
+          const trad = r.traditional.trim() || '(لم يُحدد)';
+          const virt = r.virtual.trim() || '(لم يُحدد)';
+          formattedAnswer += `${r.id}. ${r.criterion} — المتحف التقليدي: ${trad} | المتحف الافتراضي: ${virt}\n`;
         });
-        if (m1Act1Notes.trim()) {
-          formattedAnswer += `ملاحظات الطالب: ${m1Act1Notes.trim()}\n`;
-        }
         formattedAnswer += '\n';
       }
 
-      // 2. الموديول الأول - النشاط الثاني
-      if (m1Act2Place.trim() || m1Act2Reason.trim()) {
+      // 2. الموديول الأول - النشاط الثاني: تحليل نموذج متحف افتراضي
+      const hasAct2Data = m1Act2Answers.some((q) => q.answer.trim() !== '');
+      if (hasAct2Data) {
         hasAnyData = true;
-        formattedAnswer += '--- النشاط الثاني: أين تتركز المشكلة البيئية؟ ---\n';
-        formattedAnswer += `المكان الأكثر تعرضًا للتلوث: ${m1Act2Place.trim() || '(لم يُحدد)'}\n`;
-        formattedAnswer += `سبب الاختيار: ${m1Act2Reason.trim() || '(لم يُحدد)'}\n\n`;
-      }
-
-      // 3. الموديول الأول - النشاط الثالث
-      if (m1Act3Location.trim() || m1Act3Reason1.trim() || m1Act3Reason2.trim()) {
-        hasAnyData = true;
-        formattedAnswer += '--- النشاط الثالث: اختر الموقع الأنسب (إنشاء حديقة عامة) ---\n';
-        formattedAnswer += `الموقع الأنسب المقترح: ${m1Act3Location.trim() || '(لم يُحدد)'}\n`;
-        formattedAnswer += `السبب المكاني الأول (١): ${m1Act3Reason1.trim() || '(لم يُحدد)'}\n`;
-        formattedAnswer += `السبب المكاني الثاني (٢): ${m1Act3Reason2.trim() || '(لم يُحدد)'}\n\n`;
+        formattedAnswer += '--- النشاط الثاني: تحليل نموذج متحف افتراضي ---\n';
+        m1Act2Answers.forEach((q) => {
+          formattedAnswer += `${q.id}. ${q.question}: ${q.answer.trim() || '(لم يُحدد)'}\n`;
+        });
+        formattedAnswer += '\n';
       }
     } else if (isModule2) {
-      // 1. الموديول الثاني - النشاط الأول
-      if (m2Act1Source.trim() || m2Act1Pathway.trim() || m2Act1AffectedArea.trim()) {
+      // 1. الموديول الثاني - النشاط الأول: تحليل موقف تعليمي
+      if (m2Act1Answers.some((q) => q.answer.trim() !== '')) {
         hasAnyData = true;
-        formattedAnswer += '--- النشاط الأول: تتبع مسار التلوث ---\n';
-        formattedAnswer += `١. مصدر التلوث: ${m2Act1Source.trim() || '(لم يُحدد)'}\n`;
-        formattedAnswer += `٢. مسار انتقال التلوث: ${m2Act1Pathway.trim() || '(لم يُحدد)'}\n`;
-        formattedAnswer += `٣. المنطقة الأكثر تأثرًا: ${m2Act1AffectedArea.trim() || '(لم يُحدد)'}\n\n`;
+        formattedAnswer += '--- النشاط الأول: تحليل موقف تعليمي ---\n';
+        m2Act1Answers.forEach((q) => {
+          formattedAnswer += `${q.id}. ${q.question}: ${q.answer.trim() || '(لم يُحدد)'}\n`;
+        });
+        formattedAnswer += '\n';
       }
 
-      // 2. الموديول الثاني - النشاط الثاني
-      if (
-        m2Act2HighestRegion ||
-        m2Act2Reason1.trim() ||
-        m2Act2Reason2.trim() ||
-        m2Act2CompSourcesA.trim() ||
-        m2Act2CompSourcesB.trim() ||
-        m2Act2CompLandUseA.trim() ||
-        m2Act2CompLandUseB.trim() ||
-        m2Act2CompHumanActA.trim() ||
-        m2Act2CompHumanActB.trim() ||
-        m2Act2CompPollutionLevelA.trim() ||
-        m2Act2CompPollutionLevelB.trim()
-      ) {
+      // 2. الموديول الثاني - النشاط الثاني: اقتراح توظيف تعليمي
+      if (m2Act2Proposal.some((item) => item.answer.trim() !== '')) {
         hasAnyData = true;
-        formattedAnswer += '--- النشاط الثاني: قارن مستويات التلوث ---\n';
-        formattedAnswer += 'جدول المقارنة بين المنطقتين (أ) و (ب):\n';
-        formattedAnswer += `* مصادر التلوث: المنطقة (أ): ${m2Act2CompSourcesA.trim() || '-'} | المنطقة (ب): ${m2Act2CompSourcesB.trim() || '-'}\n`;
-        formattedAnswer += `* استخدامات الأرض: المنطقة (أ): ${m2Act2CompLandUseA.trim() || '-'} | المنطقة (ب): ${m2Act2CompLandUseB.trim() || '-'}\n`;
-        formattedAnswer += `* النشاط البشري: المنطقة (أ): ${m2Act2CompHumanActA.trim() || '-'} | المنطقة (ب): ${m2Act2CompHumanActB.trim() || '-'}\n`;
-        formattedAnswer += `* مستوى التلوث: المنطقة (أ): ${m2Act2CompPollutionLevelA.trim() || '-'} | المنطقة (ب): ${m2Act2CompPollutionLevelB.trim() || '-'}\n`;
-        formattedAnswer += `المنطقة الأعلى تلوثًا: ${m2Act2HighestRegion || '(لم تُحدد)'}\n`;
-        formattedAnswer += `سبب الاختيار الأول (١): ${m2Act2Reason1.trim() || '(لم يُحدد)'}\n`;
-        formattedAnswer += `سبب الاختيار الثاني (٢): ${m2Act2Reason2.trim() || '(لم يُحدد)'}\n\n`;
-      }
-
-      // 3. الموديول الثاني - النشاط الثالث
-      if (m2Act3Location || m2Act3Reason1.trim() || m2Act3Reason2.trim()) {
-        hasAnyData = true;
-        formattedAnswer += '--- النشاط الثالث: أين نضع المصنع؟ ---\n';
-        formattedAnswer += `الموقع الأنسب المقترح: ${m2Act3Location || '(لم يُحدد)'}\n`;
-        formattedAnswer += `السبب المكاني الأول (١): ${m2Act3Reason1.trim() || '(لم يُحدد)'}\n`;
-        formattedAnswer += `السبب المكاني الثاني (٢): ${m2Act3Reason2.trim() || '(لم يُحدد)'}\n\n`;
+        formattedAnswer += '--- النشاط الثاني: اقتراح توظيف تعليمي ---\n';
+        m2Act2Proposal.forEach((item) => {
+          formattedAnswer += `${item.id}. ${item.question}: ${item.answer.trim() || '(لم يُحدد)'}\n`;
+        });
+        formattedAnswer += '\n';
       }
     } else if (isModule3) {
-      // 1. الموديول الثالث - النشاط الأول: ماذا تغيّر في المكان؟
-      if (
-        m3Act1Change1.trim() ||
-        m3Act1Change2.trim() ||
-        m3Act1Change3.trim() ||
-        m3Act1Explain.trim() ||
-        m3Act1Impact.trim()
-      ) {
+      // 1. الموديول الثالث - النشاط الأول: إعداد تصور أولي لمتحف افتراضي
+      if (m3Act1Blueprint.some((item) => item.answer.trim() !== '')) {
         hasAnyData = true;
-        formattedAnswer += '--- النشاط الأول: ماذا تغيّر في المكان؟ ---\n';
-        formattedAnswer += '١. التغيرات التي ظهرت في الصورة الحديثة (عام 2025) مقارنة بعام (2000):\n';
-        if (m3Act1Change1.trim()) formattedAnswer += `   - التغير (١): ${m3Act1Change1.trim()}\n`;
-        if (m3Act1Change2.trim()) formattedAnswer += `   - التغير (٢): ${m3Act1Change2.trim()}\n`;
-        if (m3Act1Change3.trim()) formattedAnswer += `   - التغير (٣): ${m3Act1Change3.trim()}\n`;
-        formattedAnswer += `٢. تفسير أحد التغيرات وسببه: ${m3Act1Explain.trim() || '(لم يُحدد)'}\n`;
-        formattedAnswer += `٣. الآثار المحتملة لاستمرار هذا التغير على المنطقة: ${m3Act1Impact.trim() || '(لم يُحدد)'}\n\n`;
-      }
-
-      // 2. الموديول الثالث - النشاط الثاني: أين يزداد الخطر المناخي؟
-      if (
-        m3Act2HighestRegion.trim() ||
-        m3Act2HighestReason.trim() ||
-        m3Act2OtherRegion.trim() ||
-        m3Act2OtherRisk.trim() ||
-        m3Act2AdaptationMeasure.trim()
-      ) {
-        hasAnyData = true;
-        formattedAnswer += '--- النشاط الثاني: أين يزداد الخطر المناخي؟ ---\n';
-        formattedAnswer += `١. المنطقة الأكثر تعرضًا لآثار التغير المناخي: ${m3Act2HighestRegion.trim() || '(لم تُحدد)'}\n`;
-        formattedAnswer += `   سبب الاختيار (ولماذا): ${m3Act2HighestReason.trim() || '(لم يُحدد)'}\n`;
-        formattedAnswer += `٢. منطقة أخرى قد تتأثر: ${m3Act2OtherRegion.trim() || '(لم تُحدد)'}\n`;
-        formattedAnswer += `   نوع الخطر المحتمل عليها: ${m3Act2OtherRisk.trim() || '(لم يُحدد)'}\n`;
-        formattedAnswer += `٣. مقترح إجراء التكيف المناسب: ${m3Act2AdaptationMeasure.trim() || '(لم يُحدد)'}\n\n`;
-      }
-
-      // 3. الموديول الثالث - النشاط الثالث: تكيّف أم تخفيف؟
-      const answeredM3Rows = m3Act3Rows.filter((r) => r.type !== '');
-      if (
-        answeredM3Rows.length > 0 ||
-        m3Act3ChosenMeasure.trim() ||
-        m3Act3ChosenReason.trim()
-      ) {
-        hasAnyData = true;
-        formattedAnswer += '--- النشاط الثالث: تكيّف أم تخفيف؟ ---\n';
-        formattedAnswer += 'جدول تصنيف الإجراءات (تكيّف / تخفيف):\n';
-        m3Act3Rows.forEach((r) => {
-          formattedAnswer += `* ${r.id}. ${r.measure}: ${r.type || '(لم يُصنف)'}\n`;
+        formattedAnswer += '--- النشاط الأول: إعداد تصور أولي لمتحف افتراضي ---\n';
+        m3Act1Blueprint.forEach((item) => {
+          formattedAnswer += `${item.id}. ${item.question}: ${item.answer.trim() || '(لم يُحدد)'}\n`;
         });
-        if (m3Act3ChosenMeasure.trim() || m3Act3ChosenReason.trim()) {
-          formattedAnswer += `الإجراء الأنسب المختار لمواجهة مشكلة مناخية: ${m3Act3ChosenMeasure.trim() || '(لم يُحدد)'}\n`;
-          formattedAnswer += `سبب وتفسير الاختيار: ${m3Act3ChosenReason.trim() || '(لم يُحدد)'}\n`;
-        }
+        formattedAnswer += '\n';
+      }
+
+      // 2. الموديول الثالث - النشاط الثاني: تنظيم معروضات داخل قاعات
+      if (m3Act2Halls.some((item) => item.answer.trim() !== '')) {
+        hasAnyData = true;
+        formattedAnswer += '--- النشاط الثاني: تنظيم معروضات داخل قاعات ---\n';
+        m3Act2Halls.forEach((item) => {
+          formattedAnswer += `${item.id}. ${item.question}: ${item.answer.trim() || '(لم يُحدد)'}\n`;
+        });
         formattedAnswer += '\n';
       }
     } else if (isModule4) {
-      // 1. الموديول الرابع - النشاط الأول: أيّهما أكثر استدامة؟
-      if (
-        m4Act1Region.trim() ||
-        m4Act1Evidence1.trim() ||
-        m4Act1Evidence2.trim() ||
-        m4Act1Evidence3.trim() ||
-        m4Act1Improvement.trim()
-      ) {
+      // الموديول الرابع - النشاط التطبيقي: تصميم وإنتاج متحف افتراضي تعليمي متكامل
+      if (m4ProjectFields.some((item) => item.answer.trim() !== '')) {
         hasAnyData = true;
-        formattedAnswer += '--- النشاط الأول: أيّهما أكثر استدامة؟ ---\n';
-        formattedAnswer += `١. المنطقة الأكثر استدامة: ${m4Act1Region.trim() || '(لم تُحدد)'}\n`;
-        formattedAnswer += '٢. الأدلة من الجدول:\n';
-        if (m4Act1Evidence1.trim()) formattedAnswer += `   - الدليل (١): ${m4Act1Evidence1.trim()}\n`;
-        if (m4Act1Evidence2.trim()) formattedAnswer += `   - الدليل (٢): ${m4Act1Evidence2.trim()}\n`;
-        if (m4Act1Evidence3.trim()) formattedAnswer += `   - الدليل (٣): ${m4Act1Evidence3.trim()}\n`;
-        formattedAnswer += `٣. مقترحات تحسين استدامة المنطقة الأقل استدامة: ${m4Act1Improvement.trim() || '(لم يُحدد)'}\n\n`;
-      }
-
-      // 2. الموديول الرابع - النشاط الثاني: أين نبدأ التدخل؟
-      if (
-        m4Act2PriorityRegion.trim() ||
-        m4Act2Reason1.trim() ||
-        m4Act2Reason2.trim() ||
-        m4Act2Action1.trim() ||
-        m4Act2Action2.trim()
-      ) {
-        hasAnyData = true;
-        formattedAnswer += '--- النشاط الثاني: أين نبدأ التدخل؟ ---\n';
-        formattedAnswer += `١. المنطقة ذات الأولوية للتدخل: ${m4Act2PriorityRegion.trim() || '(لم تُحدد)'}\n`;
-        formattedAnswer += '٢. سببا الاختيار:\n';
-        if (m4Act2Reason1.trim()) formattedAnswer += `   - السبب الأول (١): ${m4Act2Reason1.trim()}\n`;
-        if (m4Act2Reason2.trim()) formattedAnswer += `   - السبب الثاني (٢): ${m4Act2Reason2.trim()}\n`;
-        formattedAnswer += '٣. الإجراءان المقترحان لمعالجة المشكلة:\n';
-        if (m4Act2Action1.trim()) formattedAnswer += `   - الإجراء الأول (١): ${m4Act2Action1.trim()}\n`;
-        if (m4Act2Action2.trim()) formattedAnswer += `   - الإجراء الثاني (٢): ${m4Act2Action2.trim()}\n\n`;
-      }
-
-      // 3. الموديول الرابع - النشاط الثالث: كيف نجعل الحي أكثر استدامة؟
-      const filledM4Rows = m4Act3Rows.filter((r) => r.measure.trim() !== '' || r.location.trim() !== '');
-      if (filledM4Rows.length > 0) {
-        hasAnyData = true;
-        formattedAnswer += '--- النشاط الثالث: كيف نجعل الحي أكثر استدامة؟ ---\n';
-        formattedAnswer += 'جدول إجراءات تحسين استدامة الحي والمواقع المقترحة:\n';
-        m4Act3Rows.forEach((r) => {
-          if (r.measure.trim() || r.location.trim() || r.reason.trim()) {
-            formattedAnswer += `* م ${r.id}: الإجراء: ${r.measure.trim() || '-'} | المكان الأنسب: ${r.location.trim() || '-'} | سبب الاختيار: ${r.reason.trim() || '-'}\n`;
-          }
+        formattedAnswer += '--- النشاط التطبيقي: تصميم وإنتاج متحف افتراضي تعليمي متكامل ---\n';
+        m4ProjectFields.forEach((item) => {
+          formattedAnswer += `${item.id}. ${item.question}: ${item.answer.trim() || '(لم يُحدد)'}\n`;
         });
         formattedAnswer += '\n';
       }
@@ -536,6 +682,8 @@ export function ModuleActivityBox({
 
     if (res.success) {
       setHasSubmitted(true);
+      setSubmittedText(formattedAnswer);
+      setSubmittedAtLocal(new Date().toISOString());
       setStatusMessage({
         type: 'success',
         text: 'تم تسليم إجابات الأنشطة التطبيقية بنجاح وحفظها في سجلك الأكاديمي!',
@@ -557,7 +705,7 @@ export function ModuleActivityBox({
       {/* ========================================================================= */}
       {/* شريط أزرار التنقل السريعة والواضحة بين الأنشطة الثلاثة                     */}
       {/* ========================================================================= */}
-      {resolvedActivities.length > 1 && (
+      {resolvedActivities.length > 1 && isEditing && (
         <div className="bg-white p-3 sm:p-4 rounded-3xl border-2 border-asu-gold/40 shadow-lg flex flex-col gap-3">
           <div className="flex items-center justify-between px-1">
             <span className="text-xs sm:text-sm font-black text-asu-navy flex items-center gap-2">
@@ -569,7 +717,11 @@ export function ModuleActivityBox({
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div
+            className={`grid grid-cols-1 ${
+              resolvedActivities.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'
+            } gap-2.5`}
+          >
             {resolvedActivities.map((act, idx) => {
               const isActive = activeActivityIndex === idx;
               const isDone = getActivityAnsweredState(idx);
@@ -582,7 +734,7 @@ export function ModuleActivityBox({
                 <button
                   key={act.id || idx}
                   type="button"
-                  onClick={() => setActiveActivityIndex(idx)}
+                  onClick={() => handleSelectActivityTab(idx)}
                   className={`p-3.5 sm:p-4 rounded-2xl font-bold transition-all cursor-pointer flex items-center justify-between gap-3 text-right ${
                     isActive
                       ? 'bg-asu-navy text-white border-2 border-asu-gold shadow-md ring-2 ring-asu-gold/40'
@@ -646,17 +798,21 @@ export function ModuleActivityBox({
               <div>
                 <div className="flex items-center gap-2">
                   <Badge variant="gold" className="text-[10px] sm:text-xs font-bold">
-                    النشاط التطبيقي {resolvedActivities.length > 1 ? `(${activeActivityIndex + 1} من ${resolvedActivities.length})` : ''}
+                    {!isEditing && hasSubmitted
+                      ? `سجل الأنشطة (${resolvedActivities.length} أنشطة)`
+                      : `النشاط التطبيقي ${resolvedActivities.length > 1 ? `(${activeActivityIndex + 1} من ${resolvedActivities.length})` : ''}`}
                   </Badge>
                   {hasSubmitted && !isEditing && (
                     <Badge variant="success" className="gap-1 text-[10px] sm:text-xs font-bold">
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>تم تسليم النشاط بنجاح</span>
+                      <span>تم تسليم جميع الأنشطة بنجاح</span>
                     </Badge>
                   )}
                 </div>
                 <CardTitle className="text-lg sm:text-xl font-black text-asu-navy mt-1">
-                  {currentActivity.title}
+                  {!isEditing && hasSubmitted
+                    ? 'ملخص إجابات الأنشطة التطبيقية المسلمة'
+                    : currentActivity.title}
                 </CardTitle>
               </div>
             </div>
@@ -677,29 +833,31 @@ export function ModuleActivityBox({
         </CardHeader>
 
         <CardContent className="p-5 sm:p-8 space-y-6">
-          {/* نص تعليمات وهدف النشاط */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
-            <div className="flex items-center gap-2 text-asu-navy font-bold text-xs sm:text-sm">
-              <HelpCircle className="w-4 h-4 text-asu-gold-dark" />
-              <span>تعليمات وهدف النشاط:</span>
+          {/* نص تعليمات وهدف النشاط (يظهر أثناء الحل والتعديل فقط) */}
+          {isEditing && (
+            <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+              <div className="flex items-center gap-2 text-asu-navy font-bold text-xs sm:text-sm">
+                <HelpCircle className="w-4 h-4 text-asu-gold-dark" />
+                <span>تعليمات وهدف النشاط:</span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-line font-medium">
+                {currentActivity.description}
+              </p>
             </div>
-            <p className="text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-line font-medium">
-              {currentActivity.description}
-            </p>
-          </div>
+          )}
 
-          {/* صورة ورقة النشاط بنسبة 16:9 مطابقة لحجم الموديول */}
-          {currentActivity.imageUrl && (
+          {/* صورة ورقة النشاط بنسبة 16:9 مطابقة لحجم الموديول (تظهر أثناء الحل والتعديل فقط) */}
+          {isEditing && currentActivity.imageUrl && (
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs font-bold text-slate-700">
-                <span>ورقة النشاط التطبيقي والخريطة:</span>
+                <span>صورة ورقة النشاط التطبيقي:</span>
                 <button
                   type="button"
                   onClick={() => setFullscreenImageUrl(currentActivity.imageUrl!)}
                   className="inline-flex items-center gap-1 text-[11px] text-asu-navy hover:text-asu-navy-light cursor-pointer font-bold"
                 >
                   <Maximize2 className="w-3.5 h-3.5 text-asu-gold-dark" />
-                  <span>تكبير ورقة النشاط والخريطة</span>
+                  <span>تكبير صورة النشاط</span>
                 </button>
               </div>
 
@@ -716,7 +874,7 @@ export function ModuleActivityBox({
                 <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
                   <span className="bg-black/75 text-white text-xs font-bold px-4 py-2 rounded-xl backdrop-blur-xs flex items-center gap-2">
                     <Maximize2 className="w-4 h-4 text-asu-gold" />
-                    <span>انقر لتكبير ورقة النشاط والخريطة</span>
+                    <span>انقر لتكبير صورة النشاط</span>
                   </span>
                 </div>
               </div>
@@ -747,73 +905,71 @@ export function ModuleActivityBox({
           {isEditing ? (
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* =================================================================== */}
-              {/* نماذج الموديول الأول                                                */}
+              {/* نماذج الموديول الأول (مدخل إلى المتاحف الافتراضية)                  */}
               {/* =================================================================== */}
 
-              {/* الموديول 1 - النشاط 1: جدول مكونات البيئة من حولي */}
+              {/* الموديول 1 - النشاط 1: مقارنة بين المتحف التقليدي والمتحف الافتراضي */}
               {isM1Act1 && (
                 <div className="space-y-5 animate-in fade-in">
                   <div className="p-3.5 rounded-2xl bg-amber-50/90 border border-amber-200 text-xs sm:text-sm text-amber-900 font-bold flex items-center gap-2.5">
                     <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
-                    <span>حدّد ثلاثة مكونات طبيعية وثلاثة مكونات بشرية وفق الجدول التالي:</span>
+                    <span>أكمل جدول المقارنة التالي بين المتحف التقليدي والمتحف الافتراضي من حيث الأوجه الستة:</span>
                   </div>
 
                   <div className="space-y-3">
                     <div className="flex items-center gap-2 text-xs sm:text-sm font-black text-slate-800">
                       <TableIcon className="w-4 h-4 text-asu-gold-dark" />
-                      <span>جدول رصد المكونات البيئية:</span>
+                      <span>جدول المقارنة التفاعلي:</span>
                     </div>
 
                     <div className="overflow-x-auto rounded-2xl border border-slate-200 shadow-2xs">
-                      <table className="w-full text-right text-xs sm:text-sm">
+                      <table className="w-full text-right text-xs sm:text-sm min-w-[580px]">
                         <thead>
                           <tr className="bg-asu-navy text-white text-xs font-black">
                             <th className="p-3 w-12 text-center">م</th>
-                            <th className="p-3">اسم المكوّن في البيئة المحيطة</th>
-                            <th className="p-3 w-40 text-center">نوع المكوّن</th>
+                            <th className="p-3 w-44">وجه المقارنة</th>
+                            <th className="p-3">المتحف التقليدي <span className="text-rose-300">*</span></th>
+                            <th className="p-3">المتحف الافتراضي <span className="text-rose-300">*</span></th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 bg-white">
-                          {m1Act1Rows.map((row) => (
+                          {m1Act1Comparison.map((row) => (
                             <tr key={row.id} className="hover:bg-slate-50/80 transition-colors">
                               <td className="p-3 text-center font-bold font-mono text-slate-600 bg-slate-50/50">
                                 {row.id}
                               </td>
+                              <td className="p-3 font-black text-asu-navy bg-slate-50/40">
+                                {row.criterion}
+                              </td>
                               <td className="p-2.5 sm:p-3">
                                 <input
                                   type="text"
-                                  value={row.component}
-                                  onChange={(e) => handleM1ComponentChange(row.id, e.target.value)}
-                                  placeholder="اكتب اسم المكوّن..."
+                                  value={row.traditional}
+                                  onChange={(e) => {
+                                    setStatusMessage(null);
+                                    handleM1ComparisonChange(row.id, 'traditional', e.target.value);
+                                  }}
+                                  placeholder={`في المتحف التقليدي...`}
                                   disabled={isSubmitting}
-                                  className="w-full p-2.5 sm:p-3 rounded-xl border border-slate-200 focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white transition-all outline-hidden font-medium"
+                                  className={`w-full p-2.5 sm:p-3 rounded-xl border focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white transition-all outline-hidden font-medium ${
+                                    row.traditional.trim() ? 'border-emerald-300' : 'border-slate-200'
+                                  }`}
                                 />
                               </td>
-                              <td className="p-2.5 sm:p-3 text-center">
-                                <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
-                                  <button
-                                    type="button"
-                                    onClick={() => handleM1TypeChange(row.id, 'طبيعي')}
-                                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                                      row.type === 'طبيعي'
-                                        ? 'bg-emerald-600 text-white shadow-xs'
-                                        : 'text-slate-600 hover:text-slate-900'
-                                    }`}
-                                  >
-                                    طبيعي
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleM1TypeChange(row.id, 'بشري')}
-                                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                                      row.type === 'بشري'
-                                        ? 'bg-blue-600 text-white shadow-xs'
-                                        : 'text-slate-600 hover:text-slate-900'
-                                    }`}
-                                  >
-                                    بشري
-                                  </button>
-                                </div>
+                              <td className="p-2.5 sm:p-3">
+                                <input
+                                  type="text"
+                                  value={row.virtual}
+                                  onChange={(e) => {
+                                    setStatusMessage(null);
+                                    handleM1ComparisonChange(row.id, 'virtual', e.target.value);
+                                  }}
+                                  placeholder={`في المتحف الافتراضي...`}
+                                  disabled={isSubmitting}
+                                  className={`w-full p-2.5 sm:p-3 rounded-xl border focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white transition-all outline-hidden font-medium ${
+                                    row.virtual.trim() ? 'border-emerald-300' : 'border-slate-200'
+                                  }`}
+                                />
                               </td>
                             </tr>
                           ))}
@@ -821,1164 +977,389 @@ export function ModuleActivityBox({
                       </table>
                     </div>
                   </div>
-
-                  <div className="space-y-1.5">
-                    <label className="block text-xs font-bold text-slate-700">
-                      ملاحظات أو تعليق إضافي حول التوزيع والعلاقات المكانية بين هذه المكونات:
-                    </label>
-                    <textarea
-                      value={m1Act1Notes}
-                      onChange={(e) => setM1Act1Notes(e.target.value)}
-                      placeholder="اكتب ملاحظاتك أو تحليلك هنا..."
-                      rows={2}
-                      disabled={isSubmitting}
-                      className="w-full p-3.5 rounded-2xl border border-slate-200 focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white placeholder:text-slate-400 transition-all outline-hidden leading-relaxed font-medium"
-                    />
-                  </div>
                 </div>
               )}
 
-              {/* الموديول 1 - النشاط 2: أين تتركز المشكلة البيئية؟ */}
+              {/* الموديول 1 - النشاط 2: تحليل نموذج متحف افتراضي */}
               {isM1Act2 && (
                 <div className="space-y-5 animate-in fade-in">
                   <div className="p-3.5 rounded-2xl bg-amber-50/90 border border-amber-200 text-xs sm:text-sm text-amber-900 font-bold flex items-center gap-2.5">
                     <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
-                    <span>حدّد المكان المتوقع أن يكون أكثر تعرضًا للتلوث، ثم فسّر اختيارك:</span>
+                    <span>تأمل نموذج المتحف المصري القديم الموضح في الصورة أعلاه، ثم أجب عن الأسئلة الآتية:</span>
                   </div>
 
-                  {/* 1. المكان الأكثر تعرضًا للتلوث */}
-                  <div className="space-y-2">
-                    <label className="block text-xs sm:text-sm font-black text-slate-800 flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-asu-navy text-white text-xs font-black flex items-center justify-center shrink-0">
-                        ١
-                      </span>
-                      <span>المكان الأكثر تعرضًا للتلوث: <span className="text-rose-500">*</span></span>
-                    </label>
-
-                    <input
-                      type="text"
-                      value={m1Act2Place}
-                      onChange={(e) => setM1Act2Place(e.target.value)}
-                      placeholder="اكتب المكان المتوقع أن يكون أكثر تعرضًا للتلوث..."
-                      disabled={isSubmitting}
-                      className="w-full p-3 rounded-xl border border-slate-200 focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white transition-all outline-hidden font-medium"
-                    />
-                  </div>
-
-                  {/* 2. سبب الاختيار */}
-                  <div className="space-y-1.5">
-                    <label className="block text-xs sm:text-sm font-black text-slate-800 flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-asu-navy text-white text-xs font-black flex items-center justify-center shrink-0">
-                        ٢
-                      </span>
-                      <span>سبب الاختيار (فسّر اختيارك مكانيًا): <span className="text-rose-500">*</span></span>
-                    </label>
-                    <textarea
-                      value={m1Act2Reason}
-                      onChange={(e) => setM1Act2Reason(e.target.value)}
-                      placeholder="اكتب تفسيرك وسبب اختيارك مكانيًا..."
-                      rows={3}
-                      disabled={isSubmitting}
-                      className="w-full p-3.5 rounded-2xl border border-slate-200 focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white placeholder:text-slate-400 transition-all outline-hidden leading-relaxed font-medium"
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* الموديول 1 - النشاط 3: اختر الموقع الأنسب (إنشاء حديقة عامة) */}
-              {isM1Act3 && (
-                <div className="space-y-6 animate-in fade-in">
-                  <div className="p-3.5 rounded-2xl bg-amber-50/90 border border-amber-200 text-xs sm:text-sm text-amber-900 font-bold flex items-center gap-2.5">
-                    <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
-                    <span>قارن بين المواقع الثلاثة المقترحة لإنشاء حديقة عامة، ثم اختر الأنسب واذكر سببين مكانيين:</span>
-                  </div>
-
-                  {/* 1. اختيار الموقع الأنسب */}
-                  <div className="space-y-2.5">
-                    <label className="block text-xs sm:text-sm font-black text-slate-800 flex items-center gap-2">
-                      <Compass className="w-4 h-4 text-asu-gold-dark" />
-                      <span>أولاً: اختر الموقع الأنسب لإنشاء الحديقة العامة: <span className="text-rose-500">*</span></span>
-                    </label>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      {[
-                        { id: 'الموقع (1)', label: 'الموقع (1)' },
-                        { id: 'الموقع (2)', label: 'الموقع (2)' },
-                        { id: 'الموقع (3)', label: 'الموقع (3)' },
-                      ].map((site) => {
-                        const isSelected = m1Act3Location === site.id;
-                        return (
-                          <button
-                            key={site.id}
-                            type="button"
-                            onClick={() => setM1Act3Location(site.id)}
-                            className={`p-4 rounded-2xl font-bold transition-all cursor-pointer text-center flex items-center justify-center gap-2 border-2 ${
-                              isSelected
-                                ? 'bg-asu-navy text-asu-gold border-asu-gold shadow-md ring-2 ring-asu-gold/30'
-                                : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'
-                            }`}
-                          >
-                            <span
-                              className={`text-sm sm:text-base font-black ${
-                                isSelected ? 'text-asu-gold' : 'text-asu-navy'
-                              }`}
-                            >
-                              {site.label}
-                            </span>
-                            {isSelected && <CheckCircle2 className="w-4 h-4 text-asu-gold" />}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* 2. سببي الاختيار */}
-                  <div className="space-y-3 pt-1">
-                    <label className="block text-xs sm:text-sm font-black text-slate-800">
-                      ثانيًا: سببي الاختيار (اذكر سببين مكانيين يفسران اختيار هذا الموقع): <span className="text-rose-500">*</span>
-                    </label>
-                    <div className="space-y-2.5">
-                      <div className="flex items-center gap-2">
-                        <span className="w-7 h-7 rounded-lg bg-asu-navy text-white text-xs font-black flex items-center justify-center shrink-0">
-                          ١
-                        </span>
-                        <input
-                          type="text"
-                          value={m1Act3Reason1}
-                          onChange={(e) => setM1Act3Reason1(e.target.value)}
-                          placeholder="اكتب السبب المكاني الأول..."
-                          disabled={isSubmitting}
-                          className="w-full p-3 rounded-xl border border-slate-200 focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white transition-all outline-hidden font-medium"
-                        />
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <span className="w-7 h-7 rounded-lg bg-asu-navy text-white text-xs font-black flex items-center justify-center shrink-0">
-                          ٢
-                        </span>
-                        <input
-                          type="text"
-                          value={m1Act3Reason2}
-                          onChange={(e) => setM1Act3Reason2(e.target.value)}
-                          placeholder="اكتب السبب المكاني الثاني..."
-                          disabled={isSubmitting}
-                          className="w-full p-3 rounded-xl border border-slate-200 focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white transition-all outline-hidden font-medium"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* =================================================================== */}
-              {/* نماذج الموديول الثاني                                                */}
-              {/* =================================================================== */}
-
-              {/* الموديول 2 - النشاط 1: تتبع مسار التلوث */}
-              {isM2Act1 && (
-                <div className="space-y-4 animate-in fade-in">
-                  <div className="p-3.5 rounded-2xl bg-amber-50/90 border border-amber-200 text-xs sm:text-sm text-amber-900 font-bold flex items-center gap-2.5">
-                    <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
-                    <span>أجب عن الأسئلة الثلاثة التالية وفق الخريطة الموضحة أعلاه:</span>
-                  </div>
-
-                  {/* 1. مصدر التلوث */}
-                  <div className="space-y-1.5">
-                    <label className="block text-xs sm:text-sm font-black text-slate-800 flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-asu-navy text-white text-xs font-black flex items-center justify-center shrink-0">
-                        ١
-                      </span>
-                      <span>مصدر التلوث: <span className="text-rose-500">*</span></span>
-                    </label>
-                    <input
-                      type="text"
-                      value={m2Act1Source}
-                      onChange={(e) => setM2Act1Source(e.target.value)}
-                      placeholder="اكتب مصدر التلوث من الخريطة..."
-                      disabled={isSubmitting}
-                      className="w-full p-3 rounded-xl border border-slate-200 focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white transition-all outline-hidden font-medium"
-                    />
-                  </div>
-
-                  {/* 2. مسار انتقال التلوث */}
-                  <div className="space-y-1.5">
-                    <label className="block text-xs sm:text-sm font-black text-slate-800 flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-asu-navy text-white text-xs font-black flex items-center justify-center shrink-0">
-                        ٢
-                      </span>
-                      <span>مسار انتقال التلوث: <span className="text-rose-500">*</span></span>
-                    </label>
-                    <input
-                      type="text"
-                      value={m2Act1Pathway}
-                      onChange={(e) => setM2Act1Pathway(e.target.value)}
-                      placeholder="اكتب مسار انتقال التلوث..."
-                      disabled={isSubmitting}
-                      className="w-full p-3 rounded-xl border border-slate-200 focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white transition-all outline-hidden font-medium"
-                    />
-                  </div>
-
-                  {/* 3. المنطقة الأكثر تأثرًا */}
-                  <div className="space-y-1.5">
-                    <label className="block text-xs sm:text-sm font-black text-slate-800 flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-asu-navy text-white text-xs font-black flex items-center justify-center shrink-0">
-                        ٣
-                      </span>
-                      <span>المنطقة الأكثر تأثرًا: <span className="text-rose-500">*</span></span>
-                    </label>
-                    <input
-                      type="text"
-                      value={m2Act1AffectedArea}
-                      onChange={(e) => setM2Act1AffectedArea(e.target.value)}
-                      placeholder="اكتب المنطقة الأكثر تأثرًا مع التعليل..."
-                      disabled={isSubmitting}
-                      className="w-full p-3 rounded-xl border border-slate-200 focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white transition-all outline-hidden font-medium"
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* الموديول 2 - النشاط 2: قارن مستويات التلوث */}
-              {isM2Act2 && (
-                <div className="space-y-6 animate-in fade-in">
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-2 text-xs sm:text-sm font-black text-slate-800">
-                      <TableIcon className="w-4 h-4 text-asu-gold-dark" />
-                      <span>أولاً: جدول المقارنة بين المنطقتين (أ) و (ب):</span>
-                    </div>
-
-                    <div className="overflow-x-auto rounded-2xl border border-slate-200 shadow-2xs">
-                      <table className="w-full text-right text-xs sm:text-sm border-collapse">
-                        <thead>
-                          <tr className="bg-asu-navy text-white text-xs font-black">
-                            <th className="p-3 w-1/4 text-center border-l border-white/10">وجه المقارنة</th>
-                            <th className="p-3 w-[37.5%] text-center border-l border-white/10 bg-amber-950/40">
-                              المنطقة ( أ )
-                            </th>
-                            <th className="p-3 w-[37.5%] text-center bg-emerald-950/40">
-                              المنطقة ( ب )
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100 bg-white">
-                          <tr className="hover:bg-slate-50/80 transition-colors">
-                            <td className="p-3 font-black text-slate-800 bg-slate-50/70 border-l border-slate-100 text-center">
-                              مصادر التلوث
-                            </td>
-                            <td className="p-2.5 border-l border-slate-100">
-                              <input
-                                type="text"
-                                value={m2Act2CompSourcesA}
-                                onChange={(e) => setM2Act2CompSourcesA(e.target.value)}
-                                placeholder="اكتب مصادر التلوث في (أ)..."
-                                disabled={isSubmitting}
-                                className="w-full p-2.5 rounded-xl border border-slate-200 focus:border-asu-gold focus:ring-1 focus:ring-asu-gold/30 text-xs sm:text-sm text-slate-900 bg-white outline-hidden"
-                              />
-                            </td>
-                            <td className="p-2.5">
-                              <input
-                                type="text"
-                                value={m2Act2CompSourcesB}
-                                onChange={(e) => setM2Act2CompSourcesB(e.target.value)}
-                                placeholder="اكتب مصادر التلوث في (ب)..."
-                                disabled={isSubmitting}
-                                className="w-full p-2.5 rounded-xl border border-slate-200 focus:border-asu-gold focus:ring-1 focus:ring-asu-gold/30 text-xs sm:text-sm text-slate-900 bg-white outline-hidden"
-                              />
-                            </td>
-                          </tr>
-
-                          <tr className="hover:bg-slate-50/80 transition-colors">
-                            <td className="p-3 font-black text-slate-800 bg-slate-50/70 border-l border-slate-100 text-center">
-                              استخدامات الأرض
-                            </td>
-                            <td className="p-2.5 border-l border-slate-100">
-                              <input
-                                type="text"
-                                value={m2Act2CompLandUseA}
-                                onChange={(e) => setM2Act2CompLandUseA(e.target.value)}
-                                placeholder="استخدامات الأرض في (أ)..."
-                                disabled={isSubmitting}
-                                className="w-full p-2.5 rounded-xl border border-slate-200 focus:border-asu-gold focus:ring-1 focus:ring-asu-gold/30 text-xs sm:text-sm text-slate-900 bg-white outline-hidden"
-                              />
-                            </td>
-                            <td className="p-2.5">
-                              <input
-                                type="text"
-                                value={m2Act2CompLandUseB}
-                                onChange={(e) => setM2Act2CompLandUseB(e.target.value)}
-                                placeholder="استخدامات الأرض في (ب)..."
-                                disabled={isSubmitting}
-                                className="w-full p-2.5 rounded-xl border border-slate-200 focus:border-asu-gold focus:ring-1 focus:ring-asu-gold/30 text-xs sm:text-sm text-slate-900 bg-white outline-hidden"
-                              />
-                            </td>
-                          </tr>
-
-                          <tr className="hover:bg-slate-50/80 transition-colors">
-                            <td className="p-3 font-black text-slate-800 bg-slate-50/70 border-l border-slate-100 text-center">
-                              النشاط البشري
-                            </td>
-                            <td className="p-2.5 border-l border-slate-100">
-                              <input
-                                type="text"
-                                value={m2Act2CompHumanActA}
-                                onChange={(e) => setM2Act2CompHumanActA(e.target.value)}
-                                placeholder="النشاط البشري في (أ)..."
-                                disabled={isSubmitting}
-                                className="w-full p-2.5 rounded-xl border border-slate-200 focus:border-asu-gold focus:ring-1 focus:ring-asu-gold/30 text-xs sm:text-sm text-slate-900 bg-white outline-hidden"
-                              />
-                            </td>
-                            <td className="p-2.5">
-                              <input
-                                type="text"
-                                value={m2Act2CompHumanActB}
-                                onChange={(e) => setM2Act2CompHumanActB(e.target.value)}
-                                placeholder="النشاط البشري في (ب)..."
-                                disabled={isSubmitting}
-                                className="w-full p-2.5 rounded-xl border border-slate-200 focus:border-asu-gold focus:ring-1 focus:ring-asu-gold/30 text-xs sm:text-sm text-slate-900 bg-white outline-hidden"
-                              />
-                            </td>
-                          </tr>
-
-                          <tr className="hover:bg-slate-50/80 transition-colors">
-                            <td className="p-3 font-black text-slate-800 bg-slate-50/70 border-l border-slate-100 text-center">
-                              مستوى التلوث
-                            </td>
-                            <td className="p-2.5 border-l border-slate-100">
-                              <input
-                                type="text"
-                                value={m2Act2CompPollutionLevelA}
-                                onChange={(e) => setM2Act2CompPollutionLevelA(e.target.value)}
-                                placeholder="مستوى التلوث في (أ)..."
-                                disabled={isSubmitting}
-                                className="w-full p-2.5 rounded-xl border border-slate-200 focus:border-asu-gold focus:ring-1 focus:ring-asu-gold/30 text-xs sm:text-sm text-slate-900 bg-white outline-hidden"
-                              />
-                            </td>
-                            <td className="p-2.5">
-                              <input
-                                type="text"
-                                value={m2Act2CompPollutionLevelB}
-                                onChange={(e) => setM2Act2CompPollutionLevelB(e.target.value)}
-                                placeholder="مستوى التلوث في (ب)..."
-                                disabled={isSubmitting}
-                                className="w-full p-2.5 rounded-xl border border-slate-200 focus:border-asu-gold focus:ring-1 focus:ring-asu-gold/30 text-xs sm:text-sm text-slate-900 bg-white outline-hidden"
-                              />
-                            </td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2.5 pt-1">
-                    <label className="block text-xs sm:text-sm font-black text-slate-800 flex items-center gap-2">
-                      <Compass className="w-4 h-4 text-asu-gold-dark" />
-                      <span>ثانيًا: حدّد المنطقة الأعلى تلوثًا: <span className="text-rose-500">*</span></span>
-                    </label>
-                    <div className="grid grid-cols-2 gap-3 max-w-md">
-                      {['المنطقة ( أ )', 'المنطقة ( ب )'].map((reg) => {
-                        const isSelected = m2Act2HighestRegion === reg;
-                        return (
-                          <button
-                            key={reg}
-                            type="button"
-                            onClick={() => setM2Act2HighestRegion(reg)}
-                            className={`p-3.5 rounded-2xl font-black text-xs sm:text-sm transition-all cursor-pointer flex items-center justify-center gap-2 border-2 ${
-                              isSelected
-                                ? 'bg-asu-navy text-asu-gold border-asu-gold shadow-md ring-2 ring-asu-gold/30'
-                                : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'
-                            }`}
-                          >
-                            {isSelected && <CheckCircle2 className="w-4 h-4 text-asu-gold" />}
-                            <span>{reg}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <div className="space-y-3 pt-1">
-                    <label className="block text-xs sm:text-sm font-black text-slate-800">
-                      ثالثًا: سبب الاختيار (اذكر سببين يفسران اختيارك): <span className="text-rose-500">*</span>
-                    </label>
-                    <div className="space-y-2.5">
-                      <div className="flex items-center gap-2">
-                        <span className="w-7 h-7 rounded-lg bg-asu-navy text-white text-xs font-black flex items-center justify-center shrink-0">
-                          ١
-                        </span>
-                        <input
-                          type="text"
-                          value={m2Act2Reason1}
-                          onChange={(e) => setM2Act2Reason1(e.target.value)}
-                          placeholder="اكتب السبب الأول..."
-                          disabled={isSubmitting}
-                          className="w-full p-3 rounded-xl border border-slate-200 focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white transition-all outline-hidden font-medium"
-                        />
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <span className="w-7 h-7 rounded-lg bg-asu-navy text-white text-xs font-black flex items-center justify-center shrink-0">
-                          ٢
-                        </span>
-                        <input
-                          type="text"
-                          value={m2Act2Reason2}
-                          onChange={(e) => setM2Act2Reason2(e.target.value)}
-                          placeholder="اكتب السبب الثاني..."
-                          disabled={isSubmitting}
-                          className="w-full p-3 rounded-xl border border-slate-200 focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white transition-all outline-hidden font-medium"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* الموديول 2 - النشاط 3: أين نضع المصنع؟ */}
-              {isM2Act3 && (
-                <div className="space-y-6 animate-in fade-in">
-                  <div className="space-y-2.5">
-                    <label className="block text-xs sm:text-sm font-black text-slate-800 flex items-center gap-2">
-                      <Compass className="w-4 h-4 text-asu-gold-dark" />
-                      <span>أولاً: اختر الموقع الأنسب لإنشاء المصنع (الأقل تأثيرًا في السكان والبيئة): <span className="text-rose-500">*</span></span>
-                    </label>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      {[
-                        { id: 'الموقع (A)', label: 'الموقع (A)' },
-                        { id: 'الموقع (B)', label: 'الموقع (B)' },
-                        { id: 'الموقع (C)', label: 'الموقع (C)' },
-                      ].map((site) => {
-                        const isSelected = m2Act3Location === site.id;
-                        return (
-                          <button
-                            key={site.id}
-                            type="button"
-                            onClick={() => setM2Act3Location(site.id)}
-                            className={`p-4 rounded-2xl font-bold transition-all cursor-pointer text-center flex items-center justify-center gap-2 border-2 ${
-                              isSelected
-                                ? 'bg-asu-navy text-white border-asu-gold shadow-md ring-2 ring-asu-gold/30'
-                                : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'
-                            }`}
-                          >
-                            <span
-                              className={`text-sm sm:text-base font-black ${
-                                isSelected ? 'text-asu-gold' : 'text-asu-navy'
-                              }`}
-                            >
-                              {site.label}
-                            </span>
-                            {isSelected && <CheckCircle2 className="w-4 h-4 text-asu-gold" />}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <div className="space-y-3 pt-1">
-                    <label className="block text-xs sm:text-sm font-black text-slate-800">
-                      ثانيًا: سببي الاختيار (اذكر سببين مكانيين يفسران اختيار هذا الموقع): <span className="text-rose-500">*</span>
-                    </label>
-                    <div className="space-y-2.5">
-                      <div className="flex items-center gap-2">
-                        <span className="w-7 h-7 rounded-lg bg-asu-navy text-white text-xs font-black flex items-center justify-center shrink-0">
-                          ١
-                        </span>
-                        <input
-                          type="text"
-                          value={m2Act3Reason1}
-                          onChange={(e) => setM2Act3Reason1(e.target.value)}
-                          placeholder="اكتب السبب المكاني الأول..."
-                          disabled={isSubmitting}
-                          className="w-full p-3 rounded-xl border border-slate-200 focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white transition-all outline-hidden font-medium"
-                        />
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <span className="w-7 h-7 rounded-lg bg-asu-navy text-white text-xs font-black flex items-center justify-center shrink-0">
-                          ٢
-                        </span>
-                        <input
-                          type="text"
-                          value={m2Act3Reason2}
-                          onChange={(e) => setM2Act3Reason2(e.target.value)}
-                          placeholder="اكتب السبب المكاني الثاني..."
-                          disabled={isSubmitting}
-                          className="w-full p-3 rounded-xl border border-slate-200 focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white transition-all outline-hidden font-medium"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* =================================================================== */}
-              {/* نماذج الموديول الثالث                                               */}
-              {/* =================================================================== */}
-
-              {/* الموديول 3 - النشاط 1: ماذا تغيّر في المكان؟ */}
-              {isM3Act1 && (
-                <div className="space-y-6 animate-in fade-in">
-                  <div className="p-3.5 rounded-2xl bg-amber-50/90 border border-amber-200 text-xs sm:text-sm text-amber-900 font-bold flex items-center gap-2.5">
-                    <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
-                    <span>تأمل الصورتين للمكان نفسه (عام 2000 في الماضي وعام 2025 في الوقت الحاضر)، ثم أجب:</span>
-                  </div>
-
-                  {/* 1. اذكر ثلاث تغيرات ظهرت في الصورة الحديثة */}
-                  <div className="space-y-3">
-                    <label className="block text-xs sm:text-sm font-black text-slate-800 flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-asu-navy text-white text-xs font-black flex items-center justify-center shrink-0">
-                        ١
-                      </span>
-                      <span>اذكر ثلاث تغيرات ظهرت في الصورة الحديثة (عام 2025) مقارنة بالصورة القديمة (عام 2000): <span className="text-rose-500">*</span></span>
-                    </label>
-
-                    <div className="space-y-2.5">
-                      <div className="flex items-center gap-2">
-                        <span className="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 text-xs font-black flex items-center justify-center shrink-0 border border-slate-200">
-                          ١
-                        </span>
-                        <input
-                          type="text"
-                          value={m3Act1Change1}
-                          onChange={(e) => setM3Act1Change1(e.target.value)}
-                          placeholder="اكتب التغير الأول الملاحظ..."
-                          disabled={isSubmitting}
-                          className="w-full p-3 rounded-xl border border-slate-200 focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white transition-all outline-hidden font-medium"
-                        />
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <span className="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 text-xs font-black flex items-center justify-center shrink-0 border border-slate-200">
-                          ٢
-                        </span>
-                        <input
-                          type="text"
-                          value={m3Act1Change2}
-                          onChange={(e) => setM3Act1Change2(e.target.value)}
-                          placeholder="اكتب التغير الثاني الملاحظ..."
-                          disabled={isSubmitting}
-                          className="w-full p-3 rounded-xl border border-slate-200 focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white transition-all outline-hidden font-medium"
-                        />
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <span className="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 text-xs font-black flex items-center justify-center shrink-0 border border-slate-200">
-                          ٣
-                        </span>
-                        <input
-                          type="text"
-                          value={m3Act1Change3}
-                          onChange={(e) => setM3Act1Change3(e.target.value)}
-                          placeholder="اكتب التغير الثالث الملاحظ..."
-                          disabled={isSubmitting}
-                          className="w-full p-3 rounded-xl border border-slate-200 focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white transition-all outline-hidden font-medium"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* 2. اختر أحد هذه التغيرات وفسر سببه */}
-                  <div className="space-y-1.5 pt-1">
-                    <label className="block text-xs sm:text-sm font-black text-slate-800 flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-asu-navy text-white text-xs font-black flex items-center justify-center shrink-0">
-                        ٢
-                      </span>
-                      <span>اختر أحد هذه التغيرات وفسّر سببه: <span className="text-rose-500">*</span></span>
-                    </label>
-                    <textarea
-                      value={m3Act1Explain}
-                      onChange={(e) => setM3Act1Explain(e.target.value)}
-                      placeholder="اختر أحد التغيرات السابقة وفسّر سبب حدوثه مكانيًا وبيئيًا..."
-                      rows={3}
-                      disabled={isSubmitting}
-                      className="w-full p-3.5 rounded-2xl border border-slate-200 focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white placeholder:text-slate-400 transition-all outline-hidden leading-relaxed font-medium"
-                    />
-                  </div>
-
-                  {/* 3. ما الآثار المحتملة لاستمرار هذا التغير على المنطقة؟ */}
-                  <div className="space-y-1.5 pt-1">
-                    <label className="block text-xs sm:text-sm font-black text-slate-800 flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-asu-navy text-white text-xs font-black flex items-center justify-center shrink-0">
-                        ٣
-                      </span>
-                      <span>ما الآثار المحتملة لاستمرار هذا التغير على المنطقة؟ <span className="text-rose-500">*</span></span>
-                    </label>
-                    <textarea
-                      value={m3Act1Impact}
-                      onChange={(e) => setM3Act1Impact(e.target.value)}
-                      placeholder="اكتب توقعاتك للآثار المحتملة على السكان والموارد الطبيعية والبيئة..."
-                      rows={3}
-                      disabled={isSubmitting}
-                      className="w-full p-3.5 rounded-2xl border border-slate-200 focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white placeholder:text-slate-400 transition-all outline-hidden leading-relaxed font-medium"
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* الموديول 3 - النشاط 2: أين يزداد الخطر المناخي؟ */}
-              {isM3Act2 && (
-                <div className="space-y-6 animate-in fade-in">
-                  <div className="p-3.5 rounded-2xl bg-amber-50/90 border border-amber-200 text-xs sm:text-sm text-amber-900 font-bold flex items-center gap-2.5">
-                    <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
-                    <span>تأمل الخريطة التي توضح أربع مناطق في مصر (الساحلية، الحضرية، الزراعية، الجبلية الجافة) والأخطار المناخية:</span>
-                  </div>
-
-                  {/* 1. أي منطقة تتوقع أنها الأكثر تعرضاً لآثار التغير المناخي؟ ولماذا؟ */}
-                  <div className="space-y-3">
-                    <label className="block text-xs sm:text-sm font-black text-slate-800 flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-asu-navy text-white text-xs font-black flex items-center justify-center shrink-0">
-                        ١
-                      </span>
-                      <span>أي منطقة تتوقع أنها الأكثر تعرضاً لآثار التغير المناخي؟ ولماذا؟ <span className="text-rose-500">*</span></span>
-                    </label>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-                      {[
-                        { id: 'المنطقة (أ) - منطقة ساحلية', label: 'المنطقة ( أ )', sub: 'منطقة ساحلية' },
-                        { id: 'المنطقة (ب) - منطقة حضرية', label: 'المنطقة ( ب )', sub: 'منطقة حضرية' },
-                        { id: 'المنطقة (ج) - منطقة زراعية', label: 'المنطقة ( ج )', sub: 'منطقة زراعية' },
-                        { id: 'المنطقة (د) - منطقة جبلية جافة', label: 'المنطقة ( د )', sub: 'منطقة جبلية جافة' },
-                      ].map((reg) => {
-                        const isSelected = m3Act2HighestRegion === reg.id;
-                        return (
-                          <button
-                            key={reg.id}
-                            type="button"
-                            onClick={() => setM3Act2HighestRegion(reg.id)}
-                            className={`p-3.5 rounded-2xl font-bold transition-all cursor-pointer text-center flex flex-col items-center justify-center gap-1 border-2 ${
-                              isSelected
-                                ? 'bg-asu-navy text-white border-asu-gold shadow-md ring-2 ring-asu-gold/30'
-                                : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'
-                            }`}
-                          >
-                            <div className="flex items-center gap-1.5">
-                              <span className={`text-xs sm:text-sm font-black ${isSelected ? 'text-asu-gold' : 'text-asu-navy'}`}>
-                                {reg.label}
-                              </span>
-                              {isSelected && <CheckCircle2 className="w-3.5 h-3.5 text-asu-gold" />}
-                            </div>
-                            <span className={`text-[11px] font-medium ${isSelected ? 'text-slate-200' : 'text-slate-500'}`}>
-                              {reg.sub}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <textarea
-                      value={m3Act2HighestReason}
-                      onChange={(e) => setM3Act2HighestReason(e.target.value)}
-                      placeholder="ولماذا؟ اكتب تفسيرك وسبب اختيارك لهذه المنطقة تحديدًا..."
-                      rows={3}
-                      disabled={isSubmitting}
-                      className="w-full p-3.5 rounded-2xl border border-slate-200 focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white placeholder:text-slate-400 transition-all outline-hidden leading-relaxed font-medium"
-                    />
-                  </div>
-
-                  {/* 2. اذكر منطقة أخرى قد تتأثر بالتغيرات المناخية وحدد نوع الخطر المحتمل عليها */}
-                  <div className="space-y-3 pt-1">
-                    <label className="block text-xs sm:text-sm font-black text-slate-800 flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-asu-navy text-white text-xs font-black flex items-center justify-center shrink-0">
-                        ٢
-                      </span>
-                      <span>اذكر منطقة أخرى قد تتأثر بالتغيرات المناخية وحدد نوع الخطر المحتمل عليها: <span className="text-rose-500">*</span></span>
-                    </label>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <span className="block text-xs font-bold text-slate-600 mb-1.5">اسم المنطقة الأخرى:</span>
-                        <input
-                          type="text"
-                          value={m3Act2OtherRegion}
-                          onChange={(e) => setM3Act2OtherRegion(e.target.value)}
-                          placeholder="اكتب اسم المنطقة الأخرى من الخريطة..."
-                          disabled={isSubmitting}
-                          className="w-full p-3 rounded-xl border border-slate-200 focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white transition-all outline-hidden font-medium"
-                        />
-                      </div>
-
-                      <div>
-                        <span className="block text-xs font-bold text-slate-600 mb-1.5">نوع الخطر المحتمل عليها:</span>
-                        <input
-                          type="text"
-                          value={m3Act2OtherRisk}
-                          onChange={(e) => setM3Act2OtherRisk(e.target.value)}
-                          placeholder="حدد نوع الخطر المحتمل (مثلاً: جفاف، فيضانات، حرارة...)..."
-                          disabled={isSubmitting}
-                          className="w-full p-3 rounded-xl border border-slate-200 focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white transition-all outline-hidden font-medium"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* 3. اقترح إجراءً مناسباً للتكيف مع هذا الخطر في المنطقة التي اخترتها */}
-                  <div className="space-y-1.5 pt-1">
-                    <label className="block text-xs sm:text-sm font-black text-slate-800 flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-asu-navy text-white text-xs font-black flex items-center justify-center shrink-0">
-                        ٣
-                      </span>
-                      <span>اقترح إجراءً مناسباً للتكيف مع هذا الخطر في المنطقة التي اخترتها: <span className="text-rose-500">*</span></span>
-                    </label>
-                    <textarea
-                      value={m3Act2AdaptationMeasure}
-                      onChange={(e) => setM3Act2AdaptationMeasure(e.target.value)}
-                      placeholder="اكتب مقترحك العملي المناسب للتكيف مع الخطر في هذه المنطقة..."
-                      rows={3}
-                      disabled={isSubmitting}
-                      className="w-full p-3.5 rounded-2xl border border-slate-200 focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white placeholder:text-slate-400 transition-all outline-hidden leading-relaxed font-medium"
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* الموديول 3 - النشاط 3: تكيّف أم تخفيف؟ */}
-              {isM3Act3 && (
-                <div className="space-y-6 animate-in fade-in">
-                  <div className="p-3.5 rounded-2xl bg-amber-50/90 border border-amber-200 text-xs sm:text-sm text-amber-900 font-bold flex items-center gap-2.5">
-                    <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
-                    <span>صنف كل إجراء من الإجراءات الثمانية إلى (تكيّف) أو (تخفيف) عبر النقر على التصنيف المناسب:</span>
-                  </div>
-
-                  {/* جدول التصنيف */}
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-2 text-xs sm:text-sm font-black text-slate-800">
-                      <TableIcon className="w-4 h-4 text-asu-gold-dark" />
-                      <span>جدول تصنيف الإجراءات (تكيّف / تخفيف):</span>
-                    </div>
-
-                    <div className="overflow-x-auto rounded-2xl border border-slate-200 shadow-2xs">
-                      <table className="w-full text-right text-xs sm:text-sm">
-                        <thead>
-                          <tr className="bg-asu-navy text-white text-xs font-black">
-                            <th className="p-3 w-14 text-center">رقم الإجراء</th>
-                            <th className="p-3">الإجراء</th>
-                            <th className="p-3 w-48 text-center">التصنيف (تكيف / تخفيف)</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100 bg-white">
-                          {m3Act3Rows.map((row) => (
-                            <tr key={row.id} className="hover:bg-slate-50/80 transition-colors">
-                              <td className="p-3 text-center font-black text-slate-700 bg-slate-50/60 border-l border-slate-100">
-                                {row.id}
-                              </td>
-                              <td className="p-3 font-bold text-slate-800 border-l border-slate-100">
-                                {row.measure}
-                              </td>
-                              <td className="p-2.5 text-center">
-                                <div className="inline-flex rounded-xl p-1 bg-slate-100 border border-slate-200 gap-1">
-                                  <button
-                                    type="button"
-                                    onClick={() => handleM3Act3TypeChange(row.id, 'تكيف')}
-                                    disabled={isSubmitting}
-                                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                                      row.type === 'تكيف'
-                                        ? 'bg-emerald-600 text-white shadow-xs'
-                                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
-                                    }`}
-                                  >
-                                    تكيّف
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleM3Act3TypeChange(row.id, 'تخفيف')}
-                                    disabled={isSubmitting}
-                                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                                      row.type === 'تخفيف'
-                                        ? 'bg-asu-navy text-white shadow-xs'
-                                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
-                                    }`}
-                                  >
-                                    تخفيف
-                                  </button>
-                                </div>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-
-                  {/* تطبيق إضافي: اختيار الإجراء الأنسب لمواجهة مشكلة مناخية في منطقة محددة */}
-                  <div className="space-y-3 pt-2">
-                    <label className="block text-xs sm:text-sm font-black text-slate-800 flex items-center gap-2">
-                      <Compass className="w-4 h-4 text-asu-gold-dark" />
-                      <span>تطبيق: اختر الإجراء الأنسب لمواجهة مشكلة مناخية في منطقة محددة: <span className="text-rose-500">*</span></span>
-                    </label>
-
-                    <div className="space-y-3">
-                      <div>
-                        <span className="block text-xs font-bold text-slate-600 mb-1.5">الإجراء والمشكلة المناخية:</span>
-                        <input
-                          type="text"
-                          value={m3Act3ChosenMeasure}
-                          onChange={(e) => setM3Act3ChosenMeasure(e.target.value)}
-                          placeholder="مثلاً: الإجراء الأنسب لمواجهة ارتفاع درجات الحرارة في المدينة أو الجفاف..."
-                          disabled={isSubmitting}
-                          className="w-full p-3 rounded-xl border border-slate-200 focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white transition-all outline-hidden font-medium"
-                        />
-                      </div>
-
-                      <div>
-                        <span className="block text-xs font-bold text-slate-600 mb-1.5">سبب اختيارك لهذا الإجراء (فسر اختيارك):</span>
+                  <div className="space-y-4">
+                    {m1Act2Answers.map((item) => (
+                      <div
+                        key={item.id}
+                        className="p-4 rounded-2xl border border-slate-200/90 bg-slate-50/50 space-y-2.5"
+                      >
+                        <label className="flex items-center gap-2.5 text-xs sm:text-sm font-black text-slate-800">
+                          <span className="w-6 h-6 rounded-lg bg-asu-navy text-white text-xs font-black flex items-center justify-center shrink-0 font-mono">
+                            {item.id}
+                          </span>
+                          <span>
+                            {item.question} <span className="text-rose-500">*</span>
+                          </span>
+                        </label>
                         <textarea
-                          value={m3Act3ChosenReason}
-                          onChange={(e) => setM3Act3ChosenReason(e.target.value)}
-                          placeholder="اكتب تفسيرك وسبب اختيار هذا الإجراء كحل أمثل..."
-                          rows={3}
+                          value={item.answer}
+                          onChange={(e) => {
+                            setStatusMessage(null);
+                            handleM1Act2AnswerChange(item.id, e.target.value);
+                          }}
+                          placeholder="اكتب إجابتك هنا (إلزامي)..."
+                          rows={2}
                           disabled={isSubmitting}
-                          className="w-full p-3.5 rounded-2xl border border-slate-200 focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white placeholder:text-slate-400 transition-all outline-hidden leading-relaxed font-medium"
+                          className={`w-full p-3 rounded-xl border focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white placeholder:text-slate-400 transition-all outline-hidden leading-relaxed font-medium ${
+                            item.answer.trim() ? 'border-emerald-300' : 'border-slate-200'
+                          }`}
                         />
                       </div>
-                    </div>
+                    ))}
                   </div>
                 </div>
               )}
 
               {/* =================================================================== */}
-              {/* نماذج الموديول الرابع                                               */}
+              {/* نماذج الموديول الثاني (المتاحف الافتراضية في التعليم)                */}
               {/* =================================================================== */}
 
-              {/* الموديول 4 - النشاط 1: أيّهما أكثر استدامة؟ */}
+              {/* الموديول 2 - النشاط 1: تحليل موقف تعليمي */}
+              {isM2Act1 && (
+                <div className="space-y-5 animate-in fade-in">
+                  <div className="p-3.5 rounded-2xl bg-amber-50/90 border border-amber-200 text-xs sm:text-sm text-amber-900 font-bold flex items-center gap-2.5">
+                    <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
+                    <span>اقرأ الموقف التعليمي في الصورة أعلاه، ثم أجب عن الأسئلة الخمسة الآتية (جميع الإجابات إلزامية):</span>
+                  </div>
+
+                  <div className="space-y-4">
+                    {m2Act1Answers.map((item) => (
+                      <div
+                        key={item.id}
+                        className="p-4 rounded-2xl border border-slate-200/90 bg-slate-50/50 space-y-2.5"
+                      >
+                        <label className="flex items-center gap-2.5 text-xs sm:text-sm font-black text-slate-800">
+                          <span className="w-6 h-6 rounded-lg bg-asu-navy text-white text-xs font-black flex items-center justify-center shrink-0 font-mono">
+                            {item.id}
+                          </span>
+                          <span>
+                            {item.question} <span className="text-rose-500">*</span>
+                          </span>
+                        </label>
+                        <textarea
+                          value={item.answer}
+                          onChange={(e) => handleM2Act1AnswerChange(item.id, e.target.value)}
+                          placeholder="اكتب إجابتك هنا (إلزامي)..."
+                          rows={2}
+                          disabled={isSubmitting}
+                          className={`w-full p-3 rounded-xl border focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white placeholder:text-slate-400 transition-all outline-hidden leading-relaxed font-medium ${
+                            item.answer.trim() ? 'border-emerald-300' : 'border-slate-200'
+                          }`}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* الموديول 2 - النشاط 2: اقتراح توظيف تعليمي */}
+              {isM2Act2 && (
+                <div className="space-y-5 animate-in fade-in">
+                  <div className="p-3.5 rounded-2xl bg-amber-50/90 border border-amber-200 text-xs sm:text-sm text-amber-900 font-bold flex items-center gap-2.5">
+                    <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
+                    <span>اختر مقررًا أو موضوعًا دراسيًا من تخصصك، واقترح خطة متحف افتراضي تخدمه من خلال استكمال العناصر السبعة الآتية:</span>
+                  </div>
+
+                  <div className="space-y-4">
+                    {m2Act2Proposal.map((item) => {
+                      const useInput = item.id === 1 || item.id === 2 || item.id === 5;
+                      const placeholderMap: Record<number, string> = {
+                        1: 'مثال: العلوم - الجهاز الهضمي في جسم الإنسان (أو موضوع من تخصصك)...',
+                        2: 'مثال: متحف ... الافتراضي',
+                        3: 'اكتب الهدف التعليمي بوضوح...',
+                        4: 'مثال: نماذج ثلاثية الأبعاد، صور عالية الدقة، مقاطع فيديو، نصوص...',
+                        5: 'مثال: طلاب المرحلة الإعدادية / الصف ...',
+                        6: 'اذكر خطوات توظيف المتحف داخل الحصة الدراسية...',
+                        7: 'اذكر أدوات أو أساليب تقويم الطلاب بعد الزيارة...',
+                      };
+                      return (
+                        <div
+                          key={item.id}
+                          className="p-4 rounded-2xl border border-slate-200/90 bg-slate-50/50 space-y-2.5"
+                        >
+                          <label className="flex items-center gap-2.5 text-xs sm:text-sm font-black text-slate-800">
+                            <span className="w-6 h-6 rounded-lg bg-asu-navy text-white text-xs font-black flex items-center justify-center shrink-0 font-mono">
+                              {item.id}
+                            </span>
+                            <span>
+                              {item.question} <span className="text-rose-500">*</span>
+                            </span>
+                          </label>
+                          {useInput ? (
+                            <input
+                              type="text"
+                              value={item.answer}
+                              onChange={(e) => handleM2Act2ProposalChange(item.id, e.target.value)}
+                              placeholder={placeholderMap[item.id] || 'اكتب إجابتك هنا...'}
+                              disabled={isSubmitting}
+                              className={`w-full p-3 rounded-xl border focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white placeholder:text-slate-400 transition-all outline-hidden font-medium ${
+                                item.answer.trim() ? 'border-emerald-300' : 'border-slate-200'
+                              }`}
+                            />
+                          ) : (
+                            <textarea
+                              value={item.answer}
+                              onChange={(e) => handleM2Act2ProposalChange(item.id, e.target.value)}
+                              placeholder={placeholderMap[item.id] || 'اكتب إجابتك هنا...'}
+                              rows={2}
+                              disabled={isSubmitting}
+                              className={`w-full p-3 rounded-xl border focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white placeholder:text-slate-400 transition-all outline-hidden leading-relaxed font-medium ${
+                                item.answer.trim() ? 'border-emerald-300' : 'border-slate-200'
+                              }`}
+                            />
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* =================================================================== */}
+              {/* نماذج الموديول الثالث (أسس تصميم وإنتاج المتاحف الافتراضية)         */}
+              {/* =================================================================== */}
+
+              {/* الموديول 3 - النشاط 1: إعداد تصور أولي لمتحف افتراضي */}
+              {isM3Act1 && (
+                <div className="space-y-5 animate-in fade-in">
+                  <div className="p-3.5 rounded-2xl bg-amber-50/90 border border-amber-200 text-xs sm:text-sm text-amber-900 font-bold flex items-center gap-2.5">
+                    <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
+                    <span>اختر موضوعًا تعليميًا مناسبًا، ثم أعد تصورًا أوليًا لمتحف افتراضي يتضمن العناصر الثمانية الآتية (جميع الخانات إلزامية):</span>
+                  </div>
+
+                  <div className="space-y-4">
+                    {m3Act1Blueprint.map((item) => {
+                      const useInput = item.id === 1 || item.id === 2 || item.id === 4;
+                      const placeholderMap: Record<number, string> = {
+                        1: 'مثال: متحف الحضارة المصرية القديمة الافتراضي...',
+                        2: 'مثال: طلاب المرحلة الإعدادية (12 – 15 سنة)...',
+                        3: 'اكتب الهدف العام للمتحف بوضوح...',
+                        4: 'مثال: 4 قاعات رئيسية...',
+                        5: 'اذكر عنوان كل قاعة بالترتيب (قاعة 1: ... ، قاعة 2: ...)...',
+                        6: 'مثال: صور عالية الدقة، تماثيل ثلاثية الأبعاد، مخطوطات، خرائط...',
+                        7: 'مثال: نصوص تعريفية مختصرة، مقاطع فيديو، تعليقات صوتية...',
+                        8: 'اشرح مسار الزيارة من البداية حتى الخاتمة (بداية الدخول ← القاعة 1 ← ...)...',
+                      };
+                      return (
+                        <div
+                          key={item.id}
+                          className="p-4 rounded-2xl border border-slate-200/90 bg-slate-50/50 space-y-2.5"
+                        >
+                          <label className="flex items-center gap-2.5 text-xs sm:text-sm font-black text-slate-800">
+                            <span className="w-6 h-6 rounded-lg bg-asu-navy text-white text-xs font-black flex items-center justify-center shrink-0 font-mono">
+                              {item.id}
+                            </span>
+                            <span>
+                              {item.question} <span className="text-rose-500">*</span>
+                            </span>
+                          </label>
+                          {useInput ? (
+                            <input
+                              type="text"
+                              value={item.answer}
+                              onChange={(e) => handleM3Act1BlueprintChange(item.id, e.target.value)}
+                              placeholder={placeholderMap[item.id] || 'اكتب إجابتك هنا...'}
+                              disabled={isSubmitting}
+                              className={`w-full p-3 rounded-xl border focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white placeholder:text-slate-400 transition-all outline-hidden font-medium ${
+                                item.answer.trim() ? 'border-emerald-300' : 'border-slate-200'
+                              }`}
+                            />
+                          ) : (
+                            <textarea
+                              value={item.answer}
+                              onChange={(e) => handleM3Act1BlueprintChange(item.id, e.target.value)}
+                              placeholder={placeholderMap[item.id] || 'اكتب إجابتك هنا...'}
+                              rows={2}
+                              disabled={isSubmitting}
+                              className={`w-full p-3 rounded-xl border focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white placeholder:text-slate-400 transition-all outline-hidden leading-relaxed font-medium ${
+                                item.answer.trim() ? 'border-emerald-300' : 'border-slate-200'
+                              }`}
+                            />
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* الموديول 3 - النشاط 2: تنظيم معروضات داخل قاعات */}
+              {isM3Act2 && (
+                <div className="space-y-5 animate-in fade-in">
+                  <div className="p-3.5 rounded-2xl bg-amber-50/90 border border-amber-200 text-xs sm:text-sm text-amber-900 font-bold flex items-center gap-2.5">
+                    <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
+                    <span>تأمل القاعات الثلاث والمعروضات المتاحة في الصورة أعلاه (جمجمة ديناصور، أسطرلاب، إناء أثري، لوحة فنية، تمثال حديث، مخطوطة نادرة)، ثم استكمل البنود الأربعة الآتية (جميع الخانات إلزامية):</span>
+                  </div>
+
+                  <div className="space-y-4">
+                    {m3Act2Halls.map((item) => {
+                      const placeholderMap: Record<number, string> = {
+                        1: 'اذكر أسماء القاعات الافتراضية الثلاث التي تقترحها أو تعتمدها لتصنيف المعروضات...',
+                        2: 'وزّع كل معروضة من المعروضات الستة على القاعة المناسبة مع توضيح سبب وضعها في تلك القاعة...',
+                        3: 'حدّد الترتيب المقترح لعرض المعروضات داخل كل قاعة من القاعات الثلاث...',
+                        4: 'وضّح منطق التنظيم الذي اعتمدته (مثلاً: التنظيم الموضوعي، أو التسلسل الزمني، أو التدرج من البسيط للمركب)...',
+                      };
+                      return (
+                        <div
+                          key={item.id}
+                          className="p-4 rounded-2xl border border-slate-200/90 bg-slate-50/50 space-y-2.5"
+                        >
+                          <label className="flex items-center gap-2.5 text-xs sm:text-sm font-black text-slate-800">
+                            <span className="w-6 h-6 rounded-lg bg-asu-navy text-white text-xs font-black flex items-center justify-center shrink-0 font-mono">
+                              {item.id}
+                            </span>
+                            <span>
+                              {item.question} <span className="text-rose-500">*</span>
+                            </span>
+                          </label>
+                          <textarea
+                            value={item.answer}
+                            onChange={(e) => handleM3Act2HallsChange(item.id, e.target.value)}
+                            placeholder={placeholderMap[item.id] || 'اكتب إجابتك هنا (إلزامي)...'}
+                            rows={3}
+                            disabled={isSubmitting}
+                            className={`w-full p-3 rounded-xl border focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white placeholder:text-slate-400 transition-all outline-hidden leading-relaxed font-medium ${
+                              item.answer.trim() ? 'border-emerald-300' : 'border-slate-200'
+                            }`}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* =================================================================== */}
+              {/* نموذج الموديول الرابع (المشروع التطبيقي النهائي عبر ArtSteps)        */}
+              {/* =================================================================== */}
+
               {isM4Act1 && (
                 <div className="space-y-6 animate-in fade-in">
-                  <div className="p-3.5 rounded-2xl bg-amber-50/90 border border-amber-200 text-xs sm:text-sm text-amber-900 font-bold flex items-center gap-2.5">
-                    <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
-                    <span>تأمل البيانات والصور في المنطقتين (استخدام المياه، الطاقة، إدارة المخلفات، المساحات الخضراء)، ثم أجب:</span>
-                  </div>
-
-                  {/* 1. أي المنطقتين أكثر استدامة؟ */}
-                  <div className="space-y-3">
-                    <label className="block text-xs sm:text-sm font-black text-slate-800 flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-asu-navy text-white text-xs font-black flex items-center justify-center shrink-0">
-                        ١
+                  {/* خطوات تنفيذ المشروع الـ 10 */}
+                  <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-3">
+                    <div className="flex items-center justify-between flex-wrap gap-2">
+                      <span className="text-xs sm:text-sm font-black text-asu-navy flex items-center gap-2">
+                        <Sparkles className="w-4 h-4 text-asu-gold-dark shrink-0" />
+                        <span>المطلوب لتنفيذ المشروع (١٠ خطوات متكاملة):</span>
                       </span>
-                      <span>أيّ المنطقتين أكثر استدامة؟ <span className="text-rose-500">*</span></span>
-                    </label>
+                      <a
+                        href="https://www.artsteps.com"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-700 hover:text-sky-900 bg-sky-50 border border-sky-200 px-3 py-1 rounded-xl"
+                      >
+                        <span>فتح منصة ArtSteps</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <ol className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-700 leading-relaxed">
                       {[
-                        { id: 'المنطقة الأولى (الريفية / الخضراء المستدامة)', label: 'المنطقة الأولى (الريفية / الخضراء)', sub: 'طاقة متجددة وترشيد مياه ومساحات خضراء' },
-                        { id: 'المنطقة الثانية (الحضرية كثيفة المباني)', label: 'المنطقة الثانية (الحضرية)', sub: 'اعتماد على الوقود واستهلاك مرتفع للمياه' },
-                      ].map((reg) => {
-                        const isSelected = m4Act1Region === reg.id;
-                        return (
-                          <button
-                            key={reg.id}
-                            type="button"
-                            onClick={() => setM4Act1Region(reg.id)}
-                            className={`p-4 rounded-2xl font-bold transition-all cursor-pointer text-center flex flex-col items-center justify-center gap-1 border-2 ${
-                              isSelected
-                                ? 'bg-asu-navy text-white border-asu-gold shadow-md ring-2 ring-asu-gold/30'
-                                : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'
-                            }`}
-                          >
-                            <div className="flex items-center gap-1.5">
-                              <span className={`text-xs sm:text-sm font-black ${isSelected ? 'text-asu-gold' : 'text-asu-navy'}`}>
-                                {reg.label}
-                              </span>
-                              {isSelected && <CheckCircle2 className="w-4 h-4 text-asu-gold" />}
-                            </div>
-                            <span className={`text-[11px] font-medium ${isSelected ? 'text-slate-200' : 'text-slate-500'}`}>
-                              {reg.sub}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* 2. اذكر ثلاثة أدلة من الجدول تدعم اختيارك */}
-                  <div className="space-y-3 pt-1">
-                    <label className="block text-xs sm:text-sm font-black text-slate-800 flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-asu-navy text-white text-xs font-black flex items-center justify-center shrink-0">
-                        ٢
-                      </span>
-                      <span>اذكر ثلاثة أدلة من الجدول تدعم اختيارك: <span className="text-rose-500">*</span></span>
-                    </label>
-
-                    <div className="space-y-2.5">
-                      <div className="flex items-center gap-2">
-                        <span className="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 text-xs font-black flex items-center justify-center shrink-0 border border-slate-200">
-                          ١
-                        </span>
-                        <input
-                          type="text"
-                          value={m4Act1Evidence1}
-                          onChange={(e) => setM4Act1Evidence1(e.target.value)}
-                          placeholder="اكتب الدليل الأول من الجدول..."
-                          disabled={isSubmitting}
-                          className="w-full p-3 rounded-xl border border-slate-200 focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white transition-all outline-hidden font-medium"
-                        />
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <span className="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 text-xs font-black flex items-center justify-center shrink-0 border border-slate-200">
-                          ٢
-                        </span>
-                        <input
-                          type="text"
-                          value={m4Act1Evidence2}
-                          onChange={(e) => setM4Act1Evidence2(e.target.value)}
-                          placeholder="اكتب الدليل الثاني من الجدول..."
-                          disabled={isSubmitting}
-                          className="w-full p-3 rounded-xl border border-slate-200 focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white transition-all outline-hidden font-medium"
-                        />
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <span className="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 text-xs font-black flex items-center justify-center shrink-0 border border-slate-200">
-                          ٣
-                        </span>
-                        <input
-                          type="text"
-                          value={m4Act1Evidence3}
-                          onChange={(e) => setM4Act1Evidence3(e.target.value)}
-                          placeholder="اكتب الدليل الثالث من الجدول..."
-                          disabled={isSubmitting}
-                          className="w-full p-3 rounded-xl border border-slate-200 focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white transition-all outline-hidden font-medium"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* 3. وضح كيف يمكن تحسين استدامة المنطقة الأقل استدامة */}
-                  <div className="space-y-1.5 pt-1">
-                    <label className="block text-xs sm:text-sm font-black text-slate-800 flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-asu-navy text-white text-xs font-black flex items-center justify-center shrink-0">
-                        ٣
-                      </span>
-                      <span>وضّح كيف يمكن تحسين استدامة المنطقة الأقل استدامة: <span className="text-rose-500">*</span></span>
-                    </label>
-                    <textarea
-                      value={m4Act1Improvement}
-                      onChange={(e) => setM4Act1Improvement(e.target.value)}
-                      placeholder="اكتب مقترحات عملية لتحسين استدامة هذه المنطقة (في مجالات المياه، الطاقة، المخلفات، والمساحات الخضراء)..."
-                      rows={3}
-                      disabled={isSubmitting}
-                      className="w-full p-3.5 rounded-2xl border border-slate-200 focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white placeholder:text-slate-400 transition-all outline-hidden leading-relaxed font-medium"
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* الموديول 4 - النشاط 2: أين نبدأ التدخل؟ */}
-              {isM4Act2 && (
-                <div className="space-y-6 animate-in fade-in">
-                  <div className="p-3.5 rounded-2xl bg-amber-50/90 border border-amber-200 text-xs sm:text-sm text-amber-900 font-bold flex items-center gap-2.5">
-                    <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
-                    <span>تأمل الخريطة والبيانات الواردة في الجدول لمقارنة المناطق الثلاث (أ، ب، ج)، ثم أجب:</span>
-                  </div>
-
-                  {/* 1. ما المنطقة ذات الأولوية للتدخل؟ */}
-                  <div className="space-y-3">
-                    <label className="block text-xs sm:text-sm font-black text-slate-800 flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-asu-navy text-white text-xs font-black flex items-center justify-center shrink-0">
-                        ١
-                      </span>
-                      <span>ما المنطقة ذات الأولوية للتدخل؟ <span className="text-rose-500">*</span></span>
-                    </label>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      {[
-                        { id: 'المنطقة (أ)', label: 'المنطقة ( أ )', sub: '500 ألف نسمة | تلوث هواء وماء وصرف | شدة مرتفعة' },
-                        { id: 'المنطقة (ب)', label: 'المنطقة ( ب )', sub: '250 ألف نسمة | نقص مياه وتدهور تربة | شدة متوسطة' },
-                        { id: 'المنطقة (ج)', label: 'المنطقة ( ج )', sub: '80 ألف نسمة | تصحر وعواصف ترابية | شدة متوسطة' },
-                      ].map((reg) => {
-                        const isSelected = m4Act2PriorityRegion === reg.id;
-                        return (
-                          <button
-                            key={reg.id}
-                            type="button"
-                            onClick={() => setM4Act2PriorityRegion(reg.id)}
-                            className={`p-4 rounded-2xl font-bold transition-all cursor-pointer text-center flex flex-col items-center justify-center gap-1 border-2 ${
-                              isSelected
-                                ? 'bg-asu-navy text-white border-asu-gold shadow-md ring-2 ring-asu-gold/30'
-                                : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'
-                            }`}
-                          >
-                            <div className="flex items-center gap-1.5">
-                              <span className={`text-xs sm:text-sm font-black ${isSelected ? 'text-asu-gold' : 'text-asu-navy'}`}>
-                                {reg.label}
-                              </span>
-                              {isSelected && <CheckCircle2 className="w-4 h-4 text-asu-gold" />}
-                            </div>
-                            <span className={`text-[11px] font-medium leading-snug ${isSelected ? 'text-slate-200' : 'text-slate-500'}`}>
-                              {reg.sub}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* 2. اذكر سببين لإختيارك لهذه المنطقة */}
-                  <div className="space-y-3 pt-1">
-                    <label className="block text-xs sm:text-sm font-black text-slate-800 flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-asu-navy text-white text-xs font-black flex items-center justify-center shrink-0">
-                        ٢
-                      </span>
-                      <span>اذكر سببين لإختيارك لهذه المنطقة: <span className="text-rose-500">*</span></span>
-                    </label>
-
-                    <div className="space-y-2.5">
-                      <div className="flex items-center gap-2">
-                        <span className="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 text-xs font-black flex items-center justify-center shrink-0 border border-slate-200">
-                          ١
-                        </span>
-                        <input
-                          type="text"
-                          value={m4Act2Reason1}
-                          onChange={(e) => setM4Act2Reason1(e.target.value)}
-                          placeholder="اكتب السبب الأول لاختيار هذه المنطقة كأولوية..."
-                          disabled={isSubmitting}
-                          className="w-full p-3 rounded-xl border border-slate-200 focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white transition-all outline-hidden font-medium"
-                        />
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <span className="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 text-xs font-black flex items-center justify-center shrink-0 border border-slate-200">
-                          ٢
-                        </span>
-                        <input
-                          type="text"
-                          value={m4Act2Reason2}
-                          onChange={(e) => setM4Act2Reason2(e.target.value)}
-                          placeholder="اكتب السبب الثاني لاختيار هذه المنطقة كأولوية..."
-                          disabled={isSubmitting}
-                          className="w-full p-3 rounded-xl border border-slate-200 focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white transition-all outline-hidden font-medium"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* 3. اقترح إجراءين مناسبين لمعالجة المشكلة البيئية في هذه المنطقة */}
-                  <div className="space-y-3 pt-1">
-                    <label className="block text-xs sm:text-sm font-black text-slate-800 flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-asu-navy text-white text-xs font-black flex items-center justify-center shrink-0">
-                        ٣
-                      </span>
-                      <span>اقترح إجراءين مناسبين لمعالجة المشكلة البيئية في هذه المنطقة: <span className="text-rose-500">*</span></span>
-                    </label>
-
-                    <div className="space-y-2.5">
-                      <div className="flex items-center gap-2">
-                        <span className="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 text-xs font-black flex items-center justify-center shrink-0 border border-slate-200">
-                          ١
-                        </span>
-                        <input
-                          type="text"
-                          value={m4Act2Action1}
-                          onChange={(e) => setM4Act2Action1(e.target.value)}
-                          placeholder="اكتب المقترح الأول لمعالجة المشكلة البيئية..."
-                          disabled={isSubmitting}
-                          className="w-full p-3 rounded-xl border border-slate-200 focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white transition-all outline-hidden font-medium"
-                        />
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <span className="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 text-xs font-black flex items-center justify-center shrink-0 border border-slate-200">
-                          ٢
-                        </span>
-                        <input
-                          type="text"
-                          value={m4Act2Action2}
-                          onChange={(e) => setM4Act2Action2(e.target.value)}
-                          placeholder="اكتب المقترح الثاني لمعالجة المشكلة البيئية..."
-                          disabled={isSubmitting}
-                          className="w-full p-3 rounded-xl border border-slate-200 focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white transition-all outline-hidden font-medium"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* الموديول 4 - النشاط 3: كيف نجعل الحي أكثر استدامة؟ */}
-              {isM4Act3 && (
-                <div className="space-y-6 animate-in fade-in">
-                  <div className="p-3.5 rounded-2xl bg-amber-50/90 border border-amber-200 text-xs sm:text-sm text-amber-900 font-bold flex items-center gap-2.5">
-                    <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
-                    <span>اختر ثلاثة إجراءات من الخيارات المقترحة لتحسين استدامة الحي، وحدد المكان الأنسب لتنفيذ كل إجراء، ثم فسر اختيارك:</span>
-                  </div>
-
-                  {/* كروت الخيارات المقترحة للاسترشاد */}
-                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
-                    <span className="text-xs font-black text-asu-navy block">
-                      خيارات مقترحة ومعالم من المخطط (للاسترشاد):
-                    </span>
-                    <div className="flex flex-wrap gap-2 text-xs">
-                      {['تركيب حاويات فرز المخلفات', 'استخدام الطاقة الشمسية', 'زراعة الأشجار وتوسيع المساحات الخضراء', 'ترشيد استخدام المياه'].map((item) => (
-                        <span key={item} className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 font-bold">
-                          • {item}
-                        </span>
+                        { t: 'التخطيط للمتحف الافتراضي:', d: 'تحديد عنوان المتحف، والمقرر الدراسي، والفئة المستهدفة، والأهداف التعليمية، والموضوعات التي سيتناولها المتحف.' },
+                        { t: 'تصميم الهيكل البنائي للمتحف:', d: 'إنشاء القاعات الافتراضية، وتحديد مساحاتها وأبعادها، وإضافة الجدران والأبواب والمداخل والممرات، وتنظيم العلاقات المكانية بين القاعات.' },
+                        { t: 'تصميم البيئة الداخلية للمتحف:', d: 'اختيار الألوان والخامات المناسبة للجدران والأرضيات والأسقف، وضبط المظهر العام للقاعات بما يحقق التناسق والجاذبية البصرية.' },
+                        { t: 'إعداد المعروضات التعليمية:', d: 'جمع وإعداد الصور والنصوص والفيديوهات والنماذج ثلاثية الأبعاد المرتبطة بموضوعات المقرر الدراسي، مع مراعاة دقة المعلومات وجودة الوسائط.' },
+                        { t: 'إضافة المعروضات والوسائط المتعددة:', d: 'إدراج الصور والفيديوهات والنصوص والنماذج ثلاثية الأبعاد داخل المتحف، وإضافة العناوين والأوصاف والمعلومات التعريفية لكل معروضة.' },
+                        { t: 'تنظيم المعروضات داخل القاعات:', d: 'توزيع المعروضات وترتيبها وفق تسلسل منطقي يتناسب مع موضوعات المقرر، وضبط أحجامها ومواضعها واتجاهاتها والمسافات بينها.' },
+                        { t: 'تصميم مسار الزيارة الافتراضية:', d: 'تحديد نقطة بداية الزيارة، وإنشاء مسار تنقل منظم بين القاعات، وإضافة نقاط الجولة الموجهة، وضبط مواقع الكاميرا وزوايا الرؤية.' },
+                        { t: 'معاينة المتحف الافتراضي:', d: 'تشغيل وضع المعاينة والتجول داخل القاعات للتحقق من سلامة البناء، وتنظيم المعروضات، ووضوح النصوص، وجودة الوسائط، وسهولة التنقل.' },
+                        { t: 'مراجعة المتحف وتحسينه:', d: 'اكتشاف الأخطاء التصميمية والفنية ومعالجتها، وإجراء التعديلات اللازمة على توزيع المعروضات وأحجامها ومواقعها ومسارات الحركة.' },
+                        { t: 'نشر المتحف الافتراضي:', d: 'حفظ المشروع، وإعداد بيانات النشر، ونشر المتحف، ثم مشاركة رابط المتحف النهائي لعرضه وتقويمه.' },
+                      ].map((step, sIdx) => (
+                        <li
+                          key={sIdx}
+                          className="p-3 rounded-xl bg-white border border-slate-200/80 flex items-start gap-2.5"
+                        >
+                          <span className="w-6 h-6 rounded-lg bg-asu-navy text-asu-gold text-[11px] font-mono font-black flex items-center justify-center shrink-0 mt-0.5">
+                            {sIdx + 1}
+                          </span>
+                          <div>
+                            <span className="font-black text-asu-navy block mb-0.5">{step.t}</span>
+                            <span className="text-[11px] text-slate-600 font-medium">{step.d}</span>
+                          </div>
+                        </li>
                       ))}
-                    </div>
-                    <div className="flex flex-wrap gap-2 text-xs pt-1">
-                      {['أرض فضاء', 'مدرسة', 'حديقة صغيرة', 'طريق رئيسي', 'مناطق سكنية', 'حاويات مخلفات'].map((item) => (
-                        <span key={item} className="px-2.5 py-1 rounded-lg bg-asu-navy/5 border border-asu-navy/15 text-asu-navy font-bold">
-                          📍 {item}
-                        </span>
-                      ))}
+                    </ol>
+
+                    <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 leading-relaxed">
+                      <span className="font-black block mb-0.5">المنتج النهائي المطلوب:</span>
+                      <span className="font-medium">
+                        متحف افتراضي تعليمي متكامل مرتبط بمقرر دراسي، يشتمل على قاعات افتراضية منظمة، ومعروضات تعليمية متنوعة، ووسائط متعددة، ومسار زيارة واضح، وعناصر تفاعلية مناسبة، مع الالتزام بمعايير التصميم التربوي والبصري وجودة المنتج النهائي.
+                      </span>
                     </div>
                   </div>
 
-                  {/* جدول الإجراءات الثلاثة */}
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-2 text-xs sm:text-sm font-black text-slate-800">
-                      <TableIcon className="w-4 h-4 text-asu-gold-dark" />
-                      <span>جدول خطة تحسين استدامة الحي:</span>
+                  {/* خانات تسليم بيانات المشروع النهائي والرابط */}
+                  <div className="space-y-4">
+                    <div className="p-3.5 rounded-2xl bg-asu-navy/5 border border-asu-navy/20 text-xs sm:text-sm text-asu-navy font-black flex items-center gap-2">
+                      <Award className="w-4 h-4 text-asu-gold-dark shrink-0" />
+                      <span>وثّق خطوات تنفيذ متحفك الافتراضي وأرفق رابط المشروع المنشور (جميع الخانات إلزامية):</span>
                     </div>
 
-                    <div className="overflow-x-auto rounded-2xl border border-slate-200 shadow-2xs">
-                      <table className="w-full text-right text-xs sm:text-sm">
-                        <thead>
-                          <tr className="bg-asu-navy text-white text-xs font-black">
-                            <th className="p-3 w-12 text-center">م</th>
-                            <th className="p-3 min-w-[180px]">الإجراء الذي اخترته</th>
-                            <th className="p-3 min-w-[150px]">المكان الأنسب للتنفيذ</th>
-                            <th className="p-3 min-w-[200px]">سبب الاختيار</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100 bg-white">
-                          {m4Act3Rows.map((row) => (
-                            <tr key={row.id} className="hover:bg-slate-50/80 transition-colors">
-                              <td className="p-3 text-center font-black text-slate-700 bg-slate-50/60 border-l border-slate-100">
-                                {row.id}
-                              </td>
-                              <td className="p-2.5 border-l border-slate-100">
-                                <input
-                                  type="text"
-                                  value={row.measure}
-                                  onChange={(e) => handleM4Act3Change(row.id, 'measure', e.target.value)}
-                                  placeholder="اكتب الإجراء المختار..."
-                                  disabled={isSubmitting}
-                                  className="w-full p-2.5 rounded-xl border border-slate-200 focus:border-asu-gold focus:ring-1 focus:ring-asu-gold/30 text-xs sm:text-sm text-slate-900 bg-white outline-hidden"
-                                />
-                              </td>
-                              <td className="p-2.5 border-l border-slate-100">
-                                <input
-                                  type="text"
-                                  value={row.location}
-                                  onChange={(e) => handleM4Act3Change(row.id, 'location', e.target.value)}
-                                  placeholder="المكان الأنسب بالحي..."
-                                  disabled={isSubmitting}
-                                  className="w-full p-2.5 rounded-xl border border-slate-200 focus:border-asu-gold focus:ring-1 focus:ring-asu-gold/30 text-xs sm:text-sm text-slate-900 bg-white outline-hidden"
-                                />
-                              </td>
-                              <td className="p-2.5">
-                                <input
-                                  type="text"
-                                  value={row.reason}
-                                  onChange={(e) => handleM4Act3Change(row.id, 'reason', e.target.value)}
-                                  placeholder="فسر سبب اختيار هذا المكان..."
-                                  disabled={isSubmitting}
-                                  className="w-full p-2.5 rounded-xl border border-slate-200 focus:border-asu-gold focus:ring-1 focus:ring-asu-gold/30 text-xs sm:text-sm text-slate-900 bg-white outline-hidden"
-                                />
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
+                    {m4ProjectFields.map((item) => {
+                      const isUrl = item.id === 8;
+                      const useTextInput = item.id === 1 || item.id === 2 || isUrl;
+                      const placeholderMap: Record<number, string> = {
+                        1: 'اكتب عنوان المتحف الافتراضي الذي أنشأته...',
+                        2: 'مثال: مقرر العلوم - الصف الأول الإعدادي...',
+                        3: 'اذكر الأهداف التعليمية وأهم موضوعات المقرر التي يتناولها المتحف...',
+                        4: 'صف عدد القاعات وأبعادها والألوان والخامات المستخدمة للجدران والأرضيات...',
+                        5: 'اذكر المعروضات والوسائط (صور، نصوص، فيديو، 3D) وكيفية تنظيمها داخل القاعات...',
+                        6: 'وضّح نقطة البداية وترتيب القاعات ونقاط الكاميرا في الجولة الافتراضية الموجهة...',
+                        7: 'اذكر الملاحظات التي اكتشفتها أثناء المعاينة والتحسينات التي نفذتها قبل النشر...',
+                        8: 'https://www.artsteps.com/view/...',
+                      };
+                      return (
+                        <div
+                          key={item.id}
+                          className="p-4 rounded-2xl border border-slate-200/90 bg-slate-50/50 space-y-2.5"
+                        >
+                          <label className="flex items-center gap-2.5 text-xs sm:text-sm font-black text-slate-800">
+                            <span className="w-6 h-6 rounded-lg bg-asu-navy text-white text-xs font-black flex items-center justify-center shrink-0 font-mono">
+                              {item.id}
+                            </span>
+                            <span>
+                              {item.question} <span className="text-rose-500">*</span>
+                            </span>
+                          </label>
+                          {useTextInput ? (
+                            <input
+                              type={isUrl ? 'url' : 'text'}
+                              dir={isUrl ? 'ltr' : undefined}
+                              value={item.answer}
+                              onChange={(e) => handleM4ProjectChange(item.id, e.target.value)}
+                              placeholder={placeholderMap[item.id] || 'اكتب إجابتك هنا...'}
+                              disabled={isSubmitting}
+                              className={`w-full p-3 rounded-xl border focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white placeholder:text-slate-400 transition-all outline-hidden font-medium ${
+                                item.answer.trim() ? 'border-emerald-300' : 'border-slate-200'
+                              }`}
+                            />
+                          ) : (
+                            <textarea
+                              value={item.answer}
+                              onChange={(e) => handleM4ProjectChange(item.id, e.target.value)}
+                              placeholder={placeholderMap[item.id] || 'اكتب إجابتك هنا...'}
+                              rows={2}
+                              disabled={isSubmitting}
+                              className={`w-full p-3 rounded-xl border focus:border-asu-gold focus:ring-2 focus:ring-asu-gold/20 text-xs sm:text-sm text-slate-900 bg-white placeholder:text-slate-400 transition-all outline-hidden leading-relaxed font-medium ${
+                                item.answer.trim() ? 'border-emerald-300' : 'border-slate-200'
+                              }`}
+                            />
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -2009,19 +1390,6 @@ export function ModuleActivityBox({
                       <span>العودة للشرائح</span>
                     </Button>
                   ) : null}
-
-                  {activeActivityIndex < resolvedActivities.length - 1 && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="md"
-                      onClick={() => setActiveActivityIndex((prev) => prev + 1)}
-                      className="gap-2 text-xs sm:text-sm font-bold border-asu-navy/30 bg-asu-navy/5 text-asu-navy hover:bg-asu-navy hover:text-white cursor-pointer transition-all"
-                    >
-                      <span>الانتقال إلى النشاط التالي</span>
-                      <ArrowLeft className="w-4 h-4 mr-1" />
-                    </Button>
-                  )}
                 </div>
 
                 <div className="flex items-center gap-2.5">
@@ -2038,43 +1406,75 @@ export function ModuleActivityBox({
                     </Button>
                   )}
 
-                  <Button
-                    type="submit"
-                    variant="gold"
-                    size="lg"
-                    disabled={isSubmitting}
-                    className="gap-2 shadow-lg shadow-asu-gold/25 font-black text-xs sm:text-sm cursor-pointer"
-                  >
-                    <Send className="w-4 h-4 ml-1" />
-                    <span>{isSubmitting ? 'جاري الحفظ والتسليم...' : 'حفظ وتسليم حل الأنشطة'}</span>
-                  </Button>
+                  {activeActivityIndex < resolvedActivities.length - 1 ? (
+                    <Button
+                      type="button"
+                      variant="gold"
+                      size="lg"
+                      onClick={() => handleSelectActivityTab(activeActivityIndex + 1)}
+                      className="gap-2 shadow-lg shadow-asu-gold/25 font-black text-xs sm:text-sm cursor-pointer"
+                    >
+                      <span>الانتقال إلى النشاط التالي</span>
+                      <ArrowLeft className="w-4 h-4 mr-1" />
+                    </Button>
+                  ) : (
+                    <Button
+                      type="submit"
+                      variant="gold"
+                      size="lg"
+                      disabled={isSubmitting}
+                      className="gap-2 shadow-lg shadow-asu-gold/25 font-black text-xs sm:text-sm cursor-pointer"
+                    >
+                      <Send className="w-4 h-4 ml-1" />
+                      <span>{isSubmitting ? 'جاري الحفظ والتسليم...' : 'حفظ وتسليم حل الأنشطة'}</span>
+                    </Button>
+                  )}
                 </div>
               </div>
             </form>
           ) : (
-            /* عرض الإجابة المسلمة */
-            <div className="space-y-4">
-              <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
-                <span className="text-xs font-bold text-slate-500 block">
-                  إجابتك المسجلة في الأنشطة التطبيقية:
-                </span>
-                <pre className="text-xs sm:text-sm text-slate-900 leading-relaxed whitespace-pre-wrap bg-white p-4 rounded-xl border border-slate-200/60 font-sans">
-                  {existingSubmission?.answerText}
-                </pre>
-
-                {existingSubmission?.submittedAt && (
-                  <span className="text-[11px] text-slate-400 block pt-1 font-mono">
-                    تاريخ التسليم:{' '}
-                    {new Date(existingSubmission.submittedAt).toLocaleDateString('ar-EG', {
-                      day: 'numeric',
-                      month: 'long',
-                      year: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
+            /* عرض الإجابة المسلمة بشكل احترافي منسق */
+            <div className="space-y-5 animate-in fade-in duration-300">
+              <div className="p-3.5 sm:p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2 text-xs text-slate-600 font-bold">
+                  <FileCheck2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>
+                    {(submittedAtLocal || existingSubmission?.submittedAt)
+                      ? `تم التسليم في ${new Date(
+                          submittedAtLocal || existingSubmission!.submittedAt
+                        ).toLocaleDateString('ar-EG', {
+                          day: 'numeric',
+                          month: 'long',
+                          year: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}`
+                      : 'تم تسجيل الإجابات في السجل الأكاديمي'}
                   </span>
+                </div>
+
+                {typeof existingSubmission?.score === 'number' ? (
+                  <Badge variant="success" className="gap-1.5 text-xs font-black py-1 px-3">
+                    <Award className="w-3.5 h-3.5" />
+                    <span>الدرجة المعتمدة: {existingSubmission.score} / 100</span>
+                  </Badge>
+                ) : (
+                  <Badge
+                    variant="outline"
+                    className="gap-1.5 text-xs font-bold py-1 px-3 bg-amber-50 text-amber-800 border-amber-200"
+                  >
+                    <Clock className="w-3.5 h-3.5 text-amber-600" />
+                    <span>بانتظار مراجعة وتقييم الدكتور</span>
+                  </Badge>
                 )}
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200/70">
+              </div>
+
+              <SubmittedActivitySummary
+                text={submittedText || existingSubmission?.answerText}
+              />
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200/70">
+                <div className="flex flex-wrap items-center gap-2">
                   {onBackToSlides && (
                     <Button
                       type="button"
@@ -2088,19 +1488,30 @@ export function ModuleActivityBox({
                     </Button>
                   )}
 
-                  {onProceedToQuiz && (
-                    <Button
-                      type="button"
-                      variant="gold"
-                      size="md"
-                      onClick={onProceedToQuiz}
-                      className="gap-2 font-black text-xs sm:text-sm cursor-pointer shadow-md shadow-asu-gold/20"
-                    >
-                      <span>الانتقال للاختبار</span>
-                      <ArrowLeft className="w-4 h-4 mr-1" />
-                    </Button>
-                  )}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setIsEditing(true)}
+                    className="gap-1.5 text-xs border-asu-gold text-asu-navy hover:bg-asu-gold/10 font-bold cursor-pointer"
+                  >
+                    <Edit3 className="w-3.5 h-3.5" />
+                    <span>تعديل الإجابات</span>
+                  </Button>
                 </div>
+
+                {onProceedToQuiz && (
+                  <Button
+                    type="button"
+                    variant="gold"
+                    size="lg"
+                    onClick={onProceedToQuiz}
+                    className="gap-2 font-black text-xs sm:text-sm cursor-pointer shadow-lg shadow-asu-gold/20"
+                  >
+                    <span>الانتقال إلى التقويم البنائي</span>
+                    <ArrowLeft className="w-4 h-4 mr-1" />
+                  </Button>
+                )}
               </div>
             </div>
           )}

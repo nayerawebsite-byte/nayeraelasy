@@ -51,7 +51,7 @@ export function Navbar({ user }: NavbarProps) {
         <Link
           href="/"
           className="flex items-center gap-1.5 sm:gap-2.5 shrink min-w-0 group py-1"
-          aria-label="الصفحة الرئيسية - جامعة عين شمس"
+          aria-label="الصفحة الرئيسية - جامعة طنطا"
           onClick={() => setMobileMenuOpen(false)}
         >
           {/* لوجو الجامعة الرسمي */}
@@ -59,7 +59,7 @@ export function Navbar({ user }: NavbarProps) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={ASU_LOGO_URL}
-              alt="شعار جامعة عين شمس"
+              alt="شعار جامعة طنطا"
               className="w-full h-full object-contain"
             />
           </div>
@@ -68,14 +68,14 @@ export function Navbar({ user }: NavbarProps) {
           <div className="text-right min-w-0">
             <div className="flex items-center gap-1">
               <span className="font-extrabold text-asu-navy text-[11px] sm:text-sm md:text-base leading-tight truncate">
-                منصة الوعي بقضايا البيئة
+                منصة إنتاج المتاحف الافتراضية
               </span>
               <span className="hidden md:inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-asu-gold/15 text-asu-gold-dark border border-asu-gold/30 shrink-0">
-                جامعة عين شمس
+                جامعة طنطا
               </span>
             </div>
             <span className="block text-[8px] sm:text-xs text-slate-500 font-medium truncate">
-              البيئة الرقمية • كلية الدراسات العليا
+              البيئة الرقمية • كلية التربية النوعية
             </span>
           </div>
         </Link>

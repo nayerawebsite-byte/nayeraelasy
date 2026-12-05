@@ -92,7 +92,7 @@ export default function CompleteProfilePage() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={ASU_LOGO_URL}
-                alt="جامعة عين شمس"
+                alt="جامعة طنطا"
                 className="w-full h-full object-contain"
               />
             </div>
@@ -106,7 +106,7 @@ export default function CompleteProfilePage() {
                 استكمال بيانات الطالب الأكاديمية
               </CardTitle>
               <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto leading-relaxed">
-                مرحباً بك في منصة الوعي بقضايا البيئة للمرحلة الثانوية! لتوثيق مشاركتك ورصد نتائجك بدقة،
+                مرحباً بك في منصة تنمية مهارات إنتاج المتاحف الافتراضية! لتوثيق مشاركتك ورصد نتائجك بدقة،
                 يُرجى إكمال بياناتك الرسمية وتعيين كلمة مرور خاصة بك.
               </p>
             </div>
@@ -240,7 +240,7 @@ export default function CompleteProfilePage() {
                 <div className="pt-2 text-center">
                   <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-400">
                     <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>بياناتكم مسجلة برعاية وإشراف كلية الدراسات العليا والبحوث البيئية - جامعة عين شمس</span>
+                    <span>بياناتكم مسجلة برعاية وإشراف كلية التربية النوعية - جامعة طنطا</span>
                   </span>
                 </div>
               </form>

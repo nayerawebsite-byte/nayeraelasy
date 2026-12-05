@@ -76,7 +76,7 @@ export function LibraryManager({ initialVideos }: LibraryManagerProps) {
               <Input
                 label="عنوان الفيديو *"
                 name="title"
-                placeholder="مثال: النظم البيئية وأثرها على التنوع الحيوي"
+                placeholder="مثال: تصميم متحف افتراضي ثلاثي الأبعاد باستخدام ArtSteps"
                 required
                 disabled={isPending}
               />

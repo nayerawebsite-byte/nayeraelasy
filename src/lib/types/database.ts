@@ -1,5 +1,9 @@
 export type UserRole = 'admin' | 'student';
 
+export type ExperimentalGroup = 'G1' | 'G2' | 'G3' | 'G4';
+export type GamificationType = 'progress_bar' | 'leaderboard';
+export type PersonalityType = 'extrovert' | 'introvert';
+
 export type ExamType = 'pre_test' | 'post_test' | `module_${string}`;
 
 export interface UserProfile {
@@ -17,6 +21,9 @@ export interface StudentActivitySubmission {
   answerText: string;
   fileUrl?: string;
   submittedAt: string;
+  score?: number | null;
+  gradedAt?: string;
+  feedback?: string;
 }
 
 export interface ModuleQuizResult {
@@ -24,23 +31,38 @@ export interface ModuleQuizResult {
   total: number;
   completedAt: string;
   answers: Record<string, number>;
+  writtenAnswers?: Record<string, string>;
+}
+
+export interface SelfAssessmentQuestion {
+  id: string;
+  question_text: string;
 }
 
 export interface StudentAccount {
   id: string;
-  username: string; // e.g. user1001
+  username: string; // e.g. st1001
   password: string; // initial random or updated password
   fullName: string;
   phone: string;
+  experimentalGroup?: ExperimentalGroup;
+  gamificationType?: GamificationType;
+  personalityType?: PersonalityType;
+  completedSlidesModules?: string[];
+  totalPoints?: number;
   isProfileCompleted: boolean;
   isBanned: boolean;
   preScore: number | null;
   postScore: number | null;
+  preScaleScore?: number | null;
+  postScaleScore?: number | null;
   preTestAnswers?: Record<string, number>;
   postTestAnswers?: Record<string, number>;
+  preScaleAnswers?: Record<string, number>;
+  postScaleAnswers?: Record<string, number>;
   moduleQuizScores?: Record<string, ModuleQuizResult>; // e.g. { "module-1": { score: 5, total: 5, completedAt: "..." } }
   activitySubmissions?: Record<string, StudentActivitySubmission>;
-  moduleProgress: string; // '0/2', '1/2', etc.
+  moduleProgress: string; // '0/4', '1/4', etc.
   status: 'completed' | 'in_progress' | 'not_started';
   createdAt: string;
   updatedAt?: string;
@@ -98,6 +120,7 @@ export interface ModuleData {
   sections: ModuleSection[];
   activity: ModuleActivity;
   activities?: ModuleActivity[];
+  selfAssessmentQuestions?: SelfAssessmentQuestion[];
   createdAt?: string;
   updatedAt?: string;
 }

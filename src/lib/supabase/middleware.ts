@@ -1,39 +1,9 @@
-import { createServerClient } from '@supabase/ssr'
-import { NextResponse, type NextRequest } from 'next/server'
+import { NextResponse, type NextRequest } from 'next/server';
 
+/**
+ * المنصة تعتمد على نظام الجلسات الموقّعة رقمياً (HMAC-SHA256) بالكامل،
+ * لذا تم إلغاء استدعاء supabase.auth.getUser() غير المستخدم لمنع استنزاف الطلبات وإضافة زمن انتظار على كل صفحة.
+ */
 export async function updateSession(request: NextRequest) {
-  let supabaseResponse = NextResponse.next({
-    request,
-  })
-
-  // تخطي استدعاء الشبكة فوراً إذا كانت بيانات سوبابيز تجريبية لمنع الـ Timeout والبطء
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || ''
-  if (!url || url.includes('placeholder') || url.includes('dummy') || url.includes('your-project-id')) {
-    return supabaseResponse
-  }
-
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return request.cookies.getAll()
-        },
-        setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
-          supabaseResponse = NextResponse.next({
-            request,
-          })
-          cookiesToSet.forEach(({ name, value, options }) =>
-            supabaseResponse.cookies.set(name, value, options)
-          )
-        },
-      },
-    }
-  )
-
-  await supabase.auth.getUser()
-
-  return supabaseResponse
+  return NextResponse.next({ request });
 }
