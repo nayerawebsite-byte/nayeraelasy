@@ -14,7 +14,7 @@ interface Supervisor {
 
 const PRIMARY_SUPERVISORS: Supervisor[] = [
   {
-    name: 'أ.د/ حسناء عبد العاطي إسماعيل الطياخ',
+    name: 'أ.د/ حسناء عبد العاطي إسماعيل الطباخ',
     role: 'أستاذ ورئيس قسم تكنولوجيا التعليم',
     affiliation: 'كلية التربية النوعية - جامعة طنطا',
   },
