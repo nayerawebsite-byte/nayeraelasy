@@ -1241,11 +1241,25 @@ export async function getSupervisionAdminsInternal(): Promise<
     return [];
   }
 
-  return data.map((row) => ({
-    id: String(row.id),
-    username: String(row.username),
-    fullName: String(row.full_name || row.username),
-    isBanned: Boolean(row.is_banned),
-    createdAt: String(row.created_at || ''),
-  }));
+  const PRIORITY_ORDER: Record<string, number> = {
+    'admin-hasnaa': 1,
+    'admin-sanaa': 2,
+    'admin-amira': 3,
+    'admin-nayera': 4,
+  };
+
+  return data
+    .map((row) => ({
+      id: String(row.id),
+      username: String(row.username),
+      fullName: String(row.full_name || row.username),
+      isBanned: Boolean(row.is_banned),
+      createdAt: String(row.created_at || ''),
+    }))
+    .sort((a, b) => {
+      const pa = PRIORITY_ORDER[a.id] ?? 999;
+      const pb = PRIORITY_ORDER[b.id] ?? 999;
+      if (pa !== pb) return pa - pb;
+      return a.createdAt.localeCompare(b.createdAt);
+    });
 }
