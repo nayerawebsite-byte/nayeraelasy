@@ -3,9 +3,13 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { getLibraryVideos } from '@/lib/actions/library.actions';
-import { getStudentsListAction } from '@/lib/actions/student.actions';
+import {
+  getStudentsListAction,
+  getSupervisionAdminsAction,
+} from '@/lib/actions/student.actions';
 import { getModulesListAction } from '@/lib/actions/module.actions';
 import { getAllQuestionsAction } from '@/lib/actions/exam.actions';
+import { getVerifiedSessionCached } from '@/lib/server/data';
 import { AdminDashboardTabs } from '@/components/admin/admin-dashboard-tabs';
 import { ASU_LOGO_URL } from '@/lib/constants/branding';
 
@@ -15,11 +19,15 @@ export const metadata = {
 };
 
 export default async function AdminDashboardPage() {
-  const [students, videos, modules, questions] = await Promise.all([
+  const session = await getVerifiedSessionCached();
+  const isRootAdmin = session?.role === 'admin' && session.id === 'admin-root-id';
+
+  const [students, videos, modules, questions, supervisionAdmins] = await Promise.all([
     getStudentsListAction(),
     getLibraryVideos(),
     getModulesListAction(),
     getAllQuestionsAction(),
+    isRootAdmin ? getSupervisionAdminsAction() : Promise.resolve([]),
   ]);
 
   return (
@@ -75,6 +83,8 @@ export default async function AdminDashboardPage() {
         modules={modules}
         questions={questions}
         videos={videos}
+        isRootAdmin={isRootAdmin}
+        supervisionAdmins={supervisionAdmins}
       />
     </div>
   );

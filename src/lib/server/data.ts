@@ -1209,3 +1209,43 @@ export async function recordModuleCompletionInternal(
   await writeLocalStudentsFile(students);
   return { success: true, progress: students[idx].moduleProgress };
 }
+
+/**
+ * جلب حسابات فريق الإعداد والإشراف (ذات صلاحيات الإدارة المخزنة في جدول accounts)
+ * تُستخدم للمشرف العام فقط ولا تعيد كلمات المرور أبداً
+ */
+export async function getSupervisionAdminsInternal(): Promise<
+  Array<{
+    id: string;
+    username: string;
+    fullName: string;
+    isBanned: boolean;
+    createdAt: string;
+  }>
+> {
+  if (!isLiveSupabaseConfigured()) {
+    return [];
+  }
+
+  const supabase = createServiceClient();
+  const { data, error } = await supabase
+    .from('accounts')
+    .select('id, username, full_name, is_banned, created_at')
+    .eq('role', 'admin')
+    .order('created_at', { ascending: true });
+
+  if (error || !data) {
+    if (error) {
+      console.error('Supabase getSupervisionAdminsInternal error:', error.message);
+    }
+    return [];
+  }
+
+  return data.map((row) => ({
+    id: String(row.id),
+    username: String(row.username),
+    fullName: String(row.full_name || row.username),
+    isBanned: Boolean(row.is_banned),
+    createdAt: String(row.created_at || ''),
+  }));
+}

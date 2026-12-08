@@ -6,6 +6,7 @@ import type {
   ExperimentalGroup,
   GamificationType,
   StudentAccount,
+  SupervisionAdminAccount,
 } from '@/lib/types/database';
 import { createServiceClient } from '@/lib/supabase/server';
 import { isLiveSupabaseConfigured } from '@/lib/supabase/config';
@@ -34,6 +35,7 @@ import {
   getCurrentStudentCached,
   getStudentFullAdminInternal,
   getStudentProgressRowByIdOrUsername,
+  getSupervisionAdminsInternal,
   getVerifiedSessionCached,
   mapDbAccountToStudent,
   mapStudentToDbAccount,
@@ -54,6 +56,117 @@ function invalidateLeaderboardCaches(group?: ExperimentalGroup) {
 export async function getStudentsListAction(): Promise<StudentAccount[]> {
   await assertAdmin();
   return getAllStudentsAdminInternal();
+}
+
+async function assertRootAdmin() {
+  const session = await assertAdmin();
+  if (session.id !== 'admin-root-id') {
+    throw new Error('غير مصرح — هذه الصلاحية محصورة بحساب المشرف العام فقط');
+  }
+  return session;
+}
+
+// جلب حسابات فريق الإعداد والإشراف (مرئية للمشرف العام فقط)
+export async function getSupervisionAdminsAction(): Promise<SupervisionAdminAccount[]> {
+  const session = await getVerifiedUserSession();
+  if (!session || session.role !== 'admin' || session.id !== 'admin-root-id') {
+    return [];
+  }
+  return getSupervisionAdminsInternal();
+}
+
+// إعادة تعيين كلمة مرور أحد حسابات الإعداد والإشراف (للمشرف العام فقط)
+export async function resetSupervisionAdminPasswordAction(
+  adminId: string,
+  customPassword?: string
+): Promise<{ success: boolean; newPassword?: string; error?: string }> {
+  try {
+    await assertRootAdmin();
+    const cleanId = adminId.trim();
+    if (!cleanId) return { success: false, error: 'معرف الحساب غير صالح' };
+
+    const plainPassword =
+      customPassword && customPassword.trim().length >= 6
+        ? customPassword.trim()
+        : `TuAdmin@${generateSecurePassword(6)}`;
+
+    if (plainPassword.length > 128) {
+      return { success: false, error: 'كلمة المرور طويلة جداً' };
+    }
+
+    if (!isLiveSupabaseConfigured()) {
+      return { success: false, error: 'قاعدة البيانات غير مفعّلة' };
+    }
+
+    const supabase = createServiceClient();
+    const { data, error } = await supabase
+      .from('accounts')
+      .update({
+        password: hashPassword(plainPassword),
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', cleanId)
+      .eq('role', 'admin')
+      .select('id')
+      .maybeSingle();
+
+    if (error || !data) {
+      return { success: false, error: 'تعذر تحديث كلمة المرور لحساب الإشراف' };
+    }
+
+    revalidatePath('/admin/dashboard');
+    return { success: true, newPassword: plainPassword };
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : 'تعذر تحديث كلمة المرور';
+    return { success: false, error: msg };
+  }
+}
+
+// إيقاف أو تفعيل أحد حسابات الإعداد والإشراف (للمشرف العام فقط)
+export async function toggleBanSupervisionAdminAction(
+  adminId: string
+): Promise<{ success: boolean; isBanned?: boolean; error?: string }> {
+  try {
+    await assertRootAdmin();
+    const cleanId = adminId.trim();
+    if (!cleanId) return { success: false, error: 'معرف الحساب غير صالح' };
+
+    if (!isLiveSupabaseConfigured()) {
+      return { success: false, error: 'قاعدة البيانات غير مفعّلة' };
+    }
+
+    const supabase = createServiceClient();
+    const { data: existing, error: fetchError } = await supabase
+      .from('accounts')
+      .select('id, is_banned')
+      .eq('id', cleanId)
+      .eq('role', 'admin')
+      .maybeSingle();
+
+    if (fetchError || !existing) {
+      return { success: false, error: 'لم يتم العثور على حساب الإشراف' };
+    }
+
+    const nextBanned = !Boolean(existing.is_banned);
+    const { error: updateError } = await supabase
+      .from('accounts')
+      .update({
+        is_banned: nextBanned,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', cleanId)
+      .eq('role', 'admin');
+
+    if (updateError) {
+      return { success: false, error: 'تعذر تحديث حالة الحساب' };
+    }
+
+    revalidatePath('/admin/dashboard');
+    return { success: true, isBanned: nextBanned };
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : 'تعذر تحديث حالة الحساب';
+    return { success: false, error: msg };
+  }
 }
 
 // دالة جلب تفاصيل وإجابات طالب واحد كاملة عند الطلب فقط (لنافذة المعاينة الإدارية)

@@ -169,3 +169,11 @@ export interface StudentSummary {
   preTestSubmission: ExamSubmission | null;
   postTestSubmission: ExamSubmission | null;
 }
+
+export interface SupervisionAdminAccount {
+  id: string;
+  username: string;
+  fullName: string;
+  isBanned: boolean;
+  createdAt: string;
+}

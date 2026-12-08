@@ -1,7 +1,12 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import type { StudentAccount, ModuleData, QuestionWithAnswer } from '@/lib/types/database';
+import type {
+  StudentAccount,
+  ModuleData,
+  QuestionWithAnswer,
+  SupervisionAdminAccount,
+} from '@/lib/types/database';
 import type { LibraryVideo } from '@/lib/actions/library.actions';
 import { StudentManager } from '@/components/admin/student-manager';
 import { ModuleAdminManager } from '@/components/admin/module-admin-manager';
@@ -21,6 +26,8 @@ interface AdminDashboardTabsProps {
   modules: ModuleData[];
   questions: QuestionWithAnswer[];
   videos: LibraryVideo[];
+  isRootAdmin?: boolean;
+  supervisionAdmins?: SupervisionAdminAccount[];
 }
 
 type TabType = 'students' | 'activities' | 'modules' | 'questions' | 'library';
@@ -30,6 +37,8 @@ export function AdminDashboardTabs({
   modules,
   questions,
   videos,
+  isRootAdmin = false,
+  supervisionAdmins = [],
 }: AdminDashboardTabsProps) {
   const [activeTab, setActiveTab] = useState<TabType>('students');
   const [studentsState, setStudentsState] = useState<StudentAccount[]>(students);
@@ -169,6 +178,8 @@ export function AdminDashboardTabs({
             onStudentsChange={setStudentsState}
             allQuestions={questions}
             modules={modules}
+            isRootAdmin={isRootAdmin}
+            initialSupervisionAdmins={supervisionAdmins}
           />
         )}
 
