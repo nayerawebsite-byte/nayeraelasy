@@ -26,9 +26,10 @@ import {
 
 interface AdminsManagerProps {
   initialAdmins: SupervisionAdminAccount[];
+  canManage?: boolean;
 }
 
-export function AdminsManager({ initialAdmins }: AdminsManagerProps) {
+export function AdminsManager({ initialAdmins, canManage = false }: AdminsManagerProps) {
   const [admins, setAdmins] = useState<SupervisionAdminAccount[]>(initialAdmins);
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<'all' | 'supervision' | 'official'>('all');
@@ -221,24 +222,28 @@ export function AdminsManager({ initialAdmins }: AdminsManagerProps) {
             </div>
             <div>
               <h2 className="text-sm sm:text-base font-black text-white">
-                إدارة حسابات المشرفين والمسؤولين
+                حسابات المشرفين والمسؤولين
               </h2>
               <p className="text-[11px] text-slate-200">
-                قسم خاص بحساب المشرف العام لإدارة فريق الإعداد والإشراف وحسابات المسؤولين دون التأثير على الطلاب
+                {canManage
+                  ? 'إدارة فريق الإعداد والإشراف وحسابات المسؤولين بشكل مستقل عن شؤون الطلاب'
+                  : 'قائمة فريق الإعداد والإشراف وحسابات المسؤولين المعتمدة في المنصة'}
               </p>
             </div>
           </div>
 
-          <Button
-            type="button"
-            variant="gold"
-            size="sm"
-            onClick={() => setShowAddModal(true)}
-            className="gap-1.5 font-black text-xs shrink-0 w-fit"
-          >
-            <UserPlus className="w-4 h-4" />
-            <span>إضافة مشرف / مسؤول</span>
-          </Button>
+          {canManage && (
+            <Button
+              type="button"
+              variant="gold"
+              size="sm"
+              onClick={() => setShowAddModal(true)}
+              className="gap-1.5 font-black text-xs shrink-0 w-fit"
+            >
+              <UserPlus className="w-4 h-4" />
+              <span>إضافة مشرف / مسؤول</span>
+            </Button>
+          )}
         </div>
 
         <CardContent className="p-4 sm:p-5 space-y-4">
@@ -329,7 +334,7 @@ export function AdminsManager({ initialAdmins }: AdminsManagerProps) {
                   <th className="py-3 px-3">البريد الإلكتروني للدخول</th>
                   <th className="py-3 px-3">التصنيف</th>
                   <th className="py-3 px-3">الحالة</th>
-                  <th className="py-3 px-3 text-left">الإجراءات</th>
+                  {canManage && <th className="py-3 px-3 text-left">الإجراءات</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-xs">
@@ -387,45 +392,47 @@ export function AdminsManager({ initialAdmins }: AdminsManagerProps) {
                         </Badge>
                       )}
                     </td>
-                    <td className="py-3 px-3">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          disabled={isLoading}
-                          onClick={() => {
-                            setResettingAdmin(adm);
-                            setCustomPassword('');
-                          }}
-                          className="h-7 px-2.5 text-[11px] gap-1 border-slate-300 text-asu-navy"
-                        >
-                          <KeyRound className="w-3 h-3" />
-                          <span>تغيير كلمة المرور</span>
-                        </Button>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          disabled={isLoading}
-                          onClick={() => handleToggleBan(adm)}
-                          className={`h-7 px-2.5 text-[11px] gap-1 ${
-                            adm.isBanned
-                              ? 'border-emerald-300 text-emerald-700 hover:bg-emerald-50'
-                              : 'border-rose-200 text-rose-700 hover:bg-rose-50'
-                          }`}
-                        >
-                          <Ban className="w-3 h-3" />
-                          <span>{adm.isBanned ? 'تفعيل' : 'إيقاف'}</span>
-                        </Button>
-                      </div>
-                    </td>
+                    {canManage && (
+                      <td className="py-3 px-3">
+                        <div className="flex items-center justify-end gap-1.5">
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            disabled={isLoading}
+                            onClick={() => {
+                              setResettingAdmin(adm);
+                              setCustomPassword('');
+                            }}
+                            className="h-7 px-2.5 text-[11px] gap-1 border-slate-300 text-asu-navy"
+                          >
+                            <KeyRound className="w-3 h-3" />
+                            <span>تغيير كلمة المرور</span>
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            disabled={isLoading}
+                            onClick={() => handleToggleBan(adm)}
+                            className={`h-7 px-2.5 text-[11px] gap-1 ${
+                              adm.isBanned
+                                ? 'border-emerald-300 text-emerald-700 hover:bg-emerald-50'
+                                : 'border-rose-200 text-rose-700 hover:bg-rose-50'
+                            }`}
+                          >
+                            <Ban className="w-3 h-3" />
+                            <span>{adm.isBanned ? 'تفعيل' : 'إيقاف'}</span>
+                          </Button>
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 ))}
 
                 {filteredAdmins.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="py-8 text-center text-xs text-slate-500">
+                    <td colSpan={canManage ? 6 : 5} className="py-8 text-center text-xs text-slate-500">
                       لا توجد حسابات مطابقة لنتيجة البحث الحالية.
                     </td>
                   </tr>

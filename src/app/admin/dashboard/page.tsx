@@ -27,7 +27,7 @@ export default async function AdminDashboardPage() {
     getLibraryVideos(),
     getModulesListAction(),
     getAllQuestionsAction(),
-    isRootAdmin ? getSupervisionAdminsAction() : Promise.resolve([]),
+    getSupervisionAdminsAction(),
   ]);
 
   return (

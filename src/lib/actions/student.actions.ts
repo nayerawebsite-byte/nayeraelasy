@@ -66,12 +66,9 @@ async function assertRootAdmin() {
   return session;
 }
 
-// جلب حسابات فريق الإعداد والإشراف والمسؤولين (مرئية للمشرف العام فقط)
+// جلب حسابات فريق الإعداد والإشراف والمسؤولين لعرضها داخل لوحة الإدارة (بدون كلمات مرور)
 export async function getSupervisionAdminsAction(): Promise<SupervisionAdminAccount[]> {
-  const session = await getVerifiedUserSession();
-  if (!session || session.role !== 'admin' || session.id !== 'admin-root-id') {
-    return [];
-  }
+  await assertAdmin();
   return getSupervisionAdminsInternal();
 }
 
