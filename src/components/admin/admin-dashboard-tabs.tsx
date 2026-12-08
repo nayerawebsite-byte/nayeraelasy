@@ -13,12 +13,14 @@ import { ModuleAdminManager } from '@/components/admin/module-admin-manager';
 import { QuestionBankManager } from '@/components/admin/question-bank-manager';
 import { LibraryManager } from '@/components/admin/library-manager';
 import { ActivitiesLeaderboardManager } from '@/components/admin/activities-leaderboard-manager';
+import { AdminsManager } from '@/components/admin/admins-manager';
 import {
   Users,
   BookOpen,
   FileQuestion,
   Film,
   Trophy,
+  ShieldCheck,
 } from 'lucide-react';
 
 interface AdminDashboardTabsProps {
@@ -30,7 +32,7 @@ interface AdminDashboardTabsProps {
   supervisionAdmins?: SupervisionAdminAccount[];
 }
 
-type TabType = 'students' | 'activities' | 'modules' | 'questions' | 'library';
+type TabType = 'students' | 'admins' | 'activities' | 'modules' | 'questions' | 'library';
 
 export function AdminDashboardTabs({
   students,
@@ -58,7 +60,11 @@ export function AdminDashboardTabs({
   return (
     <div className="space-y-6 text-right">
       {/* شريط التبويبات المتجاوب */}
-      <div className="bg-white p-2 rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-sm grid grid-cols-2 lg:grid-cols-5 gap-2">
+      <div
+        className={`bg-white p-2 rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-sm grid grid-cols-2 gap-2 ${
+          isRootAdmin ? 'lg:grid-cols-6' : 'lg:grid-cols-5'
+        }`}
+      >
         {/* تبويب الطلاب */}
         <button
           type="button"
@@ -79,6 +85,29 @@ export function AdminDashboardTabs({
             {studentsState.length}
           </span>
         </button>
+
+        {/* تبويب المشرفين والمسؤولين (للمشرف العام فقط) */}
+        {isRootAdmin && (
+          <button
+            type="button"
+            onClick={() => setActiveTab('admins')}
+            className={`py-3 px-3 sm:px-4 rounded-xl sm:rounded-2xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer touch-manipulation select-none active:scale-95 ${
+              activeTab === 'admins'
+                ? 'bg-asu-navy text-white shadow-md'
+                : 'text-slate-600 hover:bg-slate-100'
+            }`}
+          >
+            <ShieldCheck className="w-4 h-4 shrink-0 text-asu-gold-light" />
+            <span className="truncate">المشرفون</span>
+            <span
+              className={`px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-mono font-bold shrink-0 ${
+                activeTab === 'admins' ? 'bg-white/20 text-white' : 'bg-asu-gold-50 text-asu-gold-dark'
+              }`}
+            >
+              {supervisionAdmins.length}
+            </span>
+          </button>
+        )}
 
         {/* تبويب تقييم الأنشطة ولوحات الصدارة */}
         <button
@@ -178,9 +207,11 @@ export function AdminDashboardTabs({
             onStudentsChange={setStudentsState}
             allQuestions={questions}
             modules={modules}
-            isRootAdmin={isRootAdmin}
-            initialSupervisionAdmins={supervisionAdmins}
           />
+        )}
+
+        {activeTab === 'admins' && isRootAdmin && (
+          <AdminsManager initialAdmins={supervisionAdmins} />
         )}
 
         {activeTab === 'activities' && (

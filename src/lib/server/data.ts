@@ -364,7 +364,13 @@ async function ensureStudentsSeededInSupabase(): Promise<void> {
  */
 export async function findAccountForLogin(identifier: string): Promise<DbAccountRow | null> {
   const cleanId = identifier.trim().toLowerCase();
-  const aliasUsername = cleanId === 'student1' ? 'user1001' : cleanId;
+  const numberedAdminMatch = cleanId.match(/^admin0?([1-9]|10)(?:@tu\.edu\.eg)?$/);
+  const aliasUsername =
+    cleanId === 'student1'
+      ? 'user1001'
+      : numberedAdminMatch
+      ? `admin${numberedAdminMatch[1]}@tu.edu.eg`
+      : cleanId;
 
   if (isLiveSupabaseConfigured()) {
     const supabase = createServiceClient();
@@ -1219,6 +1225,7 @@ export async function getSupervisionAdminsInternal(): Promise<
     id: string;
     username: string;
     fullName: string;
+    category: 'supervision' | 'official';
     isBanned: boolean;
     createdAt: string;
   }>
@@ -1246,19 +1253,42 @@ export async function getSupervisionAdminsInternal(): Promise<
     'admin-sanaa': 2,
     'admin-amira': 3,
     'admin-nayera': 4,
+    'admin-01': 101,
+    'admin-02': 102,
+    'admin-03': 103,
+    'admin-04': 104,
+    'admin-05': 105,
+    'admin-06': 106,
+    'admin-07': 107,
+    'admin-08': 108,
+    'admin-09': 109,
+    'admin-10': 110,
   };
 
+  const SUPERVISION_IDS = new Set([
+    'admin-hasnaa',
+    'admin-sanaa',
+    'admin-amira',
+    'admin-nayera',
+  ]);
+
   return data
-    .map((row) => ({
-      id: String(row.id),
-      username: String(row.username),
-      fullName: String(row.full_name || row.username),
-      isBanned: Boolean(row.is_banned),
-      createdAt: String(row.created_at || ''),
-    }))
+    .map((row) => {
+      const id = String(row.id);
+      return {
+        id,
+        username: String(row.username),
+        fullName: String(row.full_name || row.username),
+        category: (SUPERVISION_IDS.has(id) ? 'supervision' : 'official') as
+          | 'supervision'
+          | 'official',
+        isBanned: Boolean(row.is_banned),
+        createdAt: String(row.created_at || ''),
+      };
+    })
     .sort((a, b) => {
-      const pa = PRIORITY_ORDER[a.id] ?? 999;
-      const pb = PRIORITY_ORDER[b.id] ?? 999;
+      const pa = PRIORITY_ORDER[a.id] ?? 50;
+      const pb = PRIORITY_ORDER[b.id] ?? 50;
       if (pa !== pb) return pa - pb;
       return a.createdAt.localeCompare(b.createdAt);
     });

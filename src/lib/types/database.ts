@@ -174,6 +174,7 @@ export interface SupervisionAdminAccount {
   id: string;
   username: string;
   fullName: string;
+  category: 'supervision' | 'official';
   isBanned: boolean;
   createdAt: string;
 }

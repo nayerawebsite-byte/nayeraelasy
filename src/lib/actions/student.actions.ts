@@ -66,13 +66,104 @@ async function assertRootAdmin() {
   return session;
 }
 
-// جلب حسابات فريق الإعداد والإشراف (مرئية للمشرف العام فقط)
+// جلب حسابات فريق الإعداد والإشراف والمسؤولين (مرئية للمشرف العام فقط)
 export async function getSupervisionAdminsAction(): Promise<SupervisionAdminAccount[]> {
   const session = await getVerifiedUserSession();
   if (!session || session.role !== 'admin' || session.id !== 'admin-root-id') {
     return [];
   }
   return getSupervisionAdminsInternal();
+}
+
+// إنشاء حساب مسؤول أو مشرف جديد (للمشرف العام فقط)
+export async function createSupervisionAdminAction(data: {
+  username: string;
+  fullName: string;
+  password?: string;
+}): Promise<{
+  success: boolean;
+  admin?: SupervisionAdminAccount;
+  plainPassword?: string;
+  error?: string;
+}> {
+  try {
+    await assertRootAdmin();
+    const rawUser = data.username.trim().toLowerCase();
+    const fullName = data.fullName.trim();
+
+    if (!rawUser || rawUser.length < 3 || rawUser.length > 100) {
+      return { success: false, error: 'يرجى إدخال بريد إلكتروني أو اسم مستخدم صالح' };
+    }
+    if (!fullName || fullName.length < 2 || fullName.length > 140) {
+      return { success: false, error: 'يرجى إدخال اسم المشرف أو المسؤول بالكامل' };
+    }
+    if (rawUser === 'admin@tu.edu.eg' || rawUser === 'admin.env@tu.edu.eg' || rawUser === 'admin') {
+      return { success: false, error: 'هذا الاسم محجوز لحساب المشرف العام الرئيسي' };
+    }
+
+    const email = rawUser.includes('@') ? rawUser : `${rawUser}@tu.edu.eg`;
+    const plainPassword =
+      data.password && data.password.trim().length >= 6
+        ? data.password.trim()
+        : `TuAdmin@${generateSecurePassword(6)}`;
+
+    if (plainPassword.length > 128) {
+      return { success: false, error: 'كلمة المرور طويلة جداً' };
+    }
+
+    if (!isLiveSupabaseConfigured()) {
+      return { success: false, error: 'قاعدة البيانات غير مفعّلة' };
+    }
+
+    const supabase = createServiceClient();
+    const { data: existing } = await supabase
+      .from('accounts')
+      .select('id')
+      .ilike('username', email)
+      .maybeSingle();
+
+    if (existing) {
+      return { success: false, error: 'هذا البريد الإلكتروني مسجل مسبقاً في النظام' };
+    }
+
+    const newId = `admin-custom-${Date.now()}`;
+    const nowIso = new Date().toISOString();
+    const { error } = await supabase.from('accounts').insert([
+      {
+        id: newId,
+        username: email,
+        password: hashPassword(plainPassword),
+        full_name: fullName,
+        phone: '',
+        role: 'admin',
+        is_profile_completed: true,
+        is_banned: false,
+        created_at: nowIso,
+        updated_at: nowIso,
+      },
+    ]);
+
+    if (error) {
+      return { success: false, error: 'تعذر حفظ الحساب الإداري الجديد في قاعدة البيانات' };
+    }
+
+    revalidatePath('/admin/dashboard');
+    return {
+      success: true,
+      plainPassword,
+      admin: {
+        id: newId,
+        username: email,
+        fullName,
+        category: 'official',
+        isBanned: false,
+        createdAt: nowIso,
+      },
+    };
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : 'تعذر إنشاء الحساب الإداري';
+    return { success: false, error: msg };
+  }
 }
 
 // إعادة تعيين كلمة مرور أحد حسابات الإعداد والإشراف (للمشرف العام فقط)
