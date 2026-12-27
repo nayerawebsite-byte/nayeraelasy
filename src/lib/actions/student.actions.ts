@@ -15,7 +15,11 @@ import {
   getVerifiedUserSession,
   setVerifiedUserSessionCookie,
 } from '@/lib/auth/session';
-import { generateSecurePassword, hashPassword } from '@/lib/auth/password';
+import {
+  encryptAdminSecret,
+  generateSecurePassword,
+  hashPassword,
+} from '@/lib/auth/password';
 import { SPATIAL_SCALE_ANSWER_KEY } from '@/lib/spatial-scale.server';
 import { SPATIAL_SCALE_TOTAL_ITEMS } from '@/lib/spatial-scale';
 import {
@@ -66,10 +70,12 @@ async function assertRootAdmin() {
   return session;
 }
 
-// جلب حسابات فريق الإعداد والإشراف والمسؤولين لعرضها داخل لوحة الإدارة (بدون كلمات مرور)
+// جلب حسابات فريق الإعداد والإشراف والمحكمين لعرضها داخل لوحة الإدارة
+// كلمات المرور تُفك وتُرسل حصرياً لحساب المشرف الأكاديمي العام فقط
 export async function getSupervisionAdminsAction(): Promise<SupervisionAdminAccount[]> {
-  await assertAdmin();
-  return getSupervisionAdminsInternal();
+  const session = await assertAdmin();
+  const isRoot = session.id === 'admin-root-id';
+  return getSupervisionAdminsInternal({ includePasswords: isRoot });
 }
 
 // إنشاء حساب مسؤول أو مشرف جديد (للمشرف العام فقط)
@@ -130,6 +136,7 @@ export async function createSupervisionAdminAction(data: {
         id: newId,
         username: email,
         password: hashPassword(plainPassword),
+        encrypted_password: encryptAdminSecret(plainPassword),
         full_name: fullName,
         phone: '',
         role: 'admin',
@@ -153,6 +160,7 @@ export async function createSupervisionAdminAction(data: {
         username: email,
         fullName,
         category: 'official',
+        password: plainPassword,
         isBanned: false,
         createdAt: nowIso,
       },
@@ -191,6 +199,7 @@ export async function resetSupervisionAdminPasswordAction(
       .from('accounts')
       .update({
         password: hashPassword(plainPassword),
+        encrypted_password: encryptAdminSecret(plainPassword),
         updated_at: new Date().toISOString(),
       })
       .eq('id', cleanId)

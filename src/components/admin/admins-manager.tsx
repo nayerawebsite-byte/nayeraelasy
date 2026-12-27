@@ -14,6 +14,8 @@ import {
   Ban,
   Check,
   Copy,
+  Eye,
+  EyeOff,
   KeyRound,
   Search,
   ShieldCheck,
@@ -35,6 +37,7 @@ export function AdminsManager({ initialAdmins, canManage = false }: AdminsManage
   const [categoryFilter, setCategoryFilter] = useState<'all' | 'supervision' | 'official'>('all');
 
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [revealedPasswords, setRevealedPasswords] = useState<Record<string, boolean>>({});
   const [isLoading, setIsLoading] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -125,6 +128,12 @@ export function AdminsManager({ initialAdmins, canManage = false }: AdminsManage
     setIsLoading(false);
 
     if (res.success && res.newPassword) {
+      setAdmins((prev) =>
+        prev.map((a) =>
+          a.id === resettingAdmin.id ? { ...a, password: res.newPassword } : a
+        )
+      );
+      setRevealedPasswords((prev) => ({ ...prev, [resettingAdmin.id]: true }));
       setRevealedCredential({
         title: `تم تحديث كلمة مرور ${resettingAdmin.fullName} بنجاح (احفظها الآن):`,
         email: resettingAdmin.username,
@@ -191,7 +200,7 @@ export function AdminsManager({ initialAdmins, canManage = false }: AdminsManage
         <Card className="p-4 border-slate-200 bg-white shadow-xs">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-[11px] font-bold text-slate-500">حسابات المسؤولين</p>
+              <p className="text-[11px] font-bold text-slate-500">حسابات المحكمين</p>
               <p className="text-2xl font-black text-slate-800 mt-1">{officialCount}</p>
             </div>
             <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
@@ -222,12 +231,12 @@ export function AdminsManager({ initialAdmins, canManage = false }: AdminsManage
             </div>
             <div>
               <h2 className="text-sm sm:text-base font-black text-white">
-                حسابات المشرفين والمسؤولين
+                حسابات المشرفين والمحكمين
               </h2>
               <p className="text-[11px] text-slate-200">
                 {canManage
-                  ? 'إدارة فريق الإعداد والإشراف وحسابات المسؤولين بشكل مستقل عن شؤون الطلاب'
-                  : 'قائمة فريق الإعداد والإشراف وحسابات المسؤولين المعتمدة في المنصة'}
+                  ? 'إدارة فريق الإعداد والإشراف وحسابات المحكمين بشكل مستقل عن شؤون الطلاب'
+                  : 'قائمة فريق الإعداد والإشراف وحسابات المحكمين المعتمدة في المنصة'}
               </p>
             </div>
           </div>
@@ -241,7 +250,7 @@ export function AdminsManager({ initialAdmins, canManage = false }: AdminsManage
               className="gap-1.5 font-black text-xs shrink-0 w-fit"
             >
               <UserPlus className="w-4 h-4" />
-              <span>إضافة مشرف / مسؤول</span>
+              <span>إضافة مشرف / محكم</span>
             </Button>
           )}
         </div>
@@ -305,7 +314,7 @@ export function AdminsManager({ initialAdmins, canManage = false }: AdminsManage
                 [
                   { id: 'all', label: `الكل (${admins.length})` },
                   { id: 'supervision', label: `الإعداد والإشراف (${supervisionCount})` },
-                  { id: 'official', label: `المسؤولون (${officialCount})` },
+                  { id: 'official', label: `المحكمون (${officialCount})` },
                 ] as const
               ).map((f) => (
                 <button
@@ -332,6 +341,7 @@ export function AdminsManager({ initialAdmins, canManage = false }: AdminsManage
                   <th className="py-3 px-3 w-12 text-center">#</th>
                   <th className="py-3 px-3">الاسم والصفة</th>
                   <th className="py-3 px-3">البريد الإلكتروني للدخول</th>
+                  {canManage && <th className="py-3 px-3">كلمة المرور</th>}
                   <th className="py-3 px-3">التصنيف</th>
                   <th className="py-3 px-3">الحالة</th>
                   {canManage && <th className="py-3 px-3 text-left">الإجراءات</th>}
@@ -370,6 +380,62 @@ export function AdminsManager({ initialAdmins, canManage = false }: AdminsManage
                         </button>
                       </div>
                     </td>
+                    {canManage && (
+                      <td className="py-3 px-3">
+                        {adm.password ? (
+                          <div className="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-slate-200/90">
+                            <span
+                              className="font-mono text-[11px] font-bold text-slate-800 select-all"
+                              dir="ltr"
+                            >
+                              {revealedPasswords[adm.id] ? adm.password : '••••••••••'}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setRevealedPasswords((prev) => ({
+                                  ...prev,
+                                  [adm.id]: !prev[adm.id],
+                                }))
+                              }
+                              className="text-slate-400 hover:text-asu-navy transition-colors"
+                              title={revealedPasswords[adm.id] ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
+                            >
+                              {revealedPasswords[adm.id] ? (
+                                <EyeOff className="w-3.5 h-3.5" />
+                              ) : (
+                                <Eye className="w-3.5 h-3.5" />
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleCopy(`pwd-${adm.id}`, adm.password!)}
+                              className="text-slate-400 hover:text-asu-navy transition-colors"
+                              title="نسخ كلمة المرور"
+                            >
+                              {copiedId === `pwd-${adm.id}` ? (
+                                <Check className="w-3.5 h-3.5 text-emerald-600" />
+                              ) : (
+                                <Copy className="w-3.5 h-3.5" />
+                              )}
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setResettingAdmin(adm);
+                              setCustomPassword('');
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-[10px] font-bold transition-colors cursor-pointer"
+                            title="تم تغيير كلمة المرور قبل تفعيل ميزة العرض — اضغط لإعادة التعيين وحفظها للعرض"
+                          >
+                            <KeyRound className="w-3 h-3" />
+                            <span>مشفّرة — اضغط لإعادة التعيين</span>
+                          </button>
+                        )}
+                      </td>
+                    )}
                     <td className="py-3 px-3">
                       {adm.category === 'supervision' ? (
                         <Badge variant="gold" className="text-[10px] font-bold">
@@ -377,7 +443,7 @@ export function AdminsManager({ initialAdmins, canManage = false }: AdminsManage
                         </Badge>
                       ) : (
                         <Badge variant="outline" className="text-[10px] font-bold border-slate-300 text-slate-700">
-                          مسؤول إداري
+                          محكم
                         </Badge>
                       )}
                     </td>
@@ -432,7 +498,7 @@ export function AdminsManager({ initialAdmins, canManage = false }: AdminsManage
 
                 {filteredAdmins.length === 0 && (
                   <tr>
-                    <td colSpan={canManage ? 6 : 5} className="py-8 text-center text-xs text-slate-500">
+                    <td colSpan={canManage ? 7 : 5} className="py-8 text-center text-xs text-slate-500">
                       لا توجد حسابات مطابقة لنتيجة البحث الحالية.
                     </td>
                   </tr>

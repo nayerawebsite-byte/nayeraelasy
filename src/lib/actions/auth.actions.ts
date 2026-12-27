@@ -4,7 +4,10 @@ import { redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
 import { SESSION_COOKIE_NAME, setVerifiedUserSessionCookie } from '@/lib/auth/session';
 import { safeStringEqual, verifyPassword } from '@/lib/auth/password';
-import { findAccountForLogin } from '@/lib/server/data';
+import {
+  backfillAdminEncryptedPasswordInternal,
+  findAccountForLogin,
+} from '@/lib/server/data';
 import adminsData from '@/data/admins.json';
 
 export interface AuthState {
@@ -86,6 +89,10 @@ export async function loginAction(
 
     const role = account.role === 'admin' ? 'admin' : 'student';
     const isCompleted = role === 'admin' ? true : Boolean(account.is_profile_completed);
+
+    if (role === 'admin' && !account.encrypted_password) {
+      await backfillAdminEncryptedPasswordInternal(account.id, password);
+    }
 
     await setVerifiedUserSessionCookie(
       {

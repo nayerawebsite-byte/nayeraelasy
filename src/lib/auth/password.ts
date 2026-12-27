@@ -65,3 +65,56 @@ export function generateSecurePassword(length = 6): string {
   }
   return pwd;
 }
+
+const AES_GCM_PREFIX = 'aes256gcm$';
+
+function getAdminVaultKey(): Buffer | null {
+  const secret =
+    process.env.SESSION_SECRET?.trim() ||
+    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
+    (process.env.NODE_ENV !== 'production' ? 'local-dev-only-admin-vault-key' : '');
+  if (!secret) return null;
+  return crypto.createHash('sha256').update(secret).digest();
+}
+
+/**
+ * تشفير كلمة مرور حساب إداري بتشفير AES-256-GCM للعرض الحصري للمشرف الأكاديمي العام فقط
+ */
+export function encryptAdminSecret(plain: string): string | null {
+  const key = getAdminVaultKey();
+  if (!key || !plain) return null;
+  try {
+    const iv = crypto.randomBytes(12);
+    const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+    const encrypted = Buffer.concat([cipher.update(plain, 'utf8'), cipher.final()]);
+    const tag = cipher.getAuthTag();
+    return `${AES_GCM_PREFIX}${iv.toString('hex')}$${tag.toString('hex')}$${encrypted.toString('hex')}`;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * فك تشفير كلمة مرور حساب إداري للعرض داخل لوحة المشرف الأكاديمي العام فقط
+ */
+export function decryptAdminSecret(stored: string | null | undefined): string | null {
+  if (!stored || !stored.startsWith(AES_GCM_PREFIX)) return null;
+  const key = getAdminVaultKey();
+  if (!key) return null;
+  const parts = stored.split('$');
+  if (parts.length !== 4) return null;
+  const [, ivHex, tagHex, cipherHex] = parts;
+  if (!ivHex || !tagHex || !cipherHex) return null;
+
+  try {
+    const decipher = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(ivHex, 'hex'));
+    decipher.setAuthTag(Buffer.from(tagHex, 'hex'));
+    const decrypted = Buffer.concat([
+      decipher.update(Buffer.from(cipherHex, 'hex')),
+      decipher.final(),
+    ]);
+    return decrypted.toString('utf8');
+  } catch {
+    return null;
+  }
+}

@@ -15,7 +15,11 @@ import type {
 import { createServiceClient } from '@/lib/supabase/server';
 import { isLiveSupabaseConfigured } from '@/lib/supabase/config';
 import { getVerifiedUserSession, type UserSessionPayload } from '@/lib/auth/session';
-import { isPasswordHashed } from '@/lib/auth/password';
+import {
+  decryptAdminSecret,
+  encryptAdminSecret,
+  isPasswordHashed,
+} from '@/lib/auth/password';
 import {
   calculateStudentActivityPoints,
   getGroupMeta,
@@ -41,6 +45,7 @@ export interface DbAccountRow {
   id: string;
   username: string;
   password?: string;
+  encrypted_password?: string | null;
   full_name?: string | null;
   phone?: string | null;
   role?: string | null;
@@ -153,6 +158,7 @@ const AUTH_LOOKUP_COLUMNS = [
   'id',
   'username',
   'password',
+  'encrypted_password',
   'full_name',
   'phone',
   'role',
@@ -1220,12 +1226,34 @@ export async function recordModuleCompletionInternal(
  * جلب حسابات فريق الإعداد والإشراف (ذات صلاحيات الإدارة المخزنة في جدول accounts)
  * تُستخدم للمشرف العام فقط ولا تعيد كلمات المرور أبداً
  */
-export async function getSupervisionAdminsInternal(): Promise<
+export async function backfillAdminEncryptedPasswordInternal(
+  accountId: string,
+  plainPassword: string
+): Promise<void> {
+  if (!isLiveSupabaseConfigured() || !accountId || !plainPassword) return;
+  const encrypted = encryptAdminSecret(plainPassword);
+  if (!encrypted) return;
+  try {
+    const supabase = createServiceClient();
+    await supabase
+      .from('accounts')
+      .update({ encrypted_password: encrypted })
+      .eq('id', accountId)
+      .eq('role', 'admin');
+  } catch {
+    // non-fatal background backfill
+  }
+}
+
+export async function getSupervisionAdminsInternal(options?: {
+  includePasswords?: boolean;
+}): Promise<
   Array<{
     id: string;
     username: string;
     fullName: string;
     category: 'supervision' | 'official';
+    password?: string;
     isBanned: boolean;
     createdAt: string;
   }>
@@ -1234,10 +1262,15 @@ export async function getSupervisionAdminsInternal(): Promise<
     return [];
   }
 
+  const includePasswords = Boolean(options?.includePasswords);
+  const selectCols = includePasswords
+    ? 'id, username, full_name, is_banned, created_at, encrypted_password'
+    : 'id, username, full_name, is_banned, created_at';
+
   const supabase = createServiceClient();
   const { data, error } = await supabase
     .from('accounts')
-    .select('id, username, full_name, is_banned, created_at')
+    .select(selectCols)
     .eq('role', 'admin')
     .order('created_at', { ascending: true });
 
@@ -1272,9 +1305,12 @@ export async function getSupervisionAdminsInternal(): Promise<
     'admin-nayera',
   ]);
 
-  return data
+  return (data as unknown as Array<Record<string, unknown>>)
     .map((row) => {
       const id = String(row.id);
+      const decrypted = includePasswords
+        ? decryptAdminSecret(typeof row.encrypted_password === 'string' ? row.encrypted_password : null)
+        : null;
       return {
         id,
         username: String(row.username),
@@ -1282,6 +1318,7 @@ export async function getSupervisionAdminsInternal(): Promise<
         category: (SUPERVISION_IDS.has(id) ? 'supervision' : 'official') as
           | 'supervision'
           | 'official',
+        ...(includePasswords && decrypted ? { password: decrypted } : {}),
         isBanned: Boolean(row.is_banned),
         createdAt: String(row.created_at || ''),
       };
